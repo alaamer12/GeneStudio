@@ -19,7 +19,7 @@ from genestudio.platform.logger import get_logger
 from genestudio.platform.platform_dirs import get_app_data_dir
 from genestudio.services.session import get_session
 
-EXPORT_FORMATS = ("fasta", "csv", "json", "xlsx")
+EXPORT_FORMATS = ("fasta", "csv", "json", "xlsx", "genbank")
 EXPORT_KINDS = ("sequences", "analyses", "project")
 
 
@@ -171,8 +171,8 @@ class ExportService:
             raise ValueError(f"unsupported export kind {kind!r}")
         if fmt not in EXPORT_FORMATS:
             raise ValueError(f"unsupported export format {fmt!r}")
-        if fmt == "fasta" and kind != "sequences":
-            raise ValueError("FASTA export requires kind='sequences'")
+        if fmt in ("fasta", "genbank") and kind != "sequences":
+            raise ValueError(f"{fmt.upper()} export requires kind='sequences'")
 
         rows, basename = self._collect(kind, source_id)
         if not rows:
@@ -180,6 +180,9 @@ class ExportService:
 
         if fmt == "fasta":
             content = self._write_fasta(rows, include_metadata)
+        elif fmt == "genbank":
+            from genestudio.algorithms.sequence_formats import to_genbank
+            content = to_genbank(rows).encode("utf-8")
         elif fmt == "csv":
             content = self._write_csv(rows)
         elif fmt == "json":

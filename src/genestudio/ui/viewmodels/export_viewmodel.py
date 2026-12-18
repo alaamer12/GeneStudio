@@ -50,8 +50,8 @@ class ExportViewModel(BaseViewModel):
 
     def set_kind(self, kind: str) -> None:
         self.update_state("kind", kind)
-        # FASTA only applies to sequences
-        if kind != "sequences" and self.state.get("format") == "fasta":
+        # Sequence-only formats (FASTA/GenBank) don't apply to other kinds
+        if kind != "sequences" and self.state.get("format") in ("fasta", "genbank"):
             self.update_state("format", "csv")
 
     def set_format(self, fmt: str) -> None:

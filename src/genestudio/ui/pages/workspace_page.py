@@ -27,7 +27,8 @@ from genestudio.ui.components.themed_tooltips import (
 )
 from genestudio.ui.viewmodels.workspace_viewmodel import WorkspaceViewModel
 
-_FASTA_EXTS = (".fasta", ".fa", ".fas", ".fna", ".ffn", ".fasta.gz")
+_FASTA_EXTS = (".fasta", ".fa", ".fas", ".fna", ".ffn",
+               ".fasta.gz", ".gb", ".genbank", ".csv")
 _HISTORY_DEBOUNCE_S = 0.8
 
 

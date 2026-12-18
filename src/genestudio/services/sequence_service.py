@@ -150,6 +150,8 @@ class SequenceService(BaseService[Sequence]):
                     return self._import_fasta_streaming(file_path, project_id, import_options)
                 else:
                     sequences_data = self._parse_fasta_file(file_path, import_options)
+            elif file_format in ['genbank', 'csv']:
+                sequences_data = self._parse_format_file(file_path, file_format, import_options)
             else:
                 return False, f"Unsupported file format: {file_format}"
             
@@ -344,14 +346,21 @@ class SequenceService(BaseService[Sequence]):
             
             # Supported FASTA extensions
             fasta_extensions = ['.fasta', '.fa', '.fas', '.fna', '.ffn', '.faa', '.frn']
-            
+            format_extensions = {
+                '.gb': 'genbank', '.genbank': 'genbank',
+                '.csv': 'csv',
+            }
+
             if extension in fasta_extensions:
                 # Validate FASTA content
                 return self._validate_fasta_content(file_path)
+            elif extension in format_extensions:
+                fmt = format_extensions[extension]
+                return self._validate_format_content(file_path, fmt)
             else:
                 return {
                     'is_valid': False,
-                    'error': f"Unsupported file extension: {extension}. Supported: {', '.join(fasta_extensions)}",
+                    'error': f"Unsupported file extension: {extension}. Supported: {', '.join(fasta_extensions + list(format_extensions))}",
                     'format': None
                 }
         
@@ -426,6 +435,28 @@ class SequenceService(BaseService[Sequence]):
                 'format': None
             }
     
+    def _validate_format_content(self, file_path: Path, fmt: str) -> dict[str, Any]:
+        """Lightweight content check for GenBank/CSV before full parse."""
+        try:
+            text = file_path.read_text(encoding="utf-8", errors="replace")
+            if not text.strip():
+                return {'is_valid': False, 'error': "File is empty", 'format': None}
+            if fmt == 'genbank' and 'LOCUS' not in text[:2000].upper():
+                return {'is_valid': False,
+                        'error': "No LOCUS record found - not a GenBank file",
+                        'format': None}
+            if fmt == 'csv':
+                first = text.splitlines()[0].lower() if text.splitlines() else ''
+                if not any(col in first for col in
+                           ('sequence', 'seq', 'bases', 'dna')):
+                    return {'is_valid': False,
+                            'error': "CSV lacks a sequence column",
+                            'format': None}
+            return {'is_valid': True, 'error': None, 'format': fmt}
+        except Exception as e:
+            return {'is_valid': False, 'error': f"Content validation error: {e}",
+                    'format': None}
+
     def _is_valid_sequence_line(self, line: str) -> bool:
         """Check if a line contains valid sequence characters."""
         # Allow common sequence characters and whitespace
@@ -455,6 +486,31 @@ class SequenceService(BaseService[Sequence]):
             
         except Exception as e:
             raise ValidationError(f"Failed to parse FASTA file: {e}")
+
+    def _parse_format_file(self, file_path: Path, fmt: str,
+                           import_options: dict[str, Any]) -> list[tuple[str, str]]:
+        """Parse GenBank/CSV files into (header, sequence) tuples."""
+        from genestudio.algorithms import sequence_formats
+
+        try:
+            text = file_path.read_text(encoding="utf-8", errors="replace")
+            records = (sequence_formats.parse_genbank(text) if fmt == 'genbank'
+                       else sequence_formats.parse_csv(text))
+
+            # Apply the same filters as FASTA imports
+            if import_options.get('min_length'):
+                records = [(h, s) for h, s in records
+                           if len(s) >= import_options['min_length']]
+            if import_options.get('max_length'):
+                records = [(h, s) for h, s in records
+                           if len(s) <= import_options['max_length']]
+            if import_options.get('header_filter'):
+                import re
+                records = [(h, s) for h, s in records
+                           if re.search(import_options['header_filter'], h)]
+            return records
+        except Exception as e:
+            raise ValidationError(f"Failed to parse {fmt} file: {e}")
     
     def _process_sequence(self, sequence: str, import_options: dict[str, Any]) -> str:
         """Process sequence based on import options."""

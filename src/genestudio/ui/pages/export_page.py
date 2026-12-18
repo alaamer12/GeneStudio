@@ -68,7 +68,7 @@ class ExportPage(ctk.CTkFrame):
         self.format_buttons = {}
         format_frame = ctk.CTkFrame(config_frame, fg_color="transparent")
         format_frame.pack(padx=20, pady=(0, 15), anchor="w")
-        for i, fmt in enumerate(["fasta", "csv", "json", "xlsx"]):
+        for i, fmt in enumerate(["fasta", "csv", "json", "xlsx", "genbank"]):
             rb = ctk.CTkRadioButton(
                 format_frame, text=fmt.upper(), value=i, variable=self.format_var,
                 command=lambda f=fmt: self.viewmodel.set_format(f),
@@ -139,11 +139,11 @@ class ExportPage(ctk.CTkFrame):
         self.viewmodel.set_kind(kind)
         # FASTA only valid for sequences; sync radio availability
         for fmt, rb in self.format_buttons.items():
-            if fmt == "fasta" and kind != "sequences":
+            if fmt in ("fasta", "genbank") and kind != "sequences":
                 rb.configure(state="disabled")
             else:
                 rb.configure(state="normal")
-        if kind != "sequences" and self.viewmodel.state.get("format") == "fasta":
+        if kind != "sequences" and self.viewmodel.state.get("format") in ("fasta", "genbank"):
             self.format_var.set(1)
 
     def _on_source_changed(self, _value: str):
