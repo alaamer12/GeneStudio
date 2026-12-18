@@ -5,8 +5,9 @@ from typing import Any
 
 import customtkinter as ctk
 import numpy as np
-from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
-from matplotlib.figure import Figure
+
+from genestudio.ui.components.chart_engine import ChartCanvas
+from genestudio.ui.components.chart_engine.animation import LINEAR
 
 
 class Enhanced3DVisualization(ctk.CTkFrame):
@@ -31,25 +32,31 @@ class Enhanced3DVisualization(ctk.CTkFrame):
         self.selection_callback = None
         self.update_callback = None
         
-        # Create figure with better styling
-        self.figure = Figure(figsize=(8, 8), dpi=100, facecolor='white')
-        self.ax = self.figure.add_subplot(111, projection='3d')
-        
-        # Create canvas
-        self.canvas = FigureCanvasTkAgg(self.figure, self)
-        self.canvas.draw()
-        self.canvas.get_tk_widget().pack(fill="both", expand=True)
-        
+        # Figure/canvas/animation lifecycle owned by the chart engine
+        # (decision 0001); aliases keep the legacy attribute API.
+        self.chart = ChartCanvas(self, projection="3d", figsize=(8, 8), toolbar=False)
+        self.chart.pack(fill="both", expand=True)
+        self.figure = self.chart.figure
+        self.ax = self.chart.ax
+        self.canvas = self.chart.canvas
+
         # Add control panel
         self.control_panel = ctk.CTkFrame(self, height=50)
-        self.control_panel.pack(fill="x", padx=5, pady=2)
-        
+        self.control_panel.pack(fill="x", padx=5, pady=2, side="bottom")
+
         self._create_control_buttons()
         self._connect_events()
-        
+
         # Animation state
         self.animation_active = False
-        self.rotation_angle = 0
+        self._rot_anim_id: str | None = None
+
+    def destroy(self):
+        """Stop rotation tween and tear down the engine-owned figure."""
+        chart = getattr(self, "chart", None)
+        if chart is not None:
+            chart.close()
+        super().destroy()
     
     def _create_control_buttons(self):
         """Create 3D control buttons."""
@@ -394,22 +401,34 @@ class Enhanced3DVisualization(ctk.CTkFrame):
     def _toggle_animation(self):
         """Toggle automatic rotation animation."""
         self.animation_active = not self.animation_active
-        
+
         if self.animation_active:
             self.animate_btn.configure(text="⏸️ Stop")
-            self._start_animation()
+            # Reduced-motion users get a static isometric view, not a loop
+            if not self.chart._reduced_motion:
+                self._start_animation()
         else:
             self.animate_btn.configure(text="🎬 Animate")
-    
+            if self._rot_anim_id:
+                self.chart.scheduler.cancel(self._rot_anim_id, "user-stop")
+                self._rot_anim_id = None
+
     def _start_animation(self):
-        """Start rotation animation."""
-        if self.animation_active:
-            self.rotation_angle += 2
-            self.ax.view_init(elev=30, azim=self.rotation_angle)
-            self.canvas.draw()
-            
-            # Schedule next frame
-            self.after(50, self._start_animation)
+        """Start rotation animation via the engine tween scheduler."""
+        if not self.animation_active:
+            return
+
+        def step(t: float) -> None:
+            self.ax.view_init(elev=30, azim=360 * t)
+
+        def next_revolution() -> None:
+            if self.animation_active:
+                self._start_animation()
+
+        self._rot_anim_id = self.chart.animate(
+            3000, step, easing=LINEAR,
+            on_done=next_revolution, chart_name="3d-rotation",
+        )
     
     def _reset_view(self):
         """Reset view to default."""

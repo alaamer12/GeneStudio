@@ -6,9 +6,9 @@ from typing import Any
 import customtkinter as ctk
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
-from matplotlib.figure import Figure
 from matplotlib.widgets import Cursor
+
+from genestudio.ui.components.chart_engine import ChartCanvas
 
 
 class InteractivePlotCanvas(ctk.CTkFrame):
@@ -32,15 +32,13 @@ class InteractivePlotCanvas(ctk.CTkFrame):
         self.update_callback = None
         self.selection_callback = None
         
-        # Create figure with better styling
-        plt.style.use('default')
-        self.figure = Figure(figsize=(8, 6), dpi=100, facecolor='white')
-        self.ax = self.figure.add_subplot(111)
-        
-        # Create canvas
-        self.canvas = FigureCanvasTkAgg(self.figure, self)
-        self.canvas.draw()
-        self.canvas.get_tk_widget().pack(fill="both", expand=True)
+        # Figure/canvas/animation lifecycle owned by the chart engine
+        # (decision 0001); aliases keep the legacy attribute API.
+        self.chart = ChartCanvas(self, figsize=(8, 6), toolbar=False)
+        self.chart.pack(fill="both", expand=True)
+        self.figure = self.chart.figure
+        self.ax = self.chart.ax
+        self.canvas = self.chart.canvas
         
         # Add navigation toolbar
         self.toolbar_frame = ctk.CTkFrame(self, height=40)
@@ -55,7 +53,14 @@ class InteractivePlotCanvas(ctk.CTkFrame):
         
         # Connect events
         self._connect_events()
-    
+
+    def destroy(self):
+        """Tear down the engine-owned figure before widget destruction."""
+        chart = getattr(self, "chart", None)
+        if chart is not None:
+            chart.close()
+        super().destroy()
+
     def _create_toolbar_buttons(self):
         """Create custom toolbar buttons."""
         # Zoom button
@@ -356,9 +361,6 @@ class InteractivePlotCanvas(ctk.CTkFrame):
         
         # Improve tick formatting
         self.ax.tick_params(axis='both', which='major', labelsize=10)
-        
-        # Set background color
-        self.ax.set_facecolor('#fafafa')
     
     def _toggle_zoom(self):
         """Toggle zoom mode."""

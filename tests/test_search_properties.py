@@ -209,8 +209,12 @@ class TestSearchProperties:
         ]
         engine.build_index('test', test_data)
         
-        # Perform searches to build history
-        unique_queries = list(set(search_queries))  # Remove duplicates
+        # Perform searches to build history. Blank-after-strip queries are
+        # rejected by SearchEngine.search() before any search (and history
+        # write) happens, so they cannot appear in history.
+        unique_queries = [q for q in set(search_queries) if q.strip()]
+        if not unique_queries:
+            return  # vacuous case: no real searches were performed
         for query in unique_queries:
             engine.search(query)
         

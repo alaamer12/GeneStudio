@@ -2,6 +2,7 @@
 
 from .buttons import ButtonGroup, DangerButton, IconButton, PrimaryButton, SecondaryButton
 from .cards import ActionCard, InfoCard, StatCard
+from .chart_engine import AnimationScheduler, ChartCanvas
 from .charts import AreaChart, DonutChart, PieChart
 from .confirmation_dialog import ConfirmDialog as NewConfirmDialog
 from .confirmation_dialog import (
@@ -77,6 +78,8 @@ __all__ = [
     'PieChart',
     'DonutChart',
     'AreaChart',
+    'ChartCanvas',
+    'AnimationScheduler',
     'Visualization3D',
     'Enhanced3DVisualization',
     
