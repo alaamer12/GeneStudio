@@ -1,15 +1,16 @@
 """Database manager for GeneStudio Pro using DuckDB."""
 
+import atexit
 import logging
 import threading
 from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 import duckdb
 
 from genestudio.domain.error_handling import DatabaseError, ErrorContext, get_error_handler
-from genestudio.platform.resource_manager import get_resource_manager
 
 
 class DatabaseManager:
@@ -43,7 +44,8 @@ class DatabaseManager:
         self.logger = logging.getLogger(__name__)
         
         # Initialize schema on first run
-        self.initialize_schema()    
+        self.run_migrations()
+        atexit.register(self.close_all_connections)
 
     def get_connection(self) -> duckdb.DuckDBPyConnection:
         """Get a database connection from the pool."""
@@ -71,11 +73,6 @@ class DatabaseManager:
         
         try:
             conn = self.get_connection()
-            
-            # Monitor resource usage
-            resource_manager = get_resource_manager()
-            resource_manager.memory_monitor.track_object(conn)
-            
             result = conn.execute(query, params).fetchall()
             
             # Get column names
@@ -116,92 +113,68 @@ class DatabaseManager:
             raise DatabaseError(f"Transaction failed: {e}")    
 
     def initialize_schema(self) -> None:
-        """Initialize database schema."""
+        """Deprecated alias - schema is managed by run_migrations()."""
+        self.run_migrations()
+
+    def run_migrations(self) -> None:
+        """Apply pending schema migrations in order.
+
+        Takes a pre-migration backup snapshot before applying any pending
+        migration; aborts startup if the backup fails.
+        """
+        from genestudio.persistence import migrations
+
+        conn = self.get_connection()
+        pending = [
+            (v, n) for v, n in migrations.available_migrations()
+            if v not in migrations.applied_versions(conn)
+        ]
+
+        if pending:
+            stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+            backup_file = self.db_path.with_name(f"{self.db_path.stem}.bak-{stamp}{self.db_path.suffix}")
+            backup_dir = self.db_path.with_name(f"{self.db_path.stem}.bak-{stamp}")
+            try:
+                # Preferred: byte-level snapshot. Works when the OS allows
+                # reading the open DB file (fails on Windows exclusive locks).
+                conn.execute("CHECKPOINT")
+                import shutil
+                shutil.copy2(self.db_path, backup_file)
+                self.logger.info(f"Pre-migration backup written to {backup_file}")
+            except Exception as copy_err:
+                # Fallback: DuckDB-native parquet export snapshot.
+                try:
+                    backup_dir.mkdir(parents=True, exist_ok=True)
+                    conn.execute(
+                        f"EXPORT DATABASE '{backup_dir.as_posix()}' (FORMAT PARQUET)"
+                    )
+                    self.logger.info(
+                        f"Pre-migration backup (parquet export) written to {backup_dir} "
+                        f"(file copy unavailable: {copy_err})"
+                    )
+                except Exception as e:
+                    self.logger.error(f"Pre-migration backup failed: {e}")
+                    raise DatabaseError(f"Pre-migration backup failed, aborting: {e}")
+
         try:
-            conn = self.get_connection()
-            
-            # Create projects table
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS projects (
-                    id INTEGER PRIMARY KEY,
-                    name TEXT NOT NULL,
-                    type TEXT NOT NULL DEFAULT 'sequence_analysis',
-                    description TEXT,
-                    created_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                    modified_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                    status TEXT DEFAULT 'active',
-                    sequence_count INTEGER DEFAULT 0,
-                    analysis_count INTEGER DEFAULT 0,
-                    metadata TEXT
-                )
-            """)
-            
-            # Create sequences table
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS sequences (
-                    id INTEGER PRIMARY KEY,
-                    project_id INTEGER REFERENCES projects(id),
-                    header TEXT NOT NULL,
-                    sequence TEXT,
-                    sequence_type TEXT DEFAULT 'dna',
-                    length INTEGER,
-                    gc_percentage REAL,
-                    notes TEXT,
-                    tags TEXT,
-                    file_path TEXT,
-                    created_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-                )
-            """)
-            
-            # Create analyses table
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS analyses (
-                    id INTEGER PRIMARY KEY,
-                    project_id INTEGER REFERENCES projects(id),
-                    sequence_id INTEGER REFERENCES sequences(id),
-                    analysis_type TEXT NOT NULL,
-                    parameters TEXT,
-                    results TEXT,
-                    status TEXT DEFAULT 'pending',
-                    error_message TEXT,
-                    execution_time REAL,
-                    created_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-                )
-            """)
-            
-            # Create settings table
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS settings (
-                    key TEXT PRIMARY KEY,
-                    value TEXT NOT NULL,
-                    value_type TEXT DEFAULT 'string',
-                    category TEXT DEFAULT 'general'
-                )
-            """)
-            
-            # Create activity log table for dashboard
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS activity_log (
-                    id INTEGER PRIMARY KEY,
-                    action TEXT NOT NULL,
-                    entity_type TEXT,
-                    entity_id INTEGER,
-                    description TEXT,
-                    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-                )
-            """)
-            
-            # Create indexes for better performance
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_sequences_project_id ON sequences(project_id)")
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_analyses_project_id ON analyses(project_id)")
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_analyses_sequence_id ON analyses(sequence_id)")
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_activity_log_timestamp ON activity_log(timestamp)")
-            
-            self.logger.info("Database schema initialized successfully")
-            
+            applied = migrations.run_migrations(conn)
+            if applied:
+                self.logger.info(f"Applied migrations: {applied}")
+            else:
+                self.logger.info("Database schema is up to date")
         except Exception as e:
-            self.logger.error(f"Failed to initialize database schema: {e}")
-            raise DatabaseError(f"Schema initialization failed: {e}")    
+            self.logger.error(f"Migration failed: {e}")
+            raise DatabaseError(f"Schema migration failed: {e}")
+
+    def shutdown(self) -> None:
+        """Close all pooled connections (idempotent)."""
+        self.close_all_connections()
+
+    @classmethod
+    def shutdown_if_initialized(cls) -> None:
+        """Shutdown only if the singleton was ever created (safe at exit)."""
+        if cls._instance is not None:
+            cls._instance.shutdown()
 
     def backup_database(self, filepath: str) -> bool:
         """Create a backup of the database."""

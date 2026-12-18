@@ -23,7 +23,8 @@
 - `DatabaseManager` singleton; per-thread pooled connections (existing).
 - `initialize_schema()` → `run_migrations()` on first use: reads
   `schema_migrations`, applies pending `migrations/NNN_*.py` in order inside a
-  transaction, stamps version; `PRAGMA user_version` kept in sync.
+  transaction, stamps version (`schema_migrations` is the source of truth —
+  DuckDB has no `PRAGMA user_version`).
 - Pre-migration `backup_database()` snapshot to `<db>.bak-<ts>`; failure →
   abort startup with actionable error.
 - Shutdown: `close_all_connections()` bound to `atexit` + `WM_DELETE_WINDOW`;

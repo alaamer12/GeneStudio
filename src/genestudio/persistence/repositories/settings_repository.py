@@ -20,8 +20,8 @@ class SettingsRepository(BaseRepository[Setting]):
             
             # Insert setting
             query = """
-                INSERT INTO settings (key, value, value_type, category)
-                VALUES (?, ?, ?, ?)
+                INSERT INTO settings (key, account_id, value, value_type, category)
+                VALUES (?, 0, ?, ?, ?)
             """
             
             params = (setting.key, setting.value, setting.value_type, setting.category)
@@ -43,7 +43,7 @@ class SettingsRepository(BaseRepository[Setting]):
     def get_by_key(self, key: str) -> Setting | None:
         """Get setting by key."""
         try:
-            query = "SELECT * FROM settings WHERE key = ?"
+            query = "SELECT * FROM settings WHERE key = ? AND account_id = 0"
             result = self._execute_query(query, (key,))
             
             if not result:
@@ -69,7 +69,7 @@ class SettingsRepository(BaseRepository[Setting]):
             query = """
                 UPDATE settings 
                 SET value = ?, value_type = ?, category = ?
-                WHERE key = ?
+                WHERE key = ? AND account_id = 0
             """
             
             params = (setting.value, setting.value_type, setting.category, setting.key)
@@ -96,7 +96,7 @@ class SettingsRepository(BaseRepository[Setting]):
             if not existing:
                 return False
             
-            query = "DELETE FROM settings WHERE key = ?"
+            query = "DELETE FROM settings WHERE key = ? AND account_id = 0"
             self._execute_query(query, (key,))
             
             # Log activity
@@ -111,11 +111,12 @@ class SettingsRepository(BaseRepository[Setting]):
     def list(self, filters: dict[str, Any] | None = None) -> list[Setting]:
         """List settings with optional filters."""
         try:
-            base_query = "SELECT * FROM settings"
-            where_clause, params = self._build_where_clause(filters)
+            merged = dict(filters or {})
+            merged["account_id"] = 0  # global scope until per-account settings land
+            where_clause, params = self._build_where_clause(merged)
             order_clause = self._build_order_clause("category, key")
             
-            query = base_query + where_clause + order_clause
+            query = "SELECT * FROM settings" + where_clause + order_clause
             result = self._execute_query(query, params)
             
             return [Setting.from_dict(row) for row in result]
@@ -131,7 +132,7 @@ class SettingsRepository(BaseRepository[Setting]):
     def get_all_categories(self) -> builtins.list[str]:
         """Get all setting categories."""
         try:
-            query = "SELECT DISTINCT category FROM settings ORDER BY category"
+            query = "SELECT DISTINCT category FROM settings WHERE account_id = 0 ORDER BY category"
             result = self._execute_query(query)
             
             return [row['category'] for row in result]

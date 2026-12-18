@@ -13,6 +13,7 @@ class Setting:
     value: str = ""
     value_type: str = "string"  # string, int, float, bool, json
     category: str = "general"  # appearance, preferences, advanced
+    account_id: int = 0  # 0 = global/app-level scope
     
     def __post_init__(self):
         """Validate setting data after initialization."""
@@ -100,7 +101,8 @@ class Setting:
             'key': self.key,
             'value': self.value,
             'value_type': self.value_type,
-            'category': self.category
+            'category': self.category,
+            'account_id': self.account_id
         }
     
     @classmethod

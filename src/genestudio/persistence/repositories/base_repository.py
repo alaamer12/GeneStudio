@@ -14,10 +14,30 @@ T = TypeVar('T')
 class BaseRepository(ABC, Generic[T]):
     """Abstract base class for all repositories."""
     
-    def __init__(self):
-        """Initialize repository with database manager."""
+    def __init__(self, account_id: int | None = None):
+        """Initialize repository with database manager.
+
+        ``account_id`` scopes all queries to one account's rows once auth
+        lands (WS-2). ``None`` = unscoped/legacy mode: rows with
+        ``owner_account_id IS NULL`` (pre-auth data) remain visible to all.
+        """
         self.db_manager = DatabaseManager()
+        self.account_id = account_id
         self.logger = logging.getLogger(self.__class__.__name__)
+    
+    def _account_scope(self, alias: str = "") -> tuple[str, tuple]:
+        """Return SQL fragment + params scoping rows to this account.
+
+        Includes legacy NULL-owner rows so pre-auth data stays reachable
+        until the WS-2 claim migration assigns ownership.
+        """
+        prefix = f"{alias}." if alias else ""
+        if self.account_id is None:
+            return "", ()
+        return (
+            f"({prefix}owner_account_id = ? OR {prefix}owner_account_id IS NULL)",
+            (self.account_id,),
+        )
     
     @abstractmethod
     def create(self, entity: T) -> T:
