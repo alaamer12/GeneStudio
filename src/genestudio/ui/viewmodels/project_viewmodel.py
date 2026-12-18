@@ -4,6 +4,7 @@ from typing import Any
 
 from genestudio.domain.project_model import Project
 from genestudio.services.project_service import ProjectService
+from genestudio.services.session import get_session
 from genestudio.ui.viewmodels.base_viewmodel import BaseViewModel
 
 
@@ -13,9 +14,10 @@ class ProjectViewModel(BaseViewModel):
     def __init__(self):
         """Initialize project ViewModel."""
         super().__init__()
+        self._account_id = get_session().account_id
         
         # Services
-        self.project_service = ProjectService()
+        self.project_service = ProjectService(account_id=self._account_id)
         
         # Initialize project state
         self._initialize_project_state()

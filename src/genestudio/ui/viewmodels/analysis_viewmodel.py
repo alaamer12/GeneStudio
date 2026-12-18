@@ -6,6 +6,7 @@ from typing import Any
 from genestudio.services.analysis_service import AnalysisService
 from genestudio.services.project_service import ProjectService
 from genestudio.services.sequence_service import SequenceService
+from genestudio.services.session import get_session
 from genestudio.ui.viewmodels.base_viewmodel import BaseViewModel
 
 
@@ -15,11 +16,12 @@ class AnalysisViewModel(BaseViewModel):
     def __init__(self):
         """Initialize analysis ViewModel."""
         super().__init__()
+        self._account_id = get_session().account_id
         
         # Services
-        self.analysis_service = AnalysisService()
-        self.sequence_service = SequenceService()
-        self.project_service = ProjectService()
+        self.analysis_service = AnalysisService(account_id=self._account_id)
+        self.sequence_service = SequenceService(account_id=self._account_id)
+        self.project_service = ProjectService(account_id=self._account_id)
         
         # Initialize analysis state
         self._initialize_analysis_state()

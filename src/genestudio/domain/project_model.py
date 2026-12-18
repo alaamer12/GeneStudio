@@ -20,6 +20,7 @@ class Project:
     sequence_count: int = 0
     analysis_count: int = 0
     metadata: dict[str, Any] = field(default_factory=dict)
+    owner_account_id: int | None = None
     
     def __post_init__(self):
         """Validate project data after initialization."""

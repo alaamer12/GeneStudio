@@ -12,9 +12,9 @@ from genestudio.persistence.repositories.base_repository import BaseRepository, 
 class AnalysisRepository(BaseRepository[Analysis]):
     """Repository for analysis data access operations."""
     
-    def __init__(self):
-        """Initialize analysis repository."""
-        super().__init__()
+    def __init__(self, account_id: int | None = None):
+        """Initialize analysis repository scoped to ``account_id``."""
+        super().__init__(account_id)
         self.results_dir = Path("data/analyses")
         self.results_dir.mkdir(parents=True, exist_ok=True)
     
@@ -33,14 +33,16 @@ class AnalysisRepository(BaseRepository[Analysis]):
             # Insert analysis
             query = """
                 INSERT INTO analyses (id, project_id, sequence_id, analysis_type, parameters,
-                                    results, status, error_message, execution_time, created_date)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                    results, status, error_message, execution_time, created_date,
+                                    owner_account_id)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """
             
             params = (
                 next_id, data['project_id'], data['sequence_id'], data['analysis_type'],
                 data['parameters'], data['results'], data['status'],
-                data['error_message'], data['execution_time'], data['created_date']
+                data['error_message'], data['execution_time'], data['created_date'],
+                self.account_id
             )
             
             conn.execute(query, params)
@@ -51,9 +53,10 @@ class AnalysisRepository(BaseRepository[Analysis]):
                 file_path = self._store_results_file(analysis)
                 
                 # Update with file reference
-                update_query = "UPDATE analyses SET results = ? WHERE id = ?"
+                scope_sql0, scope_params0 = self._scope_and()
+                update_query = "UPDATE analyses SET results = ? WHERE id = ?" + scope_sql0
                 file_ref = json.dumps({"file_path": str(file_path), "stored_externally": True})
-                self._execute_query(update_query, (file_ref, analysis.id))
+                self._execute_query(update_query, (file_ref, analysis.id, *scope_params0))
             
             # Log activity
             self._log_activity("create", "analysis", analysis.id,
@@ -68,8 +71,9 @@ class AnalysisRepository(BaseRepository[Analysis]):
     def get_by_id(self, analysis_id: int) -> Analysis | None:
         """Get analysis by ID."""
         try:
-            query = "SELECT * FROM analyses WHERE id = ?"
-            result = self._execute_query(query, (analysis_id,))
+            scope_sql, scope_params = self._scope_and()
+            query = "SELECT * FROM analyses WHERE id = ?" + scope_sql
+            result = self._execute_query(query, (analysis_id, *scope_params))
             
             if not result:
                 return None
@@ -102,18 +106,15 @@ class AnalysisRepository(BaseRepository[Analysis]):
                 file_path = self._store_results_file(analysis)
                 data['results'] = json.dumps({"file_path": str(file_path), "stored_externally": True})
             
+            scope_sql, scope_params = self._scope_and()
             query = """
                 UPDATE analyses 
                 SET project_id = ?, sequence_id = ?, analysis_type = ?, parameters = ?,
                     results = ?, status = ?, error_message = ?, execution_time = ?
                 WHERE id = ?
-            """
+            """ + scope_sql
             
-            params = (
-                data['project_id'], data['sequence_id'], data['analysis_type'],
-                data['parameters'], data['results'], data['status'],
-                data['error_message'], data['execution_time'], analysis.id
-            )
+            params = (data['project_id'], data['sequence_id'], data['analysis_type'], data['parameters'], data['results'], data['status'], data['error_message'], data['execution_time'], analysis.id, *scope_params)
             
             self._execute_query(query, params)
             
@@ -142,8 +143,9 @@ class AnalysisRepository(BaseRepository[Analysis]):
                     self._delete_results_file(file_path)
             
             # Delete analysis record
-            query = "DELETE FROM analyses WHERE id = ?"
-            self._execute_query(query, (analysis_id,))
+            scope_sql, scope_params = self._scope_and()
+            query = "DELETE FROM analyses WHERE id = ?" + scope_sql
+            self._execute_query(query, (analysis_id, *scope_params))
             
             # Log activity
             self._log_activity("delete", "analysis", analysis_id,
@@ -160,6 +162,7 @@ class AnalysisRepository(BaseRepository[Analysis]):
         try:
             base_query = "SELECT * FROM analyses"
             where_clause, params = self._build_where_clause(filters)
+            where_clause, params = self._merge_scope(where_clause, params)
             order_clause = self._build_order_clause("created_date", order_desc=True)
             
             query = base_query + where_clause + order_clause
@@ -220,10 +223,17 @@ class AnalysisRepository(BaseRepository[Analysis]):
                 FROM analyses
             """
             
+            frag, scope_params = self._account_scope()
+            where_parts = []
             params = []
             if project_id:
-                base_query += " WHERE project_id = ?"
+                where_parts.append("project_id = ?")
                 params.append(project_id)
+            if frag:
+                where_parts.append(frag)
+                params.extend(scope_params)
+            stats_where = (" WHERE " + " AND ".join(where_parts)) if where_parts else ""
+            base_query += stats_where
             
             result = self._execute_query(base_query, tuple(params))
             if not result:
@@ -242,12 +252,20 @@ class AnalysisRepository(BaseRepository[Analysis]):
                 FROM analyses
             """
             
+            type_where_parts = []
+            type_params = []
             if project_id:
-                type_query += " WHERE project_id = ?"
+                type_where_parts.append("project_id = ?")
+                type_params.append(project_id)
+            if frag:
+                type_where_parts.append(frag)
+                type_params.extend(scope_params)
+            if type_where_parts:
+                type_query += " WHERE " + " AND ".join(type_where_parts)
             
             type_query += " GROUP BY analysis_type ORDER BY count DESC"
             
-            type_result = self._execute_query(type_query, tuple(params))
+            type_result = self._execute_query(type_query, tuple(type_params))
             stats['analysis_types'] = {row['analysis_type']: row['count'] for row in type_result}
             
             return stats
@@ -261,10 +279,17 @@ class AnalysisRepository(BaseRepository[Analysis]):
         try:
             base_query = "SELECT * FROM analyses"
             params = []
+            where_parts = []
             
             if project_id:
-                base_query += " WHERE project_id = ?"
+                where_parts.append("project_id = ?")
                 params.append(project_id)
+            frag2, scope_params2 = self._account_scope()
+            if frag2:
+                where_parts.append(frag2)
+                params.extend(scope_params2)
+            if where_parts:
+                base_query += " WHERE " + " AND ".join(where_parts)
             
             base_query += " ORDER BY created_date DESC"
             base_query += self._build_limit_clause(limit)
@@ -290,6 +315,10 @@ class AnalysisRepository(BaseRepository[Analysis]):
             if project_id:
                 base_query += " AND project_id = ?"
                 params.append(project_id)
+            
+            scope_sql, scope_params = self._scope_and()
+            base_query += scope_sql
+            params.extend(scope_params)
             
             base_query += " ORDER BY created_date DESC"
             
@@ -348,11 +377,11 @@ class AnalysisRepository(BaseRepository[Analysis]):
             next_id = result[0][0]
             
             query = """
-                INSERT INTO activity_log (id, action, entity_type, entity_id, description)
-                VALUES (?, ?, ?, ?, ?)
+                INSERT INTO activity_log (id, action, entity_type, entity_id, description, owner_account_id)
+                VALUES (?, ?, ?, ?, ?, ?)
             """
             
-            params = (next_id, action, entity_type, entity_id, description)
+            params = (next_id, action, entity_type, entity_id, description, self.account_id)
             conn.execute(query, params)
             
         except Exception as e:

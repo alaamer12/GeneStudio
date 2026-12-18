@@ -8,8 +8,16 @@ from genestudio.persistence.repositories.base_repository import BaseRepository, 
 
 
 class SettingsRepository(BaseRepository[Setting]):
-    """Repository for settings data access operations."""
-    
+    """Repository for settings data access operations.
+
+    ``account_id`` is the settings scope key (``settings.account_id`` column):
+    ``0`` = global/app-level, otherwise the owning account id (SRS FR-7.6).
+    """
+
+    def __init__(self, account_id: int = 0):
+        super().__init__(account_id)
+        self._scope = account_id
+
     def create(self, setting: Setting) -> Setting:
         """Create a new setting."""
         try:
@@ -21,10 +29,10 @@ class SettingsRepository(BaseRepository[Setting]):
             # Insert setting
             query = """
                 INSERT INTO settings (key, account_id, value, value_type, category)
-                VALUES (?, 0, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?)
             """
             
-            params = (setting.key, setting.value, setting.value_type, setting.category)
+            params = (setting.key, self._scope, setting.value, setting.value_type, setting.category)
             self._execute_query(query, params)
             
             # Log activity
@@ -43,8 +51,8 @@ class SettingsRepository(BaseRepository[Setting]):
     def get_by_key(self, key: str) -> Setting | None:
         """Get setting by key."""
         try:
-            query = "SELECT * FROM settings WHERE key = ? AND account_id = 0"
-            result = self._execute_query(query, (key,))
+            query = "SELECT * FROM settings WHERE key = ? AND account_id = ?"
+            result = self._execute_query(query, (key, self._scope))
             
             if not result:
                 return None
@@ -69,10 +77,10 @@ class SettingsRepository(BaseRepository[Setting]):
             query = """
                 UPDATE settings 
                 SET value = ?, value_type = ?, category = ?
-                WHERE key = ? AND account_id = 0
+                WHERE key = ? AND account_id = ?
             """
             
-            params = (setting.value, setting.value_type, setting.category, setting.key)
+            params = (setting.value, setting.value_type, setting.category, setting.key, self._scope)
             self._execute_query(query, params)
             
             # Log activity
@@ -96,8 +104,8 @@ class SettingsRepository(BaseRepository[Setting]):
             if not existing:
                 return False
             
-            query = "DELETE FROM settings WHERE key = ? AND account_id = 0"
-            self._execute_query(query, (key,))
+            query = "DELETE FROM settings WHERE key = ? AND account_id = ?"
+            self._execute_query(query, (key, self._scope))
             
             # Log activity
             self._log_activity("delete", "setting", None, f"Deleted setting '{key}'")
@@ -112,7 +120,7 @@ class SettingsRepository(BaseRepository[Setting]):
         """List settings with optional filters."""
         try:
             merged = dict(filters or {})
-            merged["account_id"] = 0  # global scope until per-account settings land
+            merged["account_id"] = self._scope
             where_clause, params = self._build_where_clause(merged)
             order_clause = self._build_order_clause("category, key")
             
@@ -132,8 +140,8 @@ class SettingsRepository(BaseRepository[Setting]):
     def get_all_categories(self) -> builtins.list[str]:
         """Get all setting categories."""
         try:
-            query = "SELECT DISTINCT category FROM settings WHERE account_id = 0 ORDER BY category"
-            result = self._execute_query(query)
+            query = "SELECT DISTINCT category FROM settings WHERE account_id = ? ORDER BY category"
+            result = self._execute_query(query, (self._scope,))
             
             return [row['category'] for row in result]
             

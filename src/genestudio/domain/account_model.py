@@ -1,0 +1,55 @@
+"""Account domain model."""
+
+from dataclasses import dataclass
+from datetime import datetime
+
+
+@dataclass
+class Account:
+    """A local user account. Password material lives only as a hash."""
+
+    id: int = 0
+    username: str = ""
+    password_hash: str = ""
+    display_name: str = ""
+    status: str = "active"  # active | disabled
+    failed_attempts: int = 0
+    locked_until: datetime | None = None
+    created_at: datetime | None = None
+    last_login_at: datetime | None = None
+
+    @property
+    def is_locked(self) -> bool:
+        """True while ``locked_until`` is in the future."""
+        return self.locked_until is not None and self.locked_until > datetime.now()
+
+    def validate(self) -> None:
+        """Validate account invariants."""
+        if not self.username or not self.username.strip():
+            raise ValueError("Username cannot be empty")
+        if len(self.username) > 64:
+            raise ValueError("Username cannot exceed 64 characters")
+        if self.status not in ("active", "disabled"):
+            raise ValueError("Status must be 'active' or 'disabled'")
+
+    def to_public_dict(self) -> dict:
+        """Serialize for UI display - never exposes credential material."""
+        return {
+            "id": self.id,
+            "username": self.username,
+            "display_name": self.display_name or self.username,
+            "status": self.status,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+            "last_login_at": self.last_login_at.isoformat() if self.last_login_at else None,
+        }
+
+
+@dataclass
+class RecoveryCode:
+    """A single-use password recovery code (hash stored, plaintext shown once)."""
+
+    id: int = 0
+    account_id: int = 0
+    code_hash: str = ""
+    used: bool = False
+    created_at: datetime | None = None

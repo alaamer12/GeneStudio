@@ -15,9 +15,9 @@ from genestudio.services.search_engine import get_search_engine
 class SequenceService(BaseService[Sequence]):
     """Service for sequence management operations."""
     
-    def __init__(self):
+    def __init__(self, account_id: int | None = None):
         """Initialize sequence service."""
-        super().__init__(SequenceRepository())
+        super().__init__(SequenceRepository(account_id))
         self.sequence_repository = self.repository
         self.cache_manager = get_cache_manager()
         self.memory_manager = get_memory_manager()

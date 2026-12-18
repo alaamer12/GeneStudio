@@ -20,6 +20,7 @@ class Sequence:
     tags: list[str] = field(default_factory=list)
     created_date: datetime = field(default_factory=datetime.now)
     file_path: str | None = None  # For large sequences stored as files
+    owner_account_id: int | None = None
     
     def __post_init__(self):
         """Validate and calculate sequence properties after initialization."""

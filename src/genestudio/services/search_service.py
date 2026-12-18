@@ -15,13 +15,13 @@ from genestudio.services.sequence_service import SequenceService
 class SearchService(BaseService):
     """Service for search operations with query processing and result ranking."""
     
-    def __init__(self):
+    def __init__(self, account_id: int | None = None):
         """Initialize search service."""
         super().__init__(None)  # No repository needed
         self.search_engine = SearchEngine()
-        self.project_service = ProjectService()
-        self.sequence_service = SequenceService()
-        self.analysis_service = AnalysisService()
+        self.project_service = ProjectService(account_id)
+        self.sequence_service = SequenceService(account_id)
+        self.analysis_service = AnalysisService(account_id)
         self._index_lock = threading.RLock()
         self.logger = get_logger(__name__)
         

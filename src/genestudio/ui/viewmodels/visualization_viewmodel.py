@@ -6,6 +6,7 @@ from typing import Any
 from genestudio.platform.logger import get_logger
 from genestudio.services.analysis_service import AnalysisService
 from genestudio.services.sequence_service import SequenceService
+from genestudio.services.session import get_session
 from genestudio.services.visualization_service import VisualizationService
 from genestudio.ui.viewmodels.base_viewmodel import BaseViewModel
 
@@ -16,9 +17,10 @@ class VisualizationViewModel(BaseViewModel):
     def __init__(self):
         """Initialize visualization ViewModel."""
         super().__init__()
-        self.visualization_service = VisualizationService()
-        self.sequence_service = SequenceService()
-        self.analysis_service = AnalysisService()
+        self._account_id = get_session().account_id
+        self.visualization_service = VisualizationService(account_id=self._account_id)
+        self.sequence_service = SequenceService(account_id=self._account_id)
+        self.analysis_service = AnalysisService(account_id=self._account_id)
         self.logger = get_logger(self.__class__.__name__)
         
         # Initialize state

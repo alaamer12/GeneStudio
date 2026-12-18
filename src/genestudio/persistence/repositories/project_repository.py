@@ -32,14 +32,15 @@ class ProjectRepository(BaseRepository[Project]):
             # Insert project
             query = """
                 INSERT INTO projects (id, name, type, description, created_date, modified_date, 
-                                    status, sequence_count, analysis_count, metadata)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                    status, sequence_count, analysis_count, metadata, owner_account_id)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """
             
             params = (
                 next_id, data['name'], data['type'], data['description'],
                 data['created_date'], data['modified_date'], data['status'],
-                data['sequence_count'], data['analysis_count'], data['metadata']
+                data['sequence_count'], data['analysis_count'], data['metadata'],
+                self.account_id
             )
             
             conn.execute(query, params)
@@ -57,8 +58,9 @@ class ProjectRepository(BaseRepository[Project]):
     def get_by_id(self, project_id: int) -> Project | None:
         """Get project by ID."""
         try:
-            query = "SELECT * FROM projects WHERE id = ?"
-            result = self._execute_query(query, (project_id,))
+            scope_sql, scope_params = self._scope_and()
+            query = "SELECT * FROM projects WHERE id = ?" + scope_sql
+            result = self._execute_query(query, (project_id, *scope_params))
             
             if not result:
                 return None
@@ -81,19 +83,15 @@ class ProjectRepository(BaseRepository[Project]):
             # Prepare data for update
             data = project.to_dict()
             
+            scope_sql, scope_params = self._scope_and()
             query = """
                 UPDATE projects 
                 SET name = ?, type = ?, description = ?, modified_date = ?, 
                     status = ?, sequence_count = ?, analysis_count = ?, metadata = ?
                 WHERE id = ?
-            """
+            """ + scope_sql
             
-            params = (
-                data['name'], data['type'], data['description'],
-                data['modified_date'], data['status'],
-                data['sequence_count'], data['analysis_count'],
-                json.dumps(project.metadata), project.id
-            )
+            params = (data['name'], data['type'], data['description'], data['modified_date'], data['status'], data['sequence_count'], data['analysis_count'], json.dumps(project.metadata), project.id, *scope_params)
             
             self._execute_query(query, params)
             
@@ -109,9 +107,11 @@ class ProjectRepository(BaseRepository[Project]):
     def delete(self, project_id: int) -> bool:
         """Delete a project and all associated data."""
         try:
-            # Get project name for logging
+            # Get project name for logging (scoped: foreign ids are invisible)
             project = self.get_by_id(project_id)
-            project_name = project.name if project else f"ID {project_id}"
+            if project is None:
+                return False
+            project_name = project.name
             
             # Delete in transaction (cascading deletes handled by foreign keys)
             def delete_operations(conn):
@@ -177,6 +177,9 @@ class ProjectRepository(BaseRepository[Project]):
                         where_clause = " WHERE" + search_clause
                         params = search_params
             
+            # Account scope is always applied last so it ANDs with any filters
+            where_clause, params = self._merge_scope(where_clause, params)
+
             # Build ORDER BY clause
             order_clause = self._build_order_clause(order_by, order_desc)
             
@@ -192,8 +195,9 @@ class ProjectRepository(BaseRepository[Project]):
     def get_by_name(self, name: str) -> Project | None:
         """Get project by name."""
         try:
-            query = "SELECT * FROM projects WHERE name = ?"
-            result = self._execute_query(query, (name,))
+            scope_sql, scope_params = self._scope_and()
+            query = "SELECT * FROM projects WHERE name = ?" + scope_sql
+            result = self._execute_query(query, (name, *scope_params))
             
             if not result:
                 return None
@@ -221,8 +225,9 @@ class ProjectRepository(BaseRepository[Project]):
                     SUM(analysis_count) as total_analyses
                 FROM projects
             """
-            
-            result = self._execute_query(stats_query)
+            scope_sql, scope_params = self._scope_and()
+            stats_query += " WHERE 1=1" + scope_sql if scope_sql else ""
+            result = self._execute_query(stats_query, scope_params)
             if not result:
                 return {}
             
@@ -234,8 +239,9 @@ class ProjectRepository(BaseRepository[Project]):
                 FROM projects 
                 WHERE created_date >= (CURRENT_TIMESTAMP - INTERVAL 7 DAY)
             """
-            
-            recent_result = self._execute_query(recent_query)
+            rscope_sql, rscope_params = self._scope_and()
+            recent_query += " AND 1=1" + rscope_sql if rscope_sql else ""
+            recent_result = self._execute_query(recent_query, rscope_params)
             if recent_result:
                 stats['recent_projects'] = recent_result[0]['recent_projects']
             
@@ -248,13 +254,14 @@ class ProjectRepository(BaseRepository[Project]):
     def update_sequence_count(self, project_id: int, delta: int) -> bool:
         """Update sequence count for a project."""
         try:
+            scope_sql, scope_params = self._scope_and()
             query = """
                 UPDATE projects 
                 SET sequence_count = sequence_count + ?, modified_date = ?
                 WHERE id = ?
-            """
+            """ + scope_sql
             
-            params = (delta, datetime.now().isoformat(), project_id)
+            params = (delta, datetime.now().isoformat(), project_id, *scope_params)
             self._execute_query(query, params)
             
             return True
@@ -266,13 +273,14 @@ class ProjectRepository(BaseRepository[Project]):
     def update_analysis_count(self, project_id: int, delta: int) -> bool:
         """Update analysis count for a project."""
         try:
+            scope_sql, scope_params = self._scope_and()
             query = """
                 UPDATE projects 
                 SET analysis_count = analysis_count + ?, modified_date = ?
                 WHERE id = ?
-            """
+            """ + scope_sql
             
-            params = (delta, datetime.now().isoformat(), project_id)
+            params = (delta, datetime.now().isoformat(), project_id, *scope_params)
             self._execute_query(query, params)
             
             return True
@@ -284,14 +292,18 @@ class ProjectRepository(BaseRepository[Project]):
     def search_projects(self, search_term: str) -> builtins.list[Project]:
         """Search projects by name or description."""
         try:
+            scope_sql, scope_params = self._scope_and()
             query = """
                 SELECT * FROM projects 
-                WHERE name ILIKE ? OR description ILIKE ?
+                WHERE (name ILIKE ? OR description ILIKE ?)
+            """ + scope_sql + """
                 ORDER BY modified_date DESC
             """
             
             search_pattern = f"%{search_term}%"
-            result = self._execute_query(query, (search_pattern, search_pattern))
+            result = self._execute_query(
+                query, (search_pattern, search_pattern, *scope_params)
+            )
             
             return [Project.from_dict(row) for row in result]
             
@@ -308,11 +320,11 @@ class ProjectRepository(BaseRepository[Project]):
             next_id = result[0][0]
             
             query = """
-                INSERT INTO activity_log (id, action, entity_type, entity_id, description)
-                VALUES (?, ?, ?, ?, ?)
+                INSERT INTO activity_log (id, action, entity_type, entity_id, description, owner_account_id)
+                VALUES (?, ?, ?, ?, ?, ?)
             """
             
-            params = (next_id, action, entity_type, entity_id, description)
+            params = (next_id, action, entity_type, entity_id, description, self.account_id)
             conn.execute(query, params)
             
         except Exception as e:

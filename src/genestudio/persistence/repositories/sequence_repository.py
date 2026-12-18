@@ -11,9 +11,9 @@ from genestudio.persistence.repositories.base_repository import BaseRepository, 
 class SequenceRepository(BaseRepository[Sequence]):
     """Repository for sequence data access operations."""
     
-    def __init__(self):
-        """Initialize sequence repository."""
-        super().__init__()
+    def __init__(self, account_id: int | None = None):
+        """Initialize sequence repository scoped to ``account_id``."""
+        super().__init__(account_id)
         self.data_dir = Path("data/sequences")
         self.data_dir.mkdir(parents=True, exist_ok=True)
     
@@ -32,14 +32,16 @@ class SequenceRepository(BaseRepository[Sequence]):
             # Insert sequence metadata
             query = """
                 INSERT INTO sequences (id, project_id, header, sequence, sequence_type, 
-                                     length, gc_percentage, notes, tags, file_path, created_date)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                     length, gc_percentage, notes, tags, file_path, created_date,
+                                     owner_account_id)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """
             
             params = (
                 next_id, data['project_id'], data['header'], data['sequence'],
                 data['sequence_type'], data['length'], data['gc_percentage'],
-                data['notes'], data['tags'], data['file_path'], data['created_date']
+                data['notes'], data['tags'], data['file_path'], data['created_date'],
+                self.account_id
             )
             
             conn.execute(query, params)
@@ -51,8 +53,9 @@ class SequenceRepository(BaseRepository[Sequence]):
                 sequence.file_path = str(file_path)
                 
                 # Update file path in database and clear sequence data
-                update_query = "UPDATE sequences SET file_path = ?, sequence = '' WHERE id = ?"
-                self._execute_query(update_query, (str(file_path), sequence.id))
+                scope_sql0, scope_params0 = self._scope_and()
+                update_query = "UPDATE sequences SET file_path = ?, sequence = '' WHERE id = ?" + scope_sql0
+                self._execute_query(update_query, (str(file_path), sequence.id, *scope_params0))
             
             # Log activity
             self._log_activity("create", "sequence", sequence.id, 
@@ -67,8 +70,9 @@ class SequenceRepository(BaseRepository[Sequence]):
     def get_by_id(self, sequence_id: int) -> Sequence | None:
         """Get sequence by ID."""
         try:
-            query = "SELECT * FROM sequences WHERE id = ?"
-            result = self._execute_query(query, (sequence_id,))
+            scope_sql, scope_params = self._scope_and()
+            query = "SELECT * FROM sequences WHERE id = ?" + scope_sql
+            result = self._execute_query(query, (sequence_id, *scope_params))
             
             if not result:
                 return None
@@ -103,18 +107,15 @@ class SequenceRepository(BaseRepository[Sequence]):
                 data['file_path'] = str(file_path)
                 data['sequence'] = ''  # Clear sequence data from database
             
+            scope_sql, scope_params = self._scope_and()
             query = """
                 UPDATE sequences 
                 SET project_id = ?, header = ?, sequence = ?, sequence_type = ?,
                     length = ?, gc_percentage = ?, notes = ?, tags = ?, file_path = ?
                 WHERE id = ?
-            """
+            """ + scope_sql
             
-            params = (
-                data['project_id'], data['header'], data['sequence'],
-                data['sequence_type'], data['length'], data['gc_percentage'],
-                data['notes'], data['tags'], data['file_path'], sequence.id
-            )
+            params = (data['project_id'], data['header'], data['sequence'], data['sequence_type'], data['length'], data['gc_percentage'], data['notes'], data['tags'], data['file_path'], sequence.id, *scope_params)
             
             self._execute_query(query, params)
             
@@ -145,8 +146,9 @@ class SequenceRepository(BaseRepository[Sequence]):
                 self._delete_sequence_file(sequence.file_path)
             
             # Delete sequence record
-            query = "DELETE FROM sequences WHERE id = ?"
-            self._execute_query(query, (sequence_id,))
+            scope_sql, scope_params = self._scope_and()
+            query = "DELETE FROM sequences WHERE id = ?" + scope_sql
+            self._execute_query(query, (sequence_id, *scope_params))
             
             # Log activity
             self._log_activity("delete", "sequence", sequence_id, 
@@ -163,6 +165,7 @@ class SequenceRepository(BaseRepository[Sequence]):
         try:
             base_query = "SELECT * FROM sequences"
             where_clause, params = self._build_where_clause(filters)
+            where_clause, params = self._merge_scope(where_clause, params)
             order_clause = self._build_order_clause("created_date", order_desc=True)
             
             query = base_query + where_clause + order_clause
@@ -206,6 +209,10 @@ class SequenceRepository(BaseRepository[Sequence]):
                 base_query += " AND project_id = ?"
                 params.append(project_id)
             
+            scope_sql, scope_params = self._scope_and()
+            base_query += scope_sql
+            params.extend(scope_params)
+            
             base_query += " LIMIT 1"
             
             result = self._execute_query(base_query, tuple(params))
@@ -240,6 +247,10 @@ class SequenceRepository(BaseRepository[Sequence]):
                 base_query += " AND project_id = ?"
                 params.append(project_id)
             
+            scope_sql, scope_params = self._scope_and()
+            base_query += scope_sql
+            params.extend(scope_params)
+            
             base_query += " ORDER BY created_date DESC"
             
             result = self._execute_query(base_query, tuple(params))
@@ -267,9 +278,16 @@ class SequenceRepository(BaseRepository[Sequence]):
             """
             
             params = []
+            where_parts = []
             if project_id:
-                base_query += " WHERE project_id = ?"
+                where_parts.append("project_id = ?")
                 params.append(project_id)
+            frag, scope_params = self._account_scope()
+            if frag:
+                where_parts.append(frag)
+                params.extend(scope_params)
+            if where_parts:
+                base_query += " WHERE " + " AND ".join(where_parts)
             
             result = self._execute_query(base_query, tuple(params))
             if not result:
@@ -297,6 +315,10 @@ class SequenceRepository(BaseRepository[Sequence]):
             if project_id:
                 base_query += " AND project_id = ?"
                 params.append(project_id)
+            
+            scope_sql, scope_params = self._scope_and()
+            base_query += scope_sql
+            params.extend(scope_params)
             
             base_query += " ORDER BY created_date DESC"
             
@@ -372,11 +394,11 @@ class SequenceRepository(BaseRepository[Sequence]):
             next_id = result[0][0]
             
             query = """
-                INSERT INTO activity_log (id, action, entity_type, entity_id, description)
-                VALUES (?, ?, ?, ?, ?)
+                INSERT INTO activity_log (id, action, entity_type, entity_id, description, owner_account_id)
+                VALUES (?, ?, ?, ?, ?, ?)
             """
             
-            params = (next_id, action, entity_type, entity_id, description)
+            params = (next_id, action, entity_type, entity_id, description, self.account_id)
             conn.execute(query, params)
             
         except Exception as e:

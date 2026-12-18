@@ -2,7 +2,9 @@
 
 import customtkinter as ctk
 
+from genestudio.services.session import get_session
 from genestudio.ui.components import Footer, Header, NavigationSidebar, set_toast_container
+from genestudio.ui.components.lock_screen import LockScreen
 from genestudio.ui.pages import (
     AnalysisPage,
     DashboardPage,
@@ -18,6 +20,7 @@ from genestudio.ui.pages import (
 )
 from genestudio.ui.pages.projects_page import ProjectsPage
 from genestudio.ui.shell.page_manager import PageManager
+from genestudio.ui.viewmodels.account_viewmodel import AccountViewModel
 from genestudio.ui.window_state_manager import WindowStateManager
 
 
@@ -45,8 +48,20 @@ class MainWindowPro(ctk.CTk):
         self.grid_rowconfigure(1, weight=1)
         self.grid_columnconfigure(1, weight=1)
         
+        # Account session + idle-lock plumbing (FR-7.5)
+        self.session = get_session()
+        self.account_viewmodel = AccountViewModel()
+        self.account_viewmodel.add_observer(self._on_account_vm_state)
+        self._lock_screen: LockScreen | None = None
+        self._bind_activity_tracking()
+
         # Header
-        self.header = Header(self, on_search_result=self._on_search_result)
+        self.header = Header(
+            self,
+            on_search_result=self._on_search_result,
+            account_viewmodel=self.account_viewmodel,
+            on_account_changed=self._on_account_changed,
+        )
         self.header.grid(row=0, column=0, columnspan=2, sticky="ew")
         
         # Navigation sidebar
@@ -83,6 +98,54 @@ class MainWindowPro(ctk.CTk):
         
         # Show window after all initialization is complete
         self.after(50, self._show_window_after_init)
+        self.after(30_000, self._poll_idle_lock)
+        
+    # -- account / session -------------------------------------------------
+
+    def _bind_activity_tracking(self) -> None:
+        """Any key press or click counts as activity for idle lock."""
+        self.bind_all("<KeyPress>", lambda e: self.session.touch(), add="+")
+        self.bind_all("<Button-1>", lambda e: self.session.touch(), add="+")
+
+    def _poll_idle_lock(self) -> None:
+        """Lock the session after the configured idle timeout."""
+        try:
+            from genestudio.services.settings_service import SettingsService
+            timeout_minutes = SettingsService().get_int_setting(
+                "session_idle_timeout_minutes", 15
+            )
+        except Exception:
+            timeout_minutes = 15
+        if self.session.is_signed_in and not self.session.is_locked:
+            if self.session.idle_seconds > timeout_minutes * 60:
+                self.account_viewmodel.lock()
+        self.after(30_000, self._poll_idle_lock)
+
+    def _on_account_vm_state(self, key: str, value) -> None:
+        if key == "locked":
+            self._sync_lock_screen(bool(value))
+
+    def _sync_lock_screen(self, locked: bool) -> None:
+        if locked and self._lock_screen is None:
+            self._lock_screen = LockScreen(self, self.account_viewmodel)
+            self._lock_screen.place(relx=0, rely=0, relwidth=1, relheight=1)
+            self._lock_screen.lift()
+        elif not locked and self._lock_screen is not None:
+            self._lock_screen.destroy()
+            self._lock_screen = None
+
+    def _on_account_changed(self) -> None:
+        """Rebuild all pages so viewmodels pick up the new account scope."""
+        current = self.page_manager.current_page or "dashboard"
+        for page in self.page_manager.pages.values():
+            try:
+                page.destroy()
+            except Exception:
+                pass
+        self.page_manager.pages.clear()
+        self.page_manager.current_page = None
+        self.page_manager.show_page(current)
+        self.navigation.set_active_page(current)
         
     def _register_pages(self):
         """Register all application pages."""

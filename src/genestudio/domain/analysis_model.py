@@ -20,6 +20,7 @@ class Analysis:
     error_message: str | None = None
     execution_time: float = 0.0
     created_date: datetime = field(default_factory=datetime.now)
+    owner_account_id: int | None = None
     
     def __post_init__(self):
         """Validate analysis data after initialization."""

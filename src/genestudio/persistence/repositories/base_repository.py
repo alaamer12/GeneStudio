@@ -38,6 +38,32 @@ class BaseRepository(ABC, Generic[T]):
             f"({prefix}owner_account_id = ? OR {prefix}owner_account_id IS NULL)",
             (self.account_id,),
         )
+
+    def _scope_and(self, alias: str = "") -> tuple[str, tuple]:
+        """`` AND (<scope>)`` fragment + params for appending to a WHERE clause.
+
+        Returns ``("", ())`` when the repository is unscoped (legacy mode).
+        """
+        fragment, params = self._account_scope(alias)
+        if not fragment:
+            return "", ()
+        return f" AND ({fragment})", params
+
+    def _merge_scope(
+        self, where_clause: str, params: tuple
+    ) -> tuple[str, tuple]:
+        """Merge the account scope into an existing WHERE clause + params.
+
+        ``where_clause`` is either ``""`` or starts with ``" WHERE "``
+        (as produced by ``_build_where_clause``). Unscoped repositories
+        get their inputs back unchanged.
+        """
+        fragment, scope_params = self._account_scope()
+        if not fragment:
+            return where_clause, params
+        if where_clause:
+            return where_clause + " AND " + fragment, params + scope_params
+        return " WHERE " + fragment, scope_params
     
     @abstractmethod
     def create(self, entity: T) -> T:

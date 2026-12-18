@@ -4,18 +4,29 @@ from collections.abc import Callable
 
 import customtkinter as ctk
 
+from genestudio.ui.components.account_menu import AccountMenu
+from genestudio.ui.viewmodels.account_viewmodel import AccountViewModel
 from genestudio.ui.viewmodels.search_viewmodel import SearchViewModel
 
 
 class Header(ctk.CTkFrame):
     """Professional header bar with breadcrumbs and actions."""
     
-    def __init__(self, parent, on_search_result: Callable | None = None):
+    def __init__(self, parent, on_search_result: Callable | None = None,
+                 account_viewmodel: AccountViewModel | None = None,
+                 on_account_changed: Callable | None = None):
         """Initialize header."""
         super().__init__(parent, height=60, corner_radius=0)
         
         # Store callback
         self.on_search_result = on_search_result
+        
+        # Account state
+        self.account_viewmodel = account_viewmodel or AccountViewModel()
+        self.account_viewmodel.add_observer(self._on_account_state_changed)
+        self.account_menu = AccountMenu(
+            self, self.account_viewmodel, on_account_changed=on_account_changed
+        )
         
         # Initialize search ViewModel
         self.search_viewmodel = SearchViewModel()
@@ -288,12 +299,19 @@ class Header(ctk.CTkFrame):
         else:
             self.search_entry.configure(placeholder_text="🔍 Search sequences, projects, analyses...")
         
+    def _on_account_state_changed(self, key: str, value) -> None:
+        """Refresh the profile button label on sign-in/out/switch."""
+        if key in ("display_name", "signed_in", "account"):
+            name = self.account_viewmodel.get_state("display_name", "User")
+            self.profile_btn.configure(text=f"👤 {name}")
+
     def _show_notifications(self):
         """Show notifications panel."""
         # Placeholder for notifications
         pass
         
     def _show_profile_menu(self):
-        """Show user profile menu."""
-        # Placeholder for profile menu
-        pass
+        """Show the account menu anchored under the profile button."""
+        x = self.profile_btn.winfo_rootx() - self.winfo_rootx()
+        y = self.profile_btn.winfo_rooty() - self.winfo_rooty() + self.profile_btn.winfo_height() + 4
+        self.account_menu.toggle(x, y)

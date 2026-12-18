@@ -8,6 +8,7 @@ from genestudio.platform.logger import get_logger
 from genestudio.services.algorithm_service import AlgorithmService
 from genestudio.services.analysis_service import AnalysisService
 from genestudio.services.sequence_service import SequenceService
+from genestudio.services.session import get_session
 from genestudio.ui.viewmodels.base_viewmodel import BaseViewModel
 
 
@@ -17,8 +18,9 @@ class GraphAnalysisViewModel(BaseViewModel):
     def __init__(self):
         """Initialize graph analysis ViewModel."""
         super().__init__()
-        self.sequence_service = SequenceService()
-        self.analysis_service = AnalysisService()
+        self._account_id = get_session().account_id
+        self.sequence_service = SequenceService(account_id=self._account_id)
+        self.analysis_service = AnalysisService(account_id=self._account_id)
         self.algorithm_service = AlgorithmService()
         self.logger = get_logger(self.__class__.__name__)
         

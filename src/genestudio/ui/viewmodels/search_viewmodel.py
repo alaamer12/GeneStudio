@@ -5,6 +5,7 @@ from typing import Any
 
 from genestudio.services.search_engine import SearchResult
 from genestudio.services.search_service import SearchService
+from genestudio.services.session import get_session
 from genestudio.ui.viewmodels.base_viewmodel import BaseViewModel
 
 
@@ -14,9 +15,10 @@ class SearchViewModel(BaseViewModel):
     def __init__(self):
         """Initialize search ViewModel."""
         super().__init__()
+        self._account_id = get_session().account_id
         
         # Services
-        self.search_service = SearchService()
+        self.search_service = SearchService(account_id=self._account_id)
         
         # Debouncing
         self._search_timer: threading.Timer | None = None

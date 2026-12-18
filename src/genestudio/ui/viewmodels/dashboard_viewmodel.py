@@ -6,6 +6,7 @@ from typing import Any
 from genestudio.services.analysis_service import AnalysisService
 from genestudio.services.project_service import ProjectService
 from genestudio.services.sequence_service import SequenceService
+from genestudio.services.session import get_session
 from genestudio.ui.viewmodels.base_viewmodel import BaseViewModel
 
 
@@ -15,11 +16,12 @@ class DashboardViewModel(BaseViewModel):
     def __init__(self):
         """Initialize dashboard ViewModel."""
         super().__init__()
+        self._account_id = get_session().account_id
         
         # Services
-        self.project_service = ProjectService()
-        self.sequence_service = SequenceService()
-        self.analysis_service = AnalysisService()
+        self.project_service = ProjectService(account_id=self._account_id)
+        self.sequence_service = SequenceService(account_id=self._account_id)
+        self.analysis_service = AnalysisService(account_id=self._account_id)
         
         # Initialize dashboard state
         self._initialize_dashboard_state()

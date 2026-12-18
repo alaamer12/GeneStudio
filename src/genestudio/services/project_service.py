@@ -11,9 +11,9 @@ from genestudio.services.base_service import BaseService, ValidationError
 class ProjectService(BaseService[Project]):
     """Service for project management operations."""
     
-    def __init__(self):
-        """Initialize project service."""
-        super().__init__(ProjectRepository())
+    def __init__(self, account_id: int | None = None):
+        """Initialize project service scoped to ``account_id`` (None = legacy/unscoped)."""
+        super().__init__(ProjectRepository(account_id))
         self.project_repository = self.repository
     
     def create_project(self, name: str, project_type: str = "sequence_analysis", 

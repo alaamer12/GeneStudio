@@ -15,11 +15,11 @@ from genestudio.services.base_service import BaseService, ServiceError, Validati
 class AnalysisService(BaseService[Analysis]):
     """Service for analysis management and execution."""
     
-    def __init__(self):
+    def __init__(self, account_id: int | None = None):
         """Initialize analysis service."""
-        super().__init__(AnalysisRepository())
+        super().__init__(AnalysisRepository(account_id))
         self.analysis_repository = self.repository
-        self.sequence_repository = SequenceRepository()
+        self.sequence_repository = SequenceRepository(account_id)
         self._running_analyses = {}  # Track running analyses
         self._analysis_lock = threading.Lock()
     

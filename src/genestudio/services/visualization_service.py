@@ -18,12 +18,12 @@ from genestudio.services.base_service import BaseService, ServiceError, Validati
 class VisualizationService(BaseService):
     """Service for visualization data binding and plot management."""
     
-    def __init__(self):
+    def __init__(self, account_id: int | None = None):
         """Initialize visualization service."""
         # Use sequence repository as base for now
-        super().__init__(SequenceRepository())
-        self.sequence_repository = SequenceRepository()
-        self.analysis_repository = AnalysisRepository()
+        super().__init__(SequenceRepository(account_id))
+        self.sequence_repository = SequenceRepository(account_id)
+        self.analysis_repository = AnalysisRepository(account_id)
         self.logger = get_logger(self.__class__.__name__)
         
         # Data binding registry

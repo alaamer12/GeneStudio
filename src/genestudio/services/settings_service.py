@@ -12,9 +12,9 @@ from genestudio.services.base_service import BaseService, ValidationError
 class SettingsService(BaseService[Setting]):
     """Service for settings management and configuration."""
     
-    def __init__(self):
+    def __init__(self, account_id: int | None = None):
         """Initialize settings service."""
-        super().__init__(SettingsRepository())
+        super().__init__(SettingsRepository(account_id or 0))
         self.settings_repository = self.repository
         self._settings_cache = {}  # Cache for frequently accessed settings
         self._cache_dirty = True
