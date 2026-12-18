@@ -58,3 +58,28 @@ class Footer(ctk.CTkFrame):
     def set_info(self, info: str):
         """Update info message."""
         self.info_label.configure(text=info)
+
+
+# -- module-level accessor (same pattern as set_toast_container) -----------
+
+_footer_instance: "Footer | None" = None
+
+
+def set_footer_instance(footer: "Footer") -> None:
+    """Register the shell footer so pages can update status/info."""
+    global _footer_instance
+    _footer_instance = footer
+
+
+def get_footer() -> "Footer | None":
+    return _footer_instance
+
+
+def set_footer_status(text: str) -> None:
+    if _footer_instance is not None:
+        _footer_instance.set_status(text)
+
+
+def set_footer_info(text: str) -> None:
+    if _footer_instance is not None:
+        _footer_instance.set_info(text)

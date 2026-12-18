@@ -135,6 +135,11 @@ class AnalysisPage(ctk.CTkFrame):
             self._update_results_display(value)
         elif key == 'loading':
             self._update_loading_state(value)
+        elif key == 'current_project':
+            from genestudio.ui.components import set_footer_info
+            set_footer_info(
+                value.name if value else "No project loaded"
+            )
     
     def _update_analysis_types(self, analysis_types: list[dict]):
         """Update sidebar with available analysis types."""
@@ -702,6 +707,11 @@ class AnalysisPage(ctk.CTkFrame):
         """Set the current project for analysis operations."""
         self.viewmodel.set_current_project(project_id)
     
+    def handle_navigation_context(self, context: dict) -> None:
+        """Deep-link entry point (search results, notifications)."""
+        if context.get("project_id"):
+            self.viewmodel.set_current_project(context["project_id"])
+
     def cleanup(self):
         """Cleanup resources when page is destroyed."""
         if hasattr(self, 'viewmodel'):

@@ -9,6 +9,7 @@ from genestudio.ui.components import (
     EmptyDashboard,
     InfoCard,
     StatCard,
+    show_error,
     show_success,
 )
 from genestudio.ui.components.themed_tooltips import (
@@ -17,6 +18,7 @@ from genestudio.ui.components.themed_tooltips import (
     create_status_tooltip,
     create_tooltip,
 )
+from genestudio.ui.shell.navigation import navigate
 from genestudio.ui.viewmodels.dashboard_viewmodel import DashboardViewModel
 
 
@@ -466,25 +468,52 @@ class DashboardPage(ctk.CTkFrame):
                 self._handle_view_reports()
     
     def _handle_create_project(self):
-        """Handle create project action."""
-        # This would typically navigate to projects page or show create dialog
-        show_success("Navigate to create project")
+        """Navigate to projects page where creation lives."""
+        navigate("projects")
     
     def _handle_load_sample(self):
-        """Handle load sample data action."""
-        show_success("Loading sample data...")
+        """Import the bundled sample.fasta into a dedicated project."""
+        from pathlib import Path
+
+        sample_path = Path("data/sample.fasta")
+        if not sample_path.exists():
+            show_error("Sample data file not found")
+            return
+
+        ok, projects = self.viewmodel.project_service.list_projects()
+        project = None
+        if ok:
+            project = next((p for p in projects if p.name == "Sample Data"), None)
+        if project is None:
+            ok, project = self.viewmodel.project_service.create_project(
+                "Sample Data", description="Bundled example sequences"
+            )
+            if not ok:
+                show_error(f"Could not create sample project: {project}")
+                return
+
+        ok, sequences = self.viewmodel.sequence_service.import_fasta_file(
+            str(sample_path), project.id
+        )
+        if ok:
+            show_success(
+                f"Loaded {len(sequences)} sample sequences into 'Sample Data'"
+            )
+            self.viewmodel.load_dashboard_data()
+        else:
+            show_error(f"Sample import failed: {sequences}")
     
     def _handle_import_fasta(self):
-        """Handle import FASTA action."""
-        show_success("Navigate to import FASTA")
+        """Navigate to sequence management for FASTA import."""
+        navigate("sequence_management")
     
     def _handle_run_analysis(self):
-        """Handle run analysis action."""
-        show_success("Navigate to analysis page")
+        """Navigate to the analysis page."""
+        navigate("analysis")
     
     def _handle_view_reports(self):
-        """Handle view reports action."""
-        show_success("Navigate to reports page")
+        """Navigate to the reports page."""
+        navigate("reports")
     
     def _add_action_tooltips(self):
         """Add tooltips to action buttons."""

@@ -3,6 +3,7 @@
 from typing import Any
 
 from genestudio.services.account_service import AccountService
+from genestudio.services.notification_service import NotificationService
 from genestudio.services.session import SessionContext, get_session
 from genestudio.ui.viewmodels.base_viewmodel import BaseViewModel
 
@@ -15,6 +16,7 @@ class AccountViewModel(BaseViewModel):
         super().__init__()
         self._service = service or AccountService()
         self._session = session or get_session()
+        self._notifications = NotificationService()
         self._session.add_observer(self._on_session_change)
         self._sync_state()
 
@@ -69,7 +71,11 @@ class AccountViewModel(BaseViewModel):
 
     def sign_in(self, username: str, password: str) -> tuple[bool, str]:
         ok, result = self._service.sign_in(username, password)
-        if not ok:
+        if ok:
+            self._notifications.notify(
+                "Signed in", f"Welcome back, {result.display_name}", "success"
+            )
+        else:
             self.update_state("error", str(result))
         return ok, "" if ok else str(result)
 
@@ -79,6 +85,7 @@ class AccountViewModel(BaseViewModel):
 
     def lock(self) -> None:
         self._service.lock()
+        self._notifications.notify("Session locked", "Unlock to continue", "info")
 
     def unlock(self, password: str) -> tuple[bool, str]:
         ok, msg = self._service.unlock(password)

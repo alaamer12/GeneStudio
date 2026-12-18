@@ -451,6 +451,8 @@ class ProjectsPage(ctk.CTkFrame):
     
     def _update_projects_display(self, projects: list):
         """Update the projects display."""
+        from genestudio.ui.components import set_footer_info
+        set_footer_info(f"{len(projects)} project(s)" if projects else "No project loaded")
         if self.viewmodel.is_empty_state():
             self._show_empty_state()
         else:
@@ -569,6 +571,11 @@ class ProjectsPage(ctk.CTkFrame):
         """Toggle project selection."""
         self.viewmodel.toggle_project_selection(project_id)
     
+    def handle_navigation_context(self, context: dict) -> None:
+        """Deep-link entry point (search results, notifications)."""
+        if context.get("action") == "open_project" and context.get("id"):
+            self.viewmodel.select_project(context["id"])
+
     def cleanup(self):
         """Cleanup resources when page is destroyed."""
         if hasattr(self, 'viewmodel'):

@@ -297,6 +297,10 @@ class WorkspacePage(ctk.CTkFrame):
             self._update_file_list(value)
         elif key == 'current_sequence':
             self._update_editor_content()
+            from genestudio.ui.components import set_footer_info
+            set_footer_info(
+                value.header if value else "No sequence loaded"
+            )
         elif key == 'sequence_content':
             self._update_sequence_display()
         elif key == 'sequence_header':
@@ -830,6 +834,12 @@ class WorkspacePage(ctk.CTkFrame):
         """Set the current project for workspace operations."""
         self.viewmodel.set_current_project(project_id)
     
+    def handle_navigation_context(self, context: dict) -> None:
+        """Deep-link entry point (search results, notifications)."""
+        sequence_id = context.get("sequence_id") or context.get("id")
+        if context.get("action") == "open_sequence" and sequence_id:
+            self.viewmodel.load_sequence(sequence_id)
+
     def cleanup(self):
         """Cleanup resources when page is destroyed."""
         if hasattr(self, 'viewmodel'):

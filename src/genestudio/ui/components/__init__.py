@@ -28,7 +28,7 @@ from .empty_states import (
     EmptyWorkspace,
 )
 from .error_boundary import ErrorBoundary, ErrorFallback, with_error_boundary
-from .footer import Footer
+from .footer import Footer, set_footer_info, set_footer_instance, set_footer_status
 from .header import Header
 from .loading_indicators import CircularProgress, LinearProgress, LoadingOverlay
 from .loading_indicators import ProgressDialog as NewProgressDialog
@@ -54,6 +54,9 @@ __all__ = [
     'NavigationSidebar',
     'Header',
     'Footer',
+    'set_footer_instance',
+    'set_footer_info',
+    'set_footer_status',
     'PrimaryButton',
     'SecondaryButton',
     'DangerButton',

@@ -1,0 +1,144 @@
+"""Notification center dropdown anchored to the header bell."""
+
+import customtkinter as ctk
+
+from genestudio.services.notification_service import NotificationService
+
+_KIND_PREFIX = {
+    "info": "ℹ️",
+    "success": "✅",
+    "warning": "⚠️",
+    "error": "❌",
+}
+
+
+class NotificationCenter:
+    """Popup panel listing recent notifications with mark-read actions."""
+
+    WIDTH = 340
+    HEIGHT = 360
+
+    def __init__(self, parent: ctk.CTkFrame,
+                 service: NotificationService | None = None,
+                 on_changed=None):
+        self.parent = parent
+        self.service = service or NotificationService()
+        self.on_changed = on_changed
+        self._panel: ctk.CTkFrame | None = None
+        self._click_id = None
+        self._esc_id = None
+
+    # -- open/close ---------------------------------------------------------
+
+    def toggle(self, anchor_x: int, anchor_y: int) -> None:
+        if self._panel is not None:
+            self._close()
+            return
+        self._open(anchor_x, anchor_y)
+
+    def _open(self, x: int, y: int) -> None:
+        self._panel = ctk.CTkFrame(self.parent, width=self.WIDTH,
+                                   height=self.HEIGHT, corner_radius=8)
+        self._panel.place(x=x, y=y)
+        self._panel.lift()
+        self._build_content()
+        self._click_id = self.parent.bind_all(
+            "<Button-1>", self._outside_click, add="+")
+        self._esc_id = self.parent.bind_all(
+            "<Escape>", lambda e: self._close(), add="+")
+
+    def _close(self) -> None:
+        if self._panel is not None:
+            self._panel.destroy()
+            self._panel = None
+        if self._click_id:
+            self.parent.unbind_all("<Button-1>", self._click_id)
+            self.parent.unbind_all("<Escape>", self._esc_id)
+            self._click_id = self._esc_id = None
+
+    def _outside_click(self, event) -> None:
+        if self._panel is None:
+            return
+        x, y = event.x_root, event.y_root
+        wx, wy = self._panel.winfo_rootx(), self._panel.winfo_rooty()
+        ww, wh = self._panel.winfo_width(), self._panel.winfo_height()
+        if not (wx <= x <= wx + ww and wy <= y <= wy + wh):
+            self._close()
+
+    # -- content --------------------------------------------------------------
+
+    def _build_content(self) -> None:
+        assert self._panel is not None
+        for child in self._panel.winfo_children():
+            child.destroy()
+
+        header = ctk.CTkFrame(self._panel, fg_color="transparent")
+        header.pack(fill="x", padx=10, pady=(10, 4))
+        ctk.CTkLabel(header, text="Notifications",
+                     font=("Arial", 13, "bold")).pack(side="left")
+        ctk.CTkButton(header, text="Mark all read", width=90, height=24,
+                      font=("Arial", 10), fg_color="transparent",
+                      text_color="gray",
+                      command=self._mark_all_read).pack(side="right")
+
+        try:
+            items = self.service.list_notifications(limit=30)
+        except Exception:
+            items = []
+
+        scroll = ctk.CTkScrollableFrame(self._panel, fg_color="transparent")
+        scroll.pack(fill="both", expand=True, padx=6, pady=4)
+
+        if not items:
+            ctk.CTkLabel(scroll, text="No notifications",
+                         text_color="gray").pack(pady=30)
+            return
+
+        for item in items:
+            self._notification_row(scroll, item)
+
+    def _notification_row(self, parent, item: dict) -> None:
+        row = ctk.CTkFrame(parent, fg_color="transparent")
+        row.pack(fill="x", pady=2)
+
+        prefix = _KIND_PREFIX.get(item.get("kind", "info"), "ℹ️")
+        unread = not item.get("read")
+        weight = "bold" if unread else "normal"
+
+        text_frame = ctk.CTkFrame(row, fg_color="transparent")
+        text_frame.pack(side="left", fill="x", expand=True)
+        ctk.CTkLabel(
+            text_frame,
+            text=f"{prefix} {item.get('title', '')}",
+            font=("Arial", 11, weight), anchor="w",
+        ).pack(anchor="w")
+        body = item.get("body") or ""
+        if body:
+            ctk.CTkLabel(text_frame, text=body, font=("Arial", 10),
+                         text_color="gray", anchor="w",
+                         wraplength=self.WIDTH - 80).pack(anchor="w")
+
+        if unread:
+            ctk.CTkButton(
+                row, text="✓", width=28, height=24,
+                font=("Arial", 11), fg_color="transparent", text_color="gray",
+                command=lambda i=item: self._mark_one(i),
+            ).pack(side="right", padx=2)
+
+    def _mark_one(self, item: dict) -> None:
+        try:
+            self.service.mark_read(item["id"])
+        finally:
+            self._build_content()
+            self._notify_changed()
+
+    def _mark_all_read(self) -> None:
+        try:
+            self.service.mark_all_read()
+        finally:
+            self._build_content()
+            self._notify_changed()
+
+    def _notify_changed(self) -> None:
+        if self.on_changed:
+            self.on_changed()

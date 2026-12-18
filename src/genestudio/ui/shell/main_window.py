@@ -3,7 +3,13 @@
 import customtkinter as ctk
 
 from genestudio.services.session import get_session
-from genestudio.ui.components import Footer, Header, NavigationSidebar, set_toast_container
+from genestudio.ui.components import (
+    Footer,
+    Header,
+    NavigationSidebar,
+    set_footer_instance,
+    set_toast_container,
+)
 from genestudio.ui.components.lock_screen import LockScreen
 from genestudio.ui.pages import (
     AnalysisPage,
@@ -19,6 +25,7 @@ from genestudio.ui.pages import (
     WorkspacePage,
 )
 from genestudio.ui.pages.projects_page import ProjectsPage
+from genestudio.ui.shell.navigation import set_navigator
 from genestudio.ui.shell.page_manager import PageManager
 from genestudio.ui.viewmodels.account_viewmodel import AccountViewModel
 from genestudio.ui.window_state_manager import WindowStateManager
@@ -83,9 +90,11 @@ class MainWindowPro(ctk.CTk):
         # Footer
         self.footer = Footer(self)
         self.footer.grid(row=2, column=0, columnspan=2, sticky="ew")
+        set_footer_instance(self.footer)
         
-        # Set up toast notification container
+        # Set up toast notification container + shell navigator
         set_toast_container(self)
+        set_navigator(self._on_navigate)
         
         # Initialize with dashboard page to avoid lazy loading flicker
         self.page_manager.show_page("dashboard")
@@ -199,8 +208,17 @@ class MainWindowPro(ctk.CTk):
             # Navigate to the appropriate page
             self._on_navigate(page)
             
-            # TODO: Pass additional context to the page for specific actions
-            # For example, opening a specific project, sequence, or analysis
+            # Deliver deep-link context to the page (open_project,
+            # open_sequence, view_analysis actions from search results)
+            page_widget = self.page_manager.pages.get(page)
+            context = {
+                "action": action,
+                "id": navigation_info.get("id"),
+                "project_id": navigation_info.get("project_id"),
+                "sequence_id": navigation_info.get("sequence_id"),
+            }
+            if page_widget is not None and hasattr(page_widget, "handle_navigation_context"):
+                page_widget.handle_navigation_context(context)
         
         # Update breadcrumb
         page_names = {

@@ -4,7 +4,9 @@ from collections.abc import Callable
 
 import customtkinter as ctk
 
+from genestudio.services.notification_service import NotificationService
 from genestudio.ui.components.account_menu import AccountMenu
+from genestudio.ui.components.notification_center import NotificationCenter
 from genestudio.ui.viewmodels.account_viewmodel import AccountViewModel
 from genestudio.ui.viewmodels.search_viewmodel import SearchViewModel
 
@@ -27,6 +29,11 @@ class Header(ctk.CTkFrame):
         self.account_menu = AccountMenu(
             self, self.account_viewmodel, on_account_changed=on_account_changed
         )
+        self.notification_service = NotificationService()
+        self.notification_center = NotificationCenter(
+            self, self.notification_service, on_changed=self._refresh_notif_badge
+        )
+        self._refresh_notif_badge()
         
         # Initialize search ViewModel
         self.search_viewmodel = SearchViewModel()
@@ -305,10 +312,21 @@ class Header(ctk.CTkFrame):
             name = self.account_viewmodel.get_state("display_name", "User")
             self.profile_btn.configure(text=f"👤 {name}")
 
+    def _refresh_notif_badge(self) -> None:
+        """Update the bell badge with the unread count."""
+        try:
+            count = self.notification_service.unread_count()
+        except Exception:
+            count = 0
+        self.notif_btn.configure(
+            text=f"🔔 {count}" if count else "🔔"
+        )
+
     def _show_notifications(self):
-        """Show notifications panel."""
-        # Placeholder for notifications
-        pass
+        """Toggle the notification center under the bell."""
+        x = self.notif_btn.winfo_rootx() - self.winfo_rootx()
+        y = self.notif_btn.winfo_rooty() - self.winfo_rooty() + self.notif_btn.winfo_height() + 4
+        self.notification_center.toggle(x, y)
         
     def _show_profile_menu(self):
         """Show the account menu anchored under the profile button."""
