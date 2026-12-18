@@ -2,7 +2,7 @@
   "appearance": {
     "theme": "dark",
     "color_scheme": "blue",
-    "font_family": "default",
+    "font_family": "Arial",
     "font_size": 13
   },
   "editor": {
@@ -16,8 +16,12 @@
     "show_tooltips": true,
     "reduced_motion": false,
     "max_threads": 4,
-    "cache_size_mb": 256,
+    "cache_size_mb": 512,
     "debug_mode": false,
-    "log_level": "INFO"
+    "log_level": "INFO",
+    "enable_logging": true,
+    "session_idle_timeout_minutes": 15,
+    "recent_files_limit": 10,
+    "word_wrap": true
   }
 }

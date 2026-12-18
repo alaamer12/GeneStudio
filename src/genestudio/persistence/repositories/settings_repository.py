@@ -232,14 +232,21 @@ class SettingsRepository(BaseRepository[Setting]):
                 Setting.create_int_setting("auto_save_interval", 300, "preferences"),  # 5 minutes
                 Setting.create_bool_setting("show_line_numbers", True, "preferences"),
                 Setting.create_bool_setting("word_wrap", True, "preferences"),
+                Setting.create_bool_setting("syntax_highlighting", True, "preferences"),
+                Setting.create_bool_setting("show_tooltips", True, "preferences"),
+                Setting.create_bool_setting("reduced_motion", False, "preferences"),
                 Setting.create_int_setting("recent_files_limit", 10, "preferences"),
                 
                 # Advanced settings
                 Setting.create_int_setting("max_sequence_length", 1000000, "advanced"),
                 Setting.create_int_setting("analysis_timeout", 300, "advanced"),  # 5 minutes
+                Setting.create_int_setting("max_threads", 4, "advanced"),
+                Setting.create_int_setting("cache_size_mb", 512, "advanced"),
+                Setting.create_bool_setting("debug_mode", False, "advanced"),
                 Setting.create_bool_setting("enable_logging", True, "advanced"),
                 Setting.create_string_setting("log_level", "INFO", "advanced"),
                 Setting.create_bool_setting("check_updates", True, "advanced"),
+                Setting.create_int_setting("session_idle_timeout_minutes", 15, "advanced"),
                 
                 # General settings
                 Setting.create_string_setting("default_project_type", "sequence_analysis", "general"),

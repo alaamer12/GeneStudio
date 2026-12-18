@@ -1,345 +1,294 @@
-"""Settings page."""
+"""Settings page - fully bound to SettingsViewModel."""
 
 import customtkinter as ctk
 
-from genestudio.ui.components import PrimaryButton, SecondaryButton
+from genestudio.ui.components import PrimaryButton, SecondaryButton, show_error, show_success
 from genestudio.ui.components.themed_tooltips import (
     TooltipTemplates,
     create_info_button_with_tooltip,
     create_tooltip,
     create_validation_tooltip,
 )
+from genestudio.ui.viewmodels.settings_viewmodel import SettingsViewModel
 
 
 class SettingsPage(ctk.CTkFrame):
     """Application settings page."""
-    
+
     def __init__(self, parent):
         super().__init__(parent, fg_color="transparent")
-        
-        # Header
+
+        self.viewmodel = SettingsViewModel()
+        self.viewmodel.load()
+
+        self._build_header()
+        self._build_tabs()
+        self._bind_status()
+
+    # -- chrome -----------------------------------------------------------------
+
+    def _build_header(self):
         header = ctk.CTkFrame(self, fg_color="transparent")
         header.pack(fill="x", padx=20, pady=20)
-        
-        # Title with info button
+
         title_container = ctk.CTkFrame(header, fg_color="transparent")
         title_container.pack(side="left", fill="x", expand=True)
-        
-        title_label = ctk.CTkLabel(
-            title_container,
-            text="Settings",
-            font=("Arial", 24, "bold")
-        )
-        title_label.pack(side="left")
-        
-        # Info button for settings
-        settings_info_button, settings_info_tooltip = create_info_button_with_tooltip(
+
+        ctk.CTkLabel(
+            title_container, text="Settings", font=("Arial", 24, "bold")
+        ).pack(side="left")
+
+        _, _ = create_info_button_with_tooltip(
             title_container,
             "Application Settings\n\n"
             "Customize GeneStudio Pro to your preferences:\n\n"
             "• Appearance: Theme, colors, and visual settings\n"
             "• Preferences: Workflow and behavior options\n"
             "• Advanced: Performance and debugging settings\n\n"
-            "Settings are automatically saved and applied across sessions. "
-            "Use Reset to restore default values for any category."
+            "Changes are staged until you press Save Settings."
         )
-        settings_info_button.pack(side="left", padx=(10, 0))
-        
-        save_button = PrimaryButton(
-            header,
-            text="💾 Save Settings",
-            width=140
+
+        self.save_button = PrimaryButton(
+            header, text="💾 Save Settings", width=140, command=self._on_save
         )
-        save_button.pack(side="right", padx=5)
-        
-        reset_button = SecondaryButton(
-            header,
-            text="↩️ Reset",
-            width=100
+        self.save_button.pack(side="right", padx=5)
+
+        self.reset_button = SecondaryButton(
+            header, text="↩️ Reset", width=100, command=self._on_reset
         )
-        reset_button.pack(side="right", padx=5)
-        
-        # Add tooltips to header buttons
+        self.reset_button.pack(side="right", padx=5)
+
+        self.status_label = ctk.CTkLabel(
+            header, text="", font=("Arial", 10), text_color="gray"
+        )
+        self.status_label.pack(side="right", padx=10)
+
         create_tooltip(
-            save_button,
+            self.save_button,
             TooltipTemplates.keyboard_shortcut(
-                "Save all settings changes and apply them immediately",
-                "Ctrl+S"
+                "Save all settings changes and apply them immediately", "Ctrl+S"
             )
         )
-        
         create_tooltip(
-            reset_button,
-            "Reset all settings in the current tab to their default values. "
-            "This action requires confirmation and cannot be undone."
+            self.reset_button,
+            "Reset all settings to their packaged defaults. "
+            "This action cannot be undone."
         )
-        
-        # Settings tabs
+        self.bind("<Control-s>", lambda e: self._on_save())
+
+    def _bind_status(self):
+        def on_state(key, value):
+            if key == "message" and value:
+                kind = self.viewmodel.get_state("message_kind", "info")
+                self.status_label.configure(text=value)
+                if kind == "error":
+                    show_error(value)
+                elif kind == "success":
+                    show_success(value)
+        self.viewmodel.add_observer(on_state)
+
+    # -- tabs ---------------------------------------------------------------------
+
+    def _build_tabs(self):
         tabview = ctk.CTkTabview(self)
         tabview.pack(fill="both", expand=True, padx=20, pady=(0, 20))
-        
-        # Appearance tab
-        appearance_tab = tabview.add("Appearance")
-        
-        # Theme section
-        theme_label = ctk.CTkLabel(
-            appearance_tab,
-            text="Theme",
-            font=("Arial", 12, "bold")
+
+        self._build_appearance_tab(tabview.add("Appearance"))
+        self._build_preferences_tab(tabview.add("Preferences"))
+        self._build_advanced_tab(tabview.add("Advanced"))
+
+    # -- helpers --------------------------------------------------------------------
+
+    def _bool_var(self, key: str, parent, **kwargs):
+        var = ctk.BooleanVar(value=bool(self.viewmodel.value(key, False)))
+        widget = ctk.CTkCheckBox(
+            parent, text=kwargs.pop("text"), variable=var,
+            command=lambda k=key, v=var: self.viewmodel.set_value(k, v.get()),
+            **kwargs,
         )
-        theme_label.pack(padx=20, pady=(20, 10), anchor="w")
-        
-        theme_menu = ctk.CTkOptionMenu(
-            appearance_tab,
-            values=["Dark", "Light", "System"],
-            width=200
+        return widget, var
+
+    def _entry_var(self, key: str, parent, width=100, **kwargs):
+        entry = ctk.CTkEntry(
+            parent, width=width,
+            placeholder_text=str(kwargs.pop("placeholder", "")),
         )
-        theme_menu.pack(padx=20, pady=(0, 20), anchor="w")
-        
-        # Color scheme section
-        color_label = ctk.CTkLabel(
-            appearance_tab,
-            text="Color Scheme",
-            font=("Arial", 12, "bold")
+        entry.insert(0, str(self.viewmodel.value(key, "")))
+
+        def commit(_event=None):
+            raw = entry.get().strip()
+            try:
+                self.viewmodel.set_value(key, int(raw))
+            except ValueError:
+                self.viewmodel.set_value(key, raw)
+        entry.bind("<FocusOut>", commit)
+        entry.bind("<Return>", commit)
+        return entry
+
+    # -- appearance tab ---------------------------------------------------------------
+
+    def _build_appearance_tab(self, tab):
+        ctk.CTkLabel(tab, text="Theme", font=("Arial", 12, "bold")
+                     ).pack(padx=20, pady=(20, 10), anchor="w")
+
+        theme_values = ["Dark", "Light", "System"]
+        current_theme = str(self.viewmodel.value("theme", "dark")).capitalize()
+        self.theme_menu = ctk.CTkOptionMenu(
+            tab, values=theme_values, width=200,
+            command=lambda v: self.viewmodel.set_value("theme", v.lower()),
         )
-        color_label.pack(padx=20, pady=(10, 10), anchor="w")
-        
-        color_menu = ctk.CTkOptionMenu(
-            appearance_tab,
-            values=["Blue", "Green", "Purple", "Red"],
-            width=200
+        self.theme_menu.set(current_theme if current_theme in theme_values else "Dark")
+        self.theme_menu.pack(padx=20, pady=(0, 20), anchor="w")
+
+        ctk.CTkLabel(tab, text="Color Scheme", font=("Arial", 12, "bold")
+                     ).pack(padx=20, pady=(10, 10), anchor="w")
+
+        color_values = ["Blue", "Green", "Purple", "Red"]
+        current_scheme = str(self.viewmodel.value("color_scheme", "blue")).capitalize()
+        self.color_menu = ctk.CTkOptionMenu(
+            tab, values=color_values, width=200,
+            command=lambda v: self.viewmodel.set_value("color_scheme", v.lower()),
         )
-        color_menu.pack(padx=20, pady=(0, 20), anchor="w")
-        
-        # Font size section
-        font_label = ctk.CTkLabel(
-            appearance_tab,
-            text="Font Size",
-            font=("Arial", 12, "bold")
+        self.color_menu.set(current_scheme if current_scheme in color_values else "Blue")
+        self.color_menu.pack(padx=20, pady=(0, 20), anchor="w")
+
+        font_frame = ctk.CTkFrame(tab, fg_color="transparent")
+        font_frame.pack(padx=20, pady=(10, 10), anchor="w", fill="x")
+        ctk.CTkLabel(font_frame, text="Font Size", font=("Arial", 12, "bold")
+                     ).pack(anchor="w")
+
+        self.font_value_label = ctk.CTkLabel(font_frame, text="", font=("Arial", 10))
+        self.font_value_label.pack(anchor="w")
+
+        font_size = int(self.viewmodel.value("font_size", 12) or 12)
+        self.font_slider = ctk.CTkSlider(
+            font_frame, from_=10, to=20, number_of_steps=10, width=300,
+            command=self._on_font_slider,
         )
-        font_label.pack(padx=20, pady=(10, 10), anchor="w")
-        
-        font_slider = ctk.CTkSlider(
-            appearance_tab,
-            from_=10,
-            to=20,
-            number_of_steps=10
+        self.font_slider.set(font_size)
+        self._on_font_slider(font_size)
+        self.font_slider.pack(pady=(4, 0), fill="x")
+
+        create_tooltip(self.theme_menu,
+            "Application Theme\n\nDark / Light / System appearance mode.")
+        create_tooltip(self.color_menu,
+            "Color Scheme\n\nAccent color for buttons and highlights.")
+        create_tooltip(self.font_slider,
+            "Font Size\n\nBase font size (10-20pt) applied across the UI.")
+
+    def _on_font_slider(self, value):
+        size = round(value)
+        self.font_value_label.configure(text=f"{size} pt")
+        self.viewmodel.set_value("font_size", size)
+
+    # -- preferences tab --------------------------------------------------------------
+
+    def _build_preferences_tab(self, tab):
+        checks = [
+            ("auto_save", "Auto-save projects",
+             "Automatically save project changes at regular intervals."),
+            ("show_line_numbers", "Show line numbers in editor",
+             "Display line numbers in the sequence editor."),
+            ("word_wrap", "Word wrap",
+             "Wrap long sequence lines in the editor."),
+            ("syntax_highlighting", "Enable syntax highlighting",
+             "Color-code nucleotides and sequence elements."),
+            ("confirm_deletions", "Confirm before deleting",
+             "Show confirmation dialogs before permanent deletions."),
+            ("show_tooltips", "Show tooltips",
+             "Display helpful tooltips on hover."),
+            ("reduced_motion", "Reduce motion",
+             "Disable chart animations and transitions (accessibility)."),
+        ]
+        for key, label, tip in checks:
+            widget, _ = self._bool_var(key, tab, text=label)
+            widget.pack(padx=20, pady=10, anchor="w")
+            create_tooltip(widget, tip)
+
+    # -- advanced tab ------------------------------------------------------------------
+
+    def _build_advanced_tab(self, tab):
+        perf_header = ctk.CTkFrame(tab, fg_color="transparent")
+        perf_header.pack(padx=20, pady=(20, 10), anchor="w", fill="x")
+        ctk.CTkLabel(perf_header, text="Performance", font=("Arial", 12, "bold")
+                     ).pack(side="left", anchor="w")
+        _, _ = create_info_button_with_tooltip(
+            perf_header,
+            "Performance Settings\n\nMax threads and cache size control "
+            "computational throughput vs. resource usage.",
         )
-        font_slider.pack(padx=20, pady=(0, 20), anchor="w", fill="x")
-        
-        # Add tooltips to appearance settings
-        create_tooltip(
-            theme_menu,
-            "Application Theme\n\n"
-            "Choose the overall appearance mode:\n"
-            "• Dark: Dark background with light text (recommended for long sessions)\n"
-            "• Light: Light background with dark text (better for printing)\n"
-            "• System: Follow your operating system's theme setting"
-        )
-        
-        create_tooltip(
-            color_menu,
-            "Color Scheme\n\n"
-            "Select the accent color for buttons, highlights, and interactive elements:\n"
-            "• Blue: Default professional appearance\n"
-            "• Green: Nature-inspired, good for biological themes\n"
-            "• Purple: Creative and modern look\n"
-            "• Red: High contrast, attention-grabbing"
-        )
-        
-        create_tooltip(
-            font_slider,
-            "Font Size\n\n"
-            "Adjust the base font size for all text in the application.\n"
-            "Range: 10-20 points\n"
-            "• Smaller fonts fit more content on screen\n"
-            "• Larger fonts improve readability\n"
-            "• Changes apply to all UI elements proportionally"
-        )
-        
-        # Preferences tab
-        prefs_tab = tabview.add("Preferences")
-        
-        autosave_cb = ctk.CTkCheckBox(
-            prefs_tab,
-            text="Auto-save projects"
-        )
-        autosave_cb.pack(padx=20, pady=10, anchor="w")
-        
-        line_numbers_cb = ctk.CTkCheckBox(
-            prefs_tab,
-            text="Show line numbers in editor"
-        )
-        line_numbers_cb.pack(padx=20, pady=10, anchor="w")
-        
-        syntax_highlighting_cb = ctk.CTkCheckBox(
-            prefs_tab,
-            text="Enable syntax highlighting"
-        )
-        syntax_highlighting_cb.pack(padx=20, pady=10, anchor="w")
-        
-        confirm_delete_cb = ctk.CTkCheckBox(
-            prefs_tab,
-            text="Confirm before deleting"
-        )
-        confirm_delete_cb.pack(padx=20, pady=10, anchor="w")
-        
-        show_tooltips_cb = ctk.CTkCheckBox(
-            prefs_tab,
-            text="Show tooltips"
-        )
-        show_tooltips_cb.pack(padx=20, pady=10, anchor="w")
-        
-        # Add tooltips to preference checkboxes
-        create_tooltip(
-            autosave_cb,
-            "Auto-save Projects\n\n"
-            "Automatically save project changes at regular intervals.\n"
-            "• Prevents data loss from unexpected crashes\n"
-            "• Saves every 5 minutes when changes are detected\n"
-            "• Does not replace manual saving for important milestones"
-        )
-        
-        create_tooltip(
-            line_numbers_cb,
-            "Show Line Numbers in Editor\n\n"
-            "Display line numbers in the sequence editor for easier navigation.\n"
-            "• Helpful for referencing specific positions\n"
-            "• Useful when working with large sequences\n"
-            "• Makes error reporting more precise"
-        )
-        
-        create_tooltip(
-            syntax_highlighting_cb,
-            "Enable Syntax Highlighting\n\n"
-            "Color-code different nucleotides and sequence elements.\n"
-            "• A, T, G, C displayed in different colors\n"
-            "• FASTA headers highlighted distinctly\n"
-            "• Improves sequence readability and error detection"
-        )
-        
-        create_tooltip(
-            confirm_delete_cb,
-            "Confirm Before Deleting\n\n"
-            "Show confirmation dialogs before permanent deletions.\n"
-            "• Prevents accidental data loss\n"
-            "• Applies to projects, sequences, and analyses\n"
-            "• Recommended for important research data"
-        )
-        
-        create_tooltip(
-            show_tooltips_cb,
-            "Show Tooltips\n\n"
-            "Display helpful tooltips when hovering over UI elements.\n"
-            "• Provides context-sensitive help\n"
-            "• Explains bioinformatics terminology\n"
-            "• Can be disabled to reduce visual clutter"
-        )
-        
-        # Advanced tab
-        advanced_tab = tabview.add("Advanced")
-        
-        # Performance section with info button
-        perf_header_container = ctk.CTkFrame(advanced_tab, fg_color="transparent")
-        perf_header_container.pack(padx=20, pady=(20, 10), anchor="w", fill="x")
-        
-        perf_label = ctk.CTkLabel(
-            perf_header_container,
-            text="Performance",
-            font=("Arial", 12, "bold")
-        )
-        perf_label.pack(side="left", anchor="w")
-        
-        # Info button for performance settings
-        perf_info_button, perf_info_tooltip = create_info_button_with_tooltip(
-            perf_header_container,
-            "Performance Settings\n\n"
-            "Configure computational performance parameters:\n\n"
-            "• Max Threads: Number of CPU cores to use for parallel processing\n"
-            "• Cache Size: Memory allocated for storing computed results\n\n"
-            "Higher values improve performance but use more system resources. "
-            "Adjust based on your computer's capabilities and other running applications."
-        )
-        perf_info_button.pack(side="left", padx=(10, 0))
-        
-        # Max threads
-        threads_label = ctk.CTkLabel(
-            advanced_tab,
-            text="Max threads:",
-            font=("Arial", 10)
-        )
+
+        threads_label = ctk.CTkLabel(tab, text="Max threads:", font=("Arial", 10))
         threads_label.pack(padx=20, pady=(5, 2), anchor="w")
-        
-        threads_entry = ctk.CTkEntry(
-            advanced_tab,
-            placeholder_text="4",
-            width=100
-        )
-        threads_entry.pack(padx=20, pady=(0, 15), anchor="w")
-        
-        # Cache size
-        cache_label = ctk.CTkLabel(
-            advanced_tab,
-            text="Cache size (MB):",
-            font=("Arial", 10)
-        )
+        self.threads_entry = self._entry_var("max_threads", tab, width=100, placeholder="4")
+        self.threads_entry.pack(padx=20, pady=(0, 15), anchor="w")
+
+        cache_label = ctk.CTkLabel(tab, text="Cache size (MB):", font=("Arial", 10))
         cache_label.pack(padx=20, pady=(5, 2), anchor="w")
-        
-        cache_entry = ctk.CTkEntry(
-            advanced_tab,
-            placeholder_text="512",
-            width=100
+        self.cache_entry = self._entry_var("cache_size_mb", tab, width=100, placeholder="512")
+        self.cache_entry.pack(padx=20, pady=(0, 15), anchor="w")
+
+        idle_label = ctk.CTkLabel(
+            tab, text="Idle lock timeout (minutes):", font=("Arial", 10)
         )
-        cache_entry.pack(padx=20, pady=(0, 15), anchor="w")
-        
-        # Debug options
-        debug_cb = ctk.CTkCheckBox(
-            advanced_tab,
-            text="Enable debug mode"
+        idle_label.pack(padx=20, pady=(5, 2), anchor="w")
+        self.idle_entry = self._entry_var(
+            "session_idle_timeout_minutes", tab, width=100, placeholder="15"
         )
-        debug_cb.pack(padx=20, pady=10, anchor="w")
-        
-        logging_cb = ctk.CTkCheckBox(
-            advanced_tab,
-            text="Log all operations"
-        )
-        logging_cb.pack(padx=20, pady=10, anchor="w")
-        
-        # Add tooltips to advanced settings
+        self.idle_entry.pack(padx=20, pady=(0, 15), anchor="w")
+
+        for key, label, tip in [
+            ("debug_mode", "Enable debug mode",
+             "Activate detailed debugging information and developer tools."),
+            ("enable_logging", "Log all operations",
+             "Record detailed logs of all application activities."),
+        ]:
+            widget, _ = self._bool_var(key, tab, text=label)
+            widget.pack(padx=20, pady=10, anchor="w")
+            create_tooltip(widget, tip)
+
         create_validation_tooltip(
-            threads_entry,
+            self.threads_entry,
             TooltipTemplates.validation_format(
-                "Maximum Threads",
-                "Number of CPU cores to use (1-16)",
-                "4 (recommended for most systems)"
-            ) + "\n\nMore threads = faster processing but higher CPU usage"
+                "Maximum Threads", "Number of CPU cores (1-16)", "4"
+            )
         )
-        
         create_validation_tooltip(
-            cache_entry,
+            self.cache_entry,
             TooltipTemplates.validation_format(
-                "Cache Size",
-                "Memory for caching results in MB (64-2048)",
-                "512 (recommended for most systems)"
-            ) + "\n\nLarger cache = faster repeated operations but more RAM usage"
+                "Cache Size", "Memory for caching results in MB (64-2048)", "512"
+            )
         )
-        
-        create_tooltip(
-            debug_cb,
-            "Enable Debug Mode\n\n"
-            "Activate detailed debugging information and developer tools.\n"
-            "• Shows additional error details\n"
-            "• Enables performance profiling\n"
-            "• Useful for troubleshooting issues\n"
-            "• May impact application performance"
+
+    # -- actions -------------------------------------------------------------------------
+
+    def _on_save(self):
+        ok, msg = self.viewmodel.save()
+        # values already refreshed inside save(); reflect dirty state on controls
+        self.status_label.configure(text=msg)
+
+    def _on_reset(self):
+        from genestudio.ui.components import ConfirmDialog
+        ConfirmDialog(
+            self,
+            title="Reset Settings",
+            message="Reset ALL settings to packaged defaults? This cannot be undone.",
+            on_confirm=self._do_reset,
         )
-        
-        create_tooltip(
-            logging_cb,
-            "Log All Operations\n\n"
-            "Record detailed logs of all application activities.\n"
-            "• Tracks user actions and system events\n"
-            "• Helpful for debugging and support\n"
-            "• Creates larger log files\n"
-            "• May slightly impact performance"
-        )
+
+    def _do_reset(self):
+        for category in ("appearance", "preferences", "advanced", "general"):
+            self.viewmodel.reset_category(category)
+        self.viewmodel.load()
+        self._rebuild_controls_from_state()
+
+    def _rebuild_controls_from_state(self):
+        "()""Re-sync control widgets after reset/load (simplest: rebuild page)."""
+        for child in self.winfo_children():
+            child.destroy()
+        self._build_header()
+        self._build_tabs()
+        self._bind_status()
+
+    def cleanup(self):
+        pass
