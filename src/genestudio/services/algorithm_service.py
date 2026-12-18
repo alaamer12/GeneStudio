@@ -127,8 +127,9 @@ class AlgorithmService:
                 matches.append(i - j)
                 j = lps[j - 1]
             elif i < n and pattern[j] != text[i]:
-                j = lps[j - 1] if j != 0 else j
-                if j == 0:
+                if j != 0:
+                    j = lps[j - 1]
+                else:
                     i += 1
         return matches
 

@@ -19,7 +19,7 @@ def read_fasta(filepath: str) -> list[tuple[str, str]]:
     current_sequence = []
     
     try:
-        with open(filepath) as f:
+        with open(filepath, encoding="utf-8") as f:
             for line in f:
                 line = line.strip()
                 if not line:

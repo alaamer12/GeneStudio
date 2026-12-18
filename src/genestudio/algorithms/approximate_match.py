@@ -84,7 +84,11 @@ def find_approximate_matches(text: str, pattern: str, max_dist: int, method: str
             if hamming_distance(substring, pattern) <= max_dist:
                 matches.append(i)
     else:  # edit distance
-        for i in range(n - m + 1):
+        # A match may start at any position: insertions/deletions mean the
+        # aligned window can be shorter than the pattern, so starts beyond
+        # n - m are still valid (e.g. text='AAAAA', pattern='AA', dist=1
+        # matches at i=4 via the 1-char window 'A').
+        for i in range(n):
             # Check various window sizes around pattern length
             for window_size in range(max(1, m - max_dist), min(n - i, m + max_dist) + 1):
                 substring = text[i:i + window_size]

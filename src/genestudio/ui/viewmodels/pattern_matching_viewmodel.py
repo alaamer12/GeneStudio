@@ -764,7 +764,7 @@ class PatternMatchingViewModel(BaseViewModel):
             'search_results': results,
             'export_timestamp': datetime.now().isoformat(),
             'pattern': self.get_state('search_pattern', ''),
-            'algorithm': self.get_state('selected_algorithm', {}).get('id', 'unknown')
+            'algorithm': (self.get_state('selected_algorithm') or {}).get('id', 'unknown')
         }
         
         if include_performance and performance_data:
@@ -779,7 +779,7 @@ class PatternMatchingViewModel(BaseViewModel):
         lines.append("Pattern Matching Results")
         lines.append("=" * 50)
         lines.append(f"Pattern: {self.get_state('search_pattern', '')}")
-        lines.append(f"Algorithm: {self.get_state('selected_algorithm', {}).get('name', 'Unknown')}")
+        lines.append(f"Algorithm: {(self.get_state('selected_algorithm') or {}).get('name', 'Unknown')}")
         lines.append(f"Export Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
         lines.append("")
         
@@ -826,7 +826,7 @@ class PatternMatchingViewModel(BaseViewModel):
         
         html_parts.append("<h1>Pattern Matching Results</h1>")
         html_parts.append(f"<p><strong>Pattern:</strong> {self.get_state('search_pattern', '')}</p>")
-        html_parts.append(f"<p><strong>Algorithm:</strong> {self.get_state('selected_algorithm', {}).get('name', 'Unknown')}</p>")
+        html_parts.append(f"<p><strong>Algorithm:</strong> {(self.get_state('selected_algorithm') or {}).get('name', 'Unknown')}</p>")
         html_parts.append(f"<p><strong>Export Date:</strong> {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}</p>")
         
         html_parts.append("<h2>Match Results</h2>")

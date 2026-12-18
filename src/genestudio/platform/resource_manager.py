@@ -477,7 +477,9 @@ class StreamingProcessor:
 # Global instances
 _global_resource_monitor = None
 _global_memory_manager = None
-_monitor_lock = threading.Lock()
+# RLock: get_memory_manager() calls get_resource_monitor() while holding this
+# lock - a plain Lock self-deadlocks on first use.
+_monitor_lock = threading.RLock()
 
 
 def get_resource_monitor() -> ResourceMonitor:

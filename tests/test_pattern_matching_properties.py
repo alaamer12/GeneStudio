@@ -78,7 +78,7 @@ class TestPatternMatchingProperties:
         
         # Test algorithm execution directly (synchronous for testing)
         try:
-            matches = viewmodel._execute_algorithm(algorithm_id, text, pattern, {})
+            matches = viewmodel.algorithm_service.execute_pattern_search(algorithm_id, text, pattern, {})
             
             # Property: Matches should be a list of integers (positions)
             assert isinstance(matches, list), "Matches should be a list"
@@ -115,7 +115,7 @@ class TestPatternMatchingProperties:
         
         try:
             # Execute algorithm
-            matches = viewmodel._execute_algorithm(algorithm_id, text, pattern, {})
+            matches = viewmodel.algorithm_service.execute_pattern_search(algorithm_id, text, pattern, {})
             
             # Property: All matches should be accurate
             for match_pos in matches:
@@ -166,7 +166,7 @@ class TestPatternMatchingProperties:
             try:
                 # Measure execution time
                 start_time = time.time()
-                matches = viewmodel._execute_algorithm(algorithm_id, text, pattern, {})
+                matches = viewmodel.algorithm_service.execute_pattern_search(algorithm_id, text, pattern, {})
                 execution_time = time.time() - start_time
                 
                 results[algorithm_id] = {
@@ -304,7 +304,7 @@ def test_pattern_matching_properties_manually():
     text = "ATCGATCGATCG"
     pattern = "ATCG"
     
-    matches = viewmodel._execute_algorithm('boyer_moore_bad_char', text, pattern, {})
+    matches = viewmodel.algorithm_service.execute_pattern_search('boyer_moore_bad_char', text, pattern, {})
     assert isinstance(matches, list), "Matches should be a list"
     for match in matches:
         assert isinstance(match, int), "Match should be integer position"
@@ -317,7 +317,7 @@ def test_pattern_matching_properties_manually():
     test_text = "AAATCGAAATCGAAA"
     test_pattern = "ATCG"
     
-    matches = viewmodel._execute_algorithm('boyer_moore_bad_char', test_text, test_pattern, {})
+    matches = viewmodel.algorithm_service.execute_pattern_search('boyer_moore_bad_char', test_text, test_pattern, {})
     expected_positions = [2, 8]  # Manual verification
     
     assert sorted(matches) == sorted(expected_positions), f"Expected {expected_positions}, got {matches}"
@@ -330,7 +330,7 @@ def test_pattern_matching_properties_manually():
     
     for algo in algorithms:
         start_time = time.time()
-        matches = viewmodel._execute_algorithm(algo, test_text, test_pattern, {})
+        matches = viewmodel.algorithm_service.execute_pattern_search(algo, test_text, test_pattern, {})
         exec_time = time.time() - start_time
         
         performance_results[algo] = {
