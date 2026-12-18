@@ -1,10 +1,14 @@
 """Workspace page - sequence editor and file management with real data binding."""
 
+import time
 import tkinter as tk
+from pathlib import Path
+from tkinter import filedialog, simpledialog
 from typing import Any
 
 import customtkinter as ctk
 
+from genestudio.platform.text_history import TextHistory
 from genestudio.ui.components import (
     EmptyWorkspace,
     IconButton,
@@ -23,6 +27,9 @@ from genestudio.ui.components.themed_tooltips import (
 )
 from genestudio.ui.viewmodels.workspace_viewmodel import WorkspaceViewModel
 
+_FASTA_EXTS = (".fasta", ".fa", ".fas", ".fna", ".ffn", ".fasta.gz")
+_HISTORY_DEBOUNCE_S = 0.8
+
 
 class WorkspacePage(ctk.CTkFrame):
     """Workspace with real sequence editor and file management."""
@@ -33,6 +40,10 @@ class WorkspacePage(ctk.CTkFrame):
         # Initialize ViewModel
         self.viewmodel = WorkspaceViewModel()
         self.viewmodel.add_observer(self._on_state_changed)
+
+        # Content-level undo/redo history (survives programmatic edits)
+        self.text_history = TextHistory()
+        self._last_history_record = 0.0
         
         # Configure grid
         self.grid_columnconfigure(1, weight=1)
@@ -654,6 +665,7 @@ class WorkspacePage(ctk.CTkFrame):
     def _on_content_changed(self, event):
         """Handle sequence content changes."""
         new_content = self.editor.get("1.0", "end-1c")
+        self._record_history()
         self.viewmodel.update_sequence_content(new_content)
     
     def _update_sequence_display(self):
@@ -667,6 +679,8 @@ class WorkspacePage(ctk.CTkFrame):
                 self.editor.unbind("<KeyRelease>")
                 self.editor.delete("1.0", "end")
                 self.editor.insert("1.0", sequence_content)
+                self.text_history.record(sequence_content)
+                self._last_history_record = time.monotonic()
                 if self.viewmodel.get_state('is_editing', False):
                     self.editor.bind("<KeyRelease>", self._on_content_changed)
     
@@ -729,9 +743,31 @@ class WorkspacePage(ctk.CTkFrame):
     
     # Event handlers
     def _handle_open_file(self):
-        """Handle open file action."""
-        # This would typically show a file dialog
-        show_success("Open file dialog would appear here")
+        """Open a sequence/text file: FASTA imports, other text loads into the editor."""
+        path = filedialog.askopenfilename(
+            title="Open sequence file",
+            filetypes=[
+                ("Sequence files", "*.fasta *.fa *.fas *.fna *.ffn *.txt"),
+                ("All files", "*.*"),
+            ],
+        )
+        if not path:
+            return
+        if path.lower().endswith(_FASTA_EXTS):
+            self.viewmodel.import_fasta_files([path])
+            return
+        try:
+            text = Path(path).read_text(encoding="utf-8", errors="replace")
+        except OSError as e:
+            show_error(f"Could not read file: {e}")
+            return
+        if not self.viewmodel.get_state("current_sequence"):
+            self.viewmodel.create_new_sequence()
+        self._record_history()
+        self.editor.delete("1.0", "end")
+        self.editor.insert("1.0", text)
+        self.viewmodel.update_sequence_content(text)
+        show_success(f"Opened {Path(path).name}")
     
     def _handle_save_file(self):
         """Handle save file action."""
@@ -778,24 +814,85 @@ class WorkspacePage(ctk.CTkFrame):
                 show_error("Nothing to paste")
     
     def _handle_search(self):
-        """Handle search action."""
-        show_success("Search functionality would be implemented here")
+        """Find text in the editor and highlight all occurrences."""
+        term = simpledialog.askstring("Find", "Search text:", parent=self)
+        if not term:
+            return
+        editor = getattr(self, "editor", None)
+        if editor is None:
+            return
+        editor.tag_remove("search_hit", "1.0", "end")
+        count = 0
+        idx = "1.0"
+        end_idx = editor.index("end-1c")
+        while True:
+            idx = editor.search(term, idx, stopindex=end_idx, nocase=True)
+            if not idx:
+                break
+            editor.tag_add("search_hit", idx, f"{idx}+{len(term)}c")
+            count += 1
+            idx = f"{idx}+{len(term)}c"
+        editor.tag_config("search_hit", background="#3B8ED0",
+                          foreground="#ffffff")
+        show_success(f"Found {count} occurrence(s)" if count
+                     else "No matches found")
     
     def _handle_undo(self):
-        """Handle undo action."""
-        if hasattr(self, 'editor'):
-            try:
-                self.editor.edit_undo()
-            except tk.TclError:
-                show_error("Nothing to undo")
-    
+        """Undo: Tk edit-undo first, then content-history snapshots."""
+        if not hasattr(self, "editor"):
+            return
+        try:
+            self.editor.edit_undo()
+            return
+        except tk.TclError:
+            pass
+        state = self.text_history.undo()
+        if state is not None:
+            self._restore_editor_content(state)
+        else:
+            show_error("Nothing to undo")
+
     def _handle_redo(self):
-        """Handle redo action."""
-        if hasattr(self, 'editor'):
-            try:
-                self.editor.edit_redo()
-            except tk.TclError:
-                show_error("Nothing to redo")
+        """Redo: Tk edit-redo first, then content-history snapshots."""
+        if not hasattr(self, "editor"):
+            return
+        try:
+            self.editor.edit_redo()
+            return
+        except tk.TclError:
+            pass
+        state = self.text_history.redo()
+        if state is not None:
+            self._restore_editor_content(state)
+        else:
+            show_error("Nothing to redo")
+
+    # -- text history helpers -------------------------------------------------
+
+    def _record_history(self):
+        """Snapshot editor content, debounced to avoid per-keystroke spam."""
+        if not hasattr(self, "editor"):
+            return
+        now = time.monotonic()
+        if now - self._last_history_record < _HISTORY_DEBOUNCE_S:
+            return
+        try:
+            content = self.editor.get("1.0", "end-1c")
+        except tk.TclError:
+            return
+        self.text_history.record(content)
+        self._last_history_record = now
+
+    def _restore_editor_content(self, content: str):
+        """Restore a snapshot into the editor without feedback loops."""
+        was_editing = self.viewmodel.get_state("is_editing", False)
+        self.editor.unbind("<KeyRelease>")
+        self.editor.delete("1.0", "end")
+        self.editor.insert("1.0", content)
+        if was_editing:
+            self.editor.bind("<KeyRelease>", self._on_content_changed)
+        self.viewmodel.update_sequence_content(content)
+        self._record_history()
     
     def _handle_import_fasta(self):
         """Handle import FASTA files action."""

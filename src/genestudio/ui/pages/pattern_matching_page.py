@@ -12,7 +12,7 @@ from genestudio.ui.components.themed_tooltips import (
     create_tooltip,
     create_validation_tooltip,
 )
-from genestudio.ui.components.toast_notifications import show_info
+from genestudio.ui.components.toast_notifications import show_error, show_info
 from genestudio.ui.viewmodels.pattern_matching_viewmodel import PatternMatchingViewModel
 
 
@@ -386,9 +386,8 @@ class PatternMatchingPage(ctk.CTkFrame):
             algorithm_names = [algo['name'] for algo in algorithms]
             self.algorithm_menu.configure(values=algorithm_names)
         
-        # Load projects (placeholder - would need project service integration)
-        # For now, just show placeholder
-        self.project_menu.configure(values=["Sample Project", "Demo Project"])
+        # Load real projects from the account-scoped project service
+        self.viewmodel.load_projects()
     
     def _on_viewmodel_state_changed(self, state_key: str, state_value):
         """Handle ViewModel state changes."""
@@ -400,17 +399,23 @@ class PatternMatchingPage(ctk.CTkFrame):
             self._update_results_table(state_value)
         elif state_key == "is_searching":
             self._update_search_state(state_value)
+        elif state_key == "available_projects":
+            names = ["Select Project..."] + [p['name'] for p in state_value]
+            self.project_menu.configure(values=names)
         elif state_key == "search_progress":
             self._update_progress(state_value)
         elif state_key == "performance_comparison":
             self._update_performance_display(state_value)
     
     def _on_project_selected(self, project_name: str):
-        """Handle project selection."""
-        # For demo purposes, use project ID 1
-        # In real implementation, would map project name to ID
-        if project_name != "Select Project...":
-            self.viewmodel.set_current_project(1)
+        """Handle project selection - map name back to its real id."""
+        if project_name == "Select Project...":
+            return
+        for p in self.viewmodel.get_state('available_projects', []):
+            if p['name'] == project_name:
+                self.viewmodel.set_current_project(p['id'])
+                return
+        show_error(f"Unknown project: {project_name}")
     
     def _on_algorithm_selected(self, algorithm_name: str):
         """Handle algorithm selection."""

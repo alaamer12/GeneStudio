@@ -1,111 +1,138 @@
-"""Help page."""
+"""Help page - searchable topics, shortcuts, and diagnostics."""
 
 import customtkinter as ctk
+
+from genestudio.ui.components import SecondaryButton, show_info
+from genestudio.ui.viewmodels.help_viewmodel import HelpViewModel
 
 
 class HelpPage(ctk.CTkFrame):
     """Help and documentation page."""
-    
+
     def __init__(self, parent):
         super().__init__(parent, fg_color="transparent")
-        
-        # Header
+        self.viewmodel = HelpViewModel()
+        self.viewmodel.add_observer(self._on_viewmodel_update)
+
+        self._create_header()
+        self._create_content()
+        self._render_results()
+
+    # ------------------------------------------------------------------ UI
+
+    def _create_header(self):
         header = ctk.CTkFrame(self, fg_color="transparent")
         header.pack(fill="x", padx=20, pady=20)
-        
-        ctk.CTkLabel(
-            header,
-            text="Help & Documentation",
-            font=("Arial", 24, "bold")
-        ).pack(side="left")
-        
-        # Search
-        ctk.CTkEntry(
-            header,
-            placeholder_text="🔍 Search help topics...",
-            width=300
-        ).pack(side="right")
-        
-        # Content
+
+        ctk.CTkLabel(header, text="Help & Documentation",
+                     font=("Arial", 24, "bold")).pack(side="left")
+
+        self.search_entry = ctk.CTkEntry(
+            header, placeholder_text="🔍 Search help topics...", width=300,
+        )
+        self.search_entry.pack(side="right", padx=5)
+        self.search_entry.bind("<KeyRelease>", self._on_search_key)
+
+    def _create_content(self):
         content_frame = ctk.CTkFrame(self)
         content_frame.pack(fill="both", expand=True, padx=20, pady=(0, 20))
-        
-        # Help topics
-        topics = ctk.CTkTextbox(content_frame, font=("Arial", 11))
-        topics.pack(fill="both", expand=True, padx=20, pady=20)
-        
-        help_text = """
-📚 GeneStudio Pro - Help & Documentation
 
-=== GETTING STARTED ===
+        # Left: topic list
+        left = ctk.CTkFrame(content_frame, width=260)
+        left.pack(side="left", fill="y", padx=(0, 10), pady=10)
+        left.pack_propagate(False)
 
-Welcome to GeneStudio Pro! This enterprise-grade DNA sequence analysis platform provides 
-comprehensive tools for bioinformatics research.
+        ctk.CTkLabel(left, text="Topics", font=("Arial", 13, "bold")
+                     ).pack(padx=10, pady=(10, 5), anchor="w")
 
-=== MAIN FEATURES ===
+        self.topic_list = ctk.CTkScrollableFrame(left)
+        self.topic_list.pack(fill="both", expand=True, padx=5, pady=5)
+        self._topic_buttons: dict[str, ctk.CTkButton] = {}
 
-🏠 Dashboard
-   - View project statistics
-   - Quick access to common tasks
-   - Recent activity tracking
+        # Right: topic body + shortcuts + diagnostics
+        right = ctk.CTkFrame(content_frame)
+        right.pack(side="left", fill="both", expand=True, pady=10)
 
-📁 Projects
-   - Create and manage analysis projects
-   - Use pre-built templates
-   - Organize your work efficiently
+        self.topic_body = ctk.CTkTextbox(right, font=("Arial", 11),
+                                         state="disabled")
+        self.topic_body.pack(fill="both", expand=True, padx=10, pady=(10, 5))
 
-💼 Workspace
-   - Edit sequences directly
-   - Manage files and folders
-   - Integrated file browser
+        bottom = ctk.CTkFrame(right, fg_color="transparent")
+        bottom.pack(fill="x", padx=10, pady=(0, 10))
 
-🔬 Analysis Tools
-   - Basic sequence operations (GC%, reverse, complement)
-   - Pattern matching (Boyer-Moore, suffix arrays)
-   - Translation (DNA to amino acids)
-   - Approximate matching (Hamming, edit distance)
+        SecondaryButton(bottom, text="⌨ Shortcuts", width=110,
+                        command=self._show_shortcuts).pack(side="left", padx=5)
+        SecondaryButton(bottom, text="🩺 Diagnostics", width=120,
+                        command=self._run_diagnostics).pack(side="left", padx=5)
+        SecondaryButton(bottom, text="🔄 Check Updates", width=130,
+                        command=self._check_updates).pack(side="left", padx=5)
 
-📈 Visualization
-   - Interactive 2D plots
-   - 3D graph visualization
-   - Multiple chart types
-   - Export capabilities
+    # ------------------------------------------------------------------ render
 
-🕸️ Graph Analysis
-   - Overlap graph construction
-   - De Bruijn graphs
-   - 3D visualization
-   - Graph metrics
+    def _render_results(self):
+        results = self.viewmodel.state.get("results", [])
+        selected = self.viewmodel.state.get("selected_topic")
 
-📄 Reports
-   - Generate comprehensive reports
-   - Multiple export formats (PDF, Excel, CSV, HTML)
-   - Custom report templates
+        for child in self.topic_list.winfo_children():
+            child.destroy()
+        self._topic_buttons = {}
 
-⚙️ Settings
-   - Customize appearance
-   - Configure preferences
-   - Advanced options
+        for topic in results:
+            btn = ctk.CTkButton(
+                self.topic_list,
+                text=topic["title"],
+                anchor="w",
+                fg_color=("#3B8ED0", "#1F6AA5") if topic["id"] == selected else "transparent",
+                hover_color=("#4a9ee0", "#2a7ab5"),
+                text_color=("#ffffff", "#ffffff"),
+                command=lambda t=topic["id"]: self._select_topic(t),
+            )
+            btn.pack(fill="x", pady=2)
+            self._topic_buttons[topic["id"]] = btn
 
-=== KEYBOARD SHORTCUTS ===
+        topic = self.viewmodel.get_topic(selected) if selected else None
+        self.topic_body.configure(state="normal")
+        self.topic_body.delete("1.0", "end")
+        if topic:
+            self.topic_body.insert("end", f"{topic['title']}\n\n{topic['body']}\n")
+        else:
+            self.topic_body.insert("end", "No topics match your search.\n")
+        self.topic_body.configure(state="disabled")
 
-Ctrl+N  - New Project
-Ctrl+O  - Open Project
-Ctrl+S  - Save
-Ctrl+F  - Find/Search
-Ctrl+Z  - Undo
-Ctrl+Y  - Redo
+    def _select_topic(self, topic_id: str):
+        self.viewmodel.select_topic(topic_id)
+        self._render_results()
 
-=== SUPPORT ===
+    def _on_search_key(self, _event):
+        self.viewmodel.search(self.search_entry.get())
+        self._render_results()
 
-For additional help, please visit:
-- Documentation: docs.genestudio.com
-- Support: support@genestudio.com
-- Community: community.genestudio.com
+    # ------------------------------------------------------------------ actions
 
-Version 2.0 Enterprise Edition
-© 2024 GeneStudio. All rights reserved.
-"""
-        
-        topics.insert("1.0", help_text)
-        topics.configure(state="disabled")
+    def _show_shortcuts(self):
+        self.topic_body.configure(state="normal")
+        self.topic_body.delete("1.0", "end")
+        self.topic_body.insert("end", "Keyboard Shortcuts\n\n")
+        for keys, desc in self.viewmodel.shortcuts:
+            self.topic_body.insert("end", f"{keys:<16} {desc}\n")
+        self.topic_body.configure(state="disabled")
+
+    def _run_diagnostics(self):
+        info = self.viewmodel.run_diagnostics()
+        lines = [f"{k}: {v}" for k, v in info.items()]
+        show_info("Diagnostics\n\n" + "\n".join(lines))
+
+    def _check_updates(self):
+        # Offline-safe: reports installed version; remote check lands with
+        # update_service when a release channel is configured.
+        from genestudio import __version__
+
+        show_info(f"GeneStudio Pro v{__version__}\n\n"
+                  "You are running the latest local build.\n"
+                  "Remote update checks require a configured release channel.")
+
+    # ------------------------------------------------------------------ VM
+
+    def _on_viewmodel_update(self, key: str, value):
+        if key in {"help_results", "selected_topic"}:
+            self._render_results()

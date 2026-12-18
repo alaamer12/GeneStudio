@@ -10,6 +10,7 @@ from genestudio.ui.components import (
     PrimaryButton,
     SkeletonText,
     show_error,
+    show_info,
     show_success,
 )
 from genestudio.ui.components.themed_tooltips import (
@@ -680,8 +681,39 @@ class AnalysisPage(ctk.CTkFrame):
             self._select_analysis_type(analysis_types[0])
     
     def _handle_view_templates(self):
-        """Handle view analysis templates action."""
-        show_success("Analysis templates would be shown here")
+        """Show analysis template presets and apply the chosen one."""
+        templates = self.viewmodel.list_templates()
+        if not templates:
+            show_info("No analysis templates available")
+            return
+
+        dialog = ctk.CTkToplevel(self)
+        dialog.title("Analysis Templates")
+        dialog.geometry("480x400")
+        dialog.transient(self.winfo_toplevel())
+        dialog.grab_set()
+
+        ctk.CTkLabel(dialog, text="Analysis Templates",
+                     font=("Arial", 16, "bold")
+                     ).pack(padx=20, pady=(15, 5), anchor="w")
+
+        scroll = ctk.CTkScrollableFrame(dialog)
+        scroll.pack(fill="both", expand=True, padx=15, pady=10)
+
+        for tpl in templates:
+            card = ctk.CTkFrame(scroll)
+            card.pack(fill="x", pady=6, padx=5)
+            ctk.CTkLabel(card, text=tpl["name"],
+                         font=("Arial", 12, "bold"), anchor="w"
+                         ).pack(fill="x", padx=12, pady=(8, 0))
+            ctk.CTkLabel(card, text=(
+                f"{tpl['description']}  •  type: {tpl['analysis_type']}"
+            ), font=("Arial", 10), anchor="w", justify="left",
+                text_color="gray").pack(fill="x", padx=12)
+            PrimaryButton(
+                card, text="Apply", width=90,
+                command=lambda t=tpl["id"], d=dialog: self._apply_template(t, d),
+            ).pack(padx=12, pady=(4, 10), anchor="e")
     
     def _handle_run_analysis(self):
         """Handle run analysis button click."""
@@ -703,6 +735,14 @@ class AnalysisPage(ctk.CTkFrame):
                 parameters
             )
     
+    def _apply_template(self, template_id: str, dialog):
+        """Apply a template preset and close the picker."""
+        if self.viewmodel.apply_template(template_id):
+            show_success("Template applied")
+            dialog.destroy()
+        else:
+            show_error("Failed to apply template")
+
     def set_current_project(self, project_id: int):
         """Set the current project for analysis operations."""
         self.viewmodel.set_current_project(project_id)

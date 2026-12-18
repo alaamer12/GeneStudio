@@ -1,7 +1,7 @@
 """Analysis ViewModel with parameter configuration and async execution."""
 
 from datetime import datetime
-from typing import Any
+from typing import Any, ClassVar
 
 from genestudio.services.analysis_service import AnalysisService
 from genestudio.services.project_service import ProjectService
@@ -117,6 +117,72 @@ class AnalysisViewModel(BaseViewModel):
             }
         ]
     
+    ANALYSIS_TEMPLATES: ClassVar[dict[str, dict[str, Any]]] = {
+        "gc_standard": {
+            "name": "Standard GC Scan",
+            "analysis_type": "gc_content",
+            "description": "100 bp sliding window GC content",
+            "parameters": {"window_size": 100},
+        },
+        "gc_fine": {
+            "name": "Fine-grained GC",
+            "analysis_type": "gc_content",
+            "description": "25 bp window for high-resolution GC profile",
+            "parameters": {"window_size": 25},
+        },
+        "pattern_motif": {
+            "name": "Motif Search",
+            "analysis_type": "pattern_search",
+            "description": "Case-insensitive Boyer-Moore motif search",
+            "parameters": {"case_sensitive": False},
+        },
+        "pattern_exact": {
+            "name": "Exact Match",
+            "analysis_type": "pattern_search",
+            "description": "Case-sensitive exact pattern match",
+            "parameters": {"case_sensitive": True},
+        },
+        "translate_frame1": {
+            "name": "Standard Translation",
+            "analysis_type": "translation",
+            "description": "Translate in reading frame 1",
+            "parameters": {"reading_frame": 1},
+        },
+        "translate_revcomp": {
+            "name": "Reverse Strand",
+            "analysis_type": "translation",
+            "description": "Translate reverse-complement strand (frame -1)",
+            "parameters": {"reading_frame": -1},
+        },
+        "suffix_lookup": {
+            "name": "Suffix Lookup",
+            "analysis_type": "suffix_array",
+            "description": "Suffix-array pattern lookup",
+            "parameters": {},
+        },
+    }
+
+    def list_templates(self, analysis_type_id: str | None = None) -> list[dict[str, Any]]:
+        """Return parameter presets, optionally filtered by analysis type."""
+        templates = [
+            {"id": k, **v}
+            for k, v in self.ANALYSIS_TEMPLATES.items()
+            if analysis_type_id is None or v["analysis_type"] == analysis_type_id
+        ]
+        return templates
+
+    def apply_template(self, template_id: str) -> bool:
+        """Apply a preset: selects its analysis type and parameter values."""
+        template = self.ANALYSIS_TEMPLATES.get(template_id)
+        if template is None:
+            return False
+        self.select_analysis_type(template["analysis_type"])
+        current = dict(self.get_state("analysis_parameters", {}))
+        current.update(template["parameters"])
+        self.update_state("analysis_parameters", current)
+        self.notify_observers("template_applied", template_id)
+        return True
+
     def select_analysis_type(self, analysis_type_id: str):
         """Select an analysis type."""
         analysis_types = self.get_state('analysis_types', [])

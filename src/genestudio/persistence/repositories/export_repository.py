@@ -1,0 +1,87 @@
+"""Persistence for the exports table."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from genestudio.persistence.repositories.base_repository import (
+    BaseRepository,
+    RepositoryError,
+)
+
+
+class ExportRepository(BaseRepository[dict]):
+    """Row access for ``exports``; rows scoped by ``account_id``."""
+
+    def _account_scope(self, alias: str = "") -> tuple[str, tuple]:
+        prefix = f"{alias}." if alias else ""
+        if self.account_id is None:
+            return f"{prefix}account_id IS NULL", ()
+        return (
+            f"({prefix}account_id = ? OR {prefix}account_id IS NULL)",
+            (self.account_id,),
+        )
+
+    def create(self, entity: dict) -> dict:
+        try:
+            conn = self.db_manager.get_connection()
+            next_id = conn.execute(
+                "SELECT COALESCE(MAX(id), 0) + 1 FROM exports"
+            ).fetchone()[0]
+            conn.execute(
+                "INSERT INTO exports (id, account_id, kind, file_path, params, "
+                "created_at) VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)",
+                (
+                    next_id,
+                    entity.get("account_id"),
+                    entity["kind"],
+                    entity["file_path"],
+                    entity.get("params"),
+                ),
+            )
+            return {"id": next_id, **entity}
+        except RepositoryError:
+            raise
+        except Exception as e:
+            self.logger.error(f"Failed to create export record: {e}")
+            raise RepositoryError(f"Failed to create export record: {e}")
+
+    def get_by_id(self, entity_id: int) -> dict | None:
+        frag, params = self._account_scope()
+        rows = self._execute_query(
+            f"SELECT * FROM exports WHERE id = ?{(' AND ' + frag) if frag else ''}",
+            (entity_id, *params),
+        )
+        return rows[0] if rows else None
+
+    def update(self, entity: dict) -> bool:
+        raise NotImplementedError("Export records are immutable")
+
+    def delete(self, entity_id: int) -> bool:
+        frag, params = self._account_scope()
+        self._execute_query(
+            f"DELETE FROM exports WHERE id = ?{(' AND ' + frag) if frag else ''}",
+            (entity_id, *params),
+        )
+        return True
+
+    def list(self, filters: dict[str, Any] | None = None) -> list[dict]:
+        filters = dict(filters or {})
+        limit = filters.pop("limit", 50)
+
+        frag, scope_params = self._account_scope()
+        where_parts = []
+        params: list[Any] = []
+        if frag:
+            where_parts.append(frag)
+            params.extend(scope_params)
+        for key, value in filters.items():
+            if value is not None:
+                where_parts.append(f"{key} = ?")
+                params.append(value)
+
+        where = (" WHERE " + " AND ".join(where_parts)) if where_parts else ""
+        return self._execute_query(
+            "SELECT * FROM exports" + where + " ORDER BY created_at DESC LIMIT ?",
+            (*tuple(params), limit),
+        )

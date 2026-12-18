@@ -66,7 +66,21 @@ class PatternMatchingViewModel(BaseViewModel):
         self.update_state('case_sensitive', False, notify=False)
         self.update_state('running_analyses', {}, notify=False)
         self.update_state('export_formats', ['CSV', 'JSON', 'TXT', 'HTML'], notify=False)
-    
+        self.update_state('available_projects', [], notify=False)
+
+    def load_projects(self) -> None:
+        """Populate ``available_projects`` for the project picker."""
+        def operation():
+            success, projects = self.project_service.list_projects()
+            if not success:
+                raise Exception(projects)
+            return [{"id": p.id, "name": p.name} for p in projects]
+
+        def on_success(projects):
+            self.update_state('available_projects', projects)
+
+        self.execute_async_operation("load_projects", operation, on_success, None)
+
     def _get_available_algorithms(self) -> list[dict[str, Any]]:
         """Get available pattern matching algorithms with metadata."""
         return [

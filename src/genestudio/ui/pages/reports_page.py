@@ -1,101 +1,165 @@
-"""Reports page."""
+"""Reports page - template-driven report generation and history."""
 
 import customtkinter as ctk
 
-from genestudio.ui.components import ActionCard, DataTable, PrimaryButton, SecondaryButton
+from genestudio.ui.components import (
+    ActionCard,
+    DataTable,
+    PrimaryButton,
+    SecondaryButton,
+    show_error,
+    show_success,
+)
+from genestudio.ui.viewmodels.report_viewmodel import ReportViewModel
 
 
 class ReportsPage(ctk.CTkFrame):
     """Reports generation and management page."""
-    
+
     def __init__(self, parent):
         super().__init__(parent, fg_color="transparent")
-        
-        # Header
+        self.viewmodel = ReportViewModel()
+        self.viewmodel.add_observer(self._on_viewmodel_update)
+        self._report_rows: dict[int, dict] = {}
+
+        self._create_header()
+        self._create_templates()
+        self._create_reports_table()
+        self._refresh_table()
+
+    # ------------------------------------------------------------------ UI
+
+    def _create_header(self):
         header = ctk.CTkFrame(self, fg_color="transparent")
         header.pack(fill="x", padx=20, pady=20)
-        
-        ctk.CTkLabel(
-            header,
-            text="Reports",
-            font=("Arial", 24, "bold")
-        ).pack(side="left")
-        
-        PrimaryButton(
-            header,
-            text="📄 New Report",
-            width=140
-        ).pack(side="right", padx=5)
-        
-        # Report templates
+
+        ctk.CTkLabel(header, text="Reports",
+                     font=("Arial", 24, "bold")).pack(side="left")
+
+        fmt_frame = ctk.CTkFrame(header, fg_color="transparent")
+        fmt_frame.pack(side="right", padx=5)
+        ctk.CTkLabel(fmt_frame, text="Format:", font=("Arial", 11)).pack(side="left")
+        self.format_menu = ctk.CTkOptionMenu(
+            fmt_frame, values=["html", "md", "pdf"], width=90,
+            command=lambda v: self.viewmodel.update_state("selected_format", v),
+        )
+        self.format_menu.set("html")
+        self.format_menu.pack(side="left", padx=5)
+
+        SecondaryButton(header, text="🗑 Delete", width=100,
+                        command=self._delete_selected).pack(side="right", padx=5)
+        SecondaryButton(header, text="📂 Open", width=100,
+                        command=self._open_selected).pack(side="right", padx=5)
+        PrimaryButton(header, text="🔄 Refresh", width=110,
+                      command=self.viewmodel.refresh_reports).pack(side="right", padx=5)
+
+    def _create_templates(self):
         templates_frame = ctk.CTkFrame(self)
         templates_frame.pack(fill="x", padx=20, pady=(0, 20))
-        
-        ctk.CTkLabel(
-            templates_frame,
-            text="Report Templates",
-            font=("Arial", 14, "bold")
-        ).pack(padx=20, pady=(15, 10), anchor="w")
-        
-        templates_grid = ctk.CTkFrame(templates_frame, fg_color="transparent")
-        templates_grid.pack(fill="x", padx=20, pady=(0, 15))
-        
-        ActionCard(
-            templates_grid,
-            title="Analysis Summary",
-            description="Comprehensive analysis results",
-            button_text="Generate"
-        ).pack(side="left", padx=5, fill="both", expand=True)
-        
-        ActionCard(
-            templates_grid,
-            title="Quality Report",
-            description="Sequence quality metrics",
-            button_text="Generate"
-        ).pack(side="left", padx=5, fill="both", expand=True)
-        
-        ActionCard(
-            templates_grid,
-            title="Custom Report",
-            description="Build your own report",
-            button_text="Create"
-        ).pack(side="left", padx=5, fill="both", expand=True)
-        
-        # Export options
-        export_frame = ctk.CTkFrame(self)
-        export_frame.pack(fill="x", padx=20, pady=(0, 20))
-        
-        ctk.CTkLabel(
-            export_frame,
-            text="Export Options",
-            font=("Arial", 14, "bold")
-        ).pack(padx=20, pady=(15, 10), anchor="w")
-        
-        export_buttons = ctk.CTkFrame(export_frame, fg_color="transparent")
-        export_buttons.pack(fill="x", padx=20, pady=(0, 15))
-        
-        SecondaryButton(export_buttons, text="📄 PDF", width=100).pack(side="left", padx=5)
-        SecondaryButton(export_buttons, text="📊 Excel", width=100).pack(side="left", padx=5)
-        SecondaryButton(export_buttons, text="📝 CSV", width=100).pack(side="left", padx=5)
-        SecondaryButton(export_buttons, text="🌐 HTML", width=100).pack(side="left", padx=5)
-        SecondaryButton(export_buttons, text="📋 JSON", width=100).pack(side="left", padx=5)
-        
-        # Recent reports
-        reports_frame = ctk.CTkFrame(self)
-        reports_frame.pack(fill="both", expand=True, padx=20, pady=(0, 20))
-        
-        ctk.CTkLabel(
-            reports_frame,
-            text="Recent Reports",
-            font=("Arial", 14, "bold")
-        ).pack(padx=20, pady=(15, 10), anchor="w")
-        
-        self.reports_table = DataTable(
-            reports_frame,
-            columns=["Report Name", "Type", "Generated", "Format", "Status"]
+
+        ctk.CTkLabel(templates_frame, text="Report Templates",
+                     font=("Arial", 14, "bold")
+                     ).pack(padx=20, pady=(15, 10), anchor="w")
+
+        grid = ctk.CTkFrame(templates_frame, fg_color="transparent")
+        grid.pack(fill="x", padx=20, pady=(0, 15))
+
+        templates = self.viewmodel.get_state("templates", {})
+        buttons = {
+            "analysis_summary": "Generate",
+            "quality": "Generate",
+            "custom": "Generate",
+        }
+        for i, (key, label) in enumerate(templates.items()):
+            card = ActionCard(
+                grid, title=label,
+                description=self._template_desc(key),
+                button_text=buttons.get(key, "Generate"),
+                command=lambda k=key: self._generate(k),
+            )
+            card.pack(side="left", padx=5, fill="both", expand=True)
+
+    @staticmethod
+    def _template_desc(key: str) -> str:
+        return {
+            "analysis_summary": "Comprehensive analysis results",
+            "quality": "Sequence quality metrics",
+            "custom": "Build your own report",
+        }.get(key, "")
+
+    def _create_reports_table(self):
+        frame = ctk.CTkFrame(self)
+        frame.pack(fill="both", expand=True, padx=20, pady=(0, 20))
+
+        ctk.CTkLabel(frame, text="Recent Reports",
+                     font=("Arial", 14, "bold")
+                     ).pack(padx=20, pady=(15, 10), anchor="w")
+
+        self.table = DataTable(
+            frame,
+            columns=["Report Name", "Type", "Generated", "Format", "Status"],
         )
-        self.reports_table.pack(fill="both", expand=True, padx=20, pady=(0, 20))
-        
-        # Sample data
-        self.reports_table.add_row(["Analysis_Report_001", "Analysis Summary", "2024-12-08 10:30", "PDF", "Ready"])
-        self.reports_table.add_row(["Quality_Check_002", "Quality Report", "2024-12-07 15:45", "Excel", "Ready"])
+        self.table.pack(fill="both", expand=True, padx=20, pady=(0, 20))
+
+    # ------------------------------------------------------------------ data
+
+    def _refresh_table(self):
+        try:
+            self.table.clear()
+        except Exception:
+            pass
+        self._report_rows = {}
+        for row in self.viewmodel.get_state("reports", []):
+            rid = row.get("id")
+            self._report_rows[rid] = row
+            self.table.add_row([
+                row.get("name", ""), row.get("type", ""),
+                row.get("generated", ""), row.get("format", ""),
+                row.get("status", ""),
+            ])
+
+    def _selected_report_id(self):
+        """Resolve the selected tree row to its report id."""
+        selection = self.table.tree.selection()
+        reports = self.viewmodel.get_state("reports", [])
+        if selection:
+            children = list(self.table.tree.get_children())
+            try:
+                idx = children.index(selection[0])
+                return reports[idx]["id"]
+            except (ValueError, IndexError):
+                return None
+        return reports[0]["id"] if reports else None
+
+    def _generate(self, template_key: str):
+        result = self.viewmodel.generate(template_key)
+        if result:
+            show_success(f"Report generated: {result['title']}")
+        else:
+            show_error("Report generation failed")
+
+    def _open_selected(self):
+        rid = self._selected_report_id()
+        if rid is None:
+            show_error("No reports available")
+            return
+        if not self.viewmodel.open_report(rid):
+            show_error("Could not open report file")
+
+    def _delete_selected(self):
+        rid = self._selected_report_id()
+        if rid is None:
+            show_error("No reports available")
+            return
+        if self.viewmodel.delete_report(rid):
+            show_success("Report deleted")
+        else:
+            show_error("Delete failed")
+
+    # ------------------------------------------------------------------ VM
+
+    def _on_viewmodel_update(self, key: str, value):
+        if key == "reports":
+            self._refresh_table()
+        elif key == "error":
+            show_error(str(value))
