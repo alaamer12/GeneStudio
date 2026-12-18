@@ -1,15 +1,26 @@
 """Comprehensive tests for all algorithms in GeneStudio."""
 
-import pytest
-import tempfile
 import os
-from algorithms.approximate_match import hamming_distance, edit_distance, find_approximate_matches
-from algorithms.boyer_moore import boyer_moore_bad_char, boyer_moore_good_suffix
-from algorithms.fasta_reader import read_fasta
-from algorithms.overlap_graph import build_overlap_graph
-from algorithms.sequence_ops import gc_percentage, reverse, complement, reverse_complement
-from algorithms.suffix_array import build_suffix_array, inverse_suffix_array
-from algorithms.translation import translate, CODON_TABLE
+import tempfile
+
+import pytest
+
+from genestudio.algorithms.approximate_match import (
+    edit_distance,
+    find_approximate_matches,
+    hamming_distance,
+)
+from genestudio.algorithms.boyer_moore import boyer_moore_bad_char, boyer_moore_good_suffix
+from genestudio.algorithms.fasta_reader import read_fasta
+from genestudio.algorithms.overlap_graph import build_overlap_graph
+from genestudio.algorithms.sequence_ops import (
+    complement,
+    gc_percentage,
+    reverse,
+    reverse_complement,
+)
+from genestudio.algorithms.suffix_array import build_suffix_array, inverse_suffix_array
+from genestudio.algorithms.translation import CODON_TABLE, translate
 
 
 class TestApproximateMatch:

@@ -1,0 +1,23 @@
+{
+  "appearance": {
+    "theme": "dark",
+    "color_scheme": "blue",
+    "font_family": "default",
+    "font_size": 13
+  },
+  "editor": {
+    "line_numbers": true,
+    "syntax_highlighting": true,
+    "autosave": false,
+    "tab_size": 4
+  },
+  "general": {
+    "confirm_delete": true,
+    "show_tooltips": true,
+    "reduced_motion": false,
+    "max_threads": 4,
+    "cache_size_mb": 256,
+    "debug_mode": false,
+    "log_level": "INFO"
+  }
+}

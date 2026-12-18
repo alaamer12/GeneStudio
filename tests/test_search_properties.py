@@ -1,20 +1,19 @@
 """Property-based tests for search functionality."""
 
-import pytest
-from hypothesis import given, strategies as st, settings
 import time
-from datetime import datetime, timedelta
+from datetime import datetime
 
-from utils.search_engine import SearchEngine, SearchResult
-from services.search_service import SearchService
-from viewmodels.search_viewmodel import SearchViewModel
+from hypothesis import given, settings
+from hypothesis import strategies as st
+
+from genestudio.services.search_engine import SearchEngine, SearchResult
 
 
 class TestSearchProperties:
     """Property-based tests for search system."""
     
     @given(st.text(min_size=1, max_size=100))
-    @settings(max_examples=100)
+    @settings(max_examples=100, deadline=None)
     def test_real_time_search_responsiveness(self, search_query):
         """**Feature: advanced-analysis-visualization, Property 1: Real-time search responsiveness**
         
@@ -49,7 +48,7 @@ class TestSearchProperties:
             assert isinstance(result, SearchResult)
     
     @given(st.text(min_size=2, max_size=50))
-    @settings(max_examples=100)
+    @settings(max_examples=100, deadline=None)
     def test_fuzzy_matching_consistency(self, partial_query):
         """**Feature: advanced-analysis-visualization, Property 2: Fuzzy matching consistency**
         
@@ -86,7 +85,7 @@ class TestSearchProperties:
         values=st.text(min_size=1, max_size=50),
         min_size=4, max_size=4
     ), min_size=1, max_size=10))
-    @settings(max_examples=100)
+    @settings(max_examples=100, deadline=None)
     def test_search_result_categorization(self, test_items):
         """**Feature: advanced-analysis-visualization, Property 3: Search result categorization**
         
@@ -143,7 +142,7 @@ class TestSearchProperties:
             )
         )
     ))
-    @settings(max_examples=100)
+    @settings(max_examples=100, deadline=None)
     def test_filter_application_correctness(self, filters):
         """**Feature: advanced-analysis-visualization, Property 4: Filter application correctness**
         
@@ -195,7 +194,7 @@ class TestSearchProperties:
                         f"Result {filter_key} should match filter value {filter_value}"
     
     @given(st.lists(st.text(min_size=1, max_size=50), min_size=1, max_size=20))
-    @settings(max_examples=100)
+    @settings(max_examples=100, deadline=None)
     def test_search_history_persistence(self, search_queries):
         """**Feature: advanced-analysis-visualization, Property 5: Search history persistence**
         

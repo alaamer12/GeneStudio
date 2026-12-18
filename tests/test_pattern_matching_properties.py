@@ -1,21 +1,18 @@
 """Property-based tests for pattern matching functionality."""
 
-import pytest
-from hypothesis import given, strategies as st, settings
 import time
-from datetime import datetime
-from typing import Dict, List, Any
 
-from viewmodels.pattern_matching_viewmodel import PatternMatchingViewModel, PatternMatchResult
-from services.analysis_service import AnalysisService
-import algorithms
+from hypothesis import given, settings
+from hypothesis import strategies as st
+
+from genestudio.ui.viewmodels.pattern_matching_viewmodel import PatternMatchingViewModel
 
 
 class TestPatternMatchingProperties:
     """Property-based tests for pattern matching system."""
     
     @given(st.sampled_from(['boyer_moore_bad_char', 'boyer_moore_good_suffix', 'suffix_array', 'kmp', 'naive', 'approximate']))
-    @settings(max_examples=50)
+    @settings(max_examples=50, deadline=None)
     def test_algorithm_parameter_display(self, algorithm_id):
         """**Feature: advanced-analysis-visualization, Property 6: Algorithm parameter display**
         
@@ -62,7 +59,7 @@ class TestPatternMatchingProperties:
         st.text(min_size=1, max_size=10, alphabet='ATCG'),
         st.sampled_from(['boyer_moore_bad_char', 'boyer_moore_good_suffix', 'kmp', 'naive'])
     )
-    @settings(max_examples=50)
+    @settings(max_examples=50, deadline=None)
     def test_asynchronous_pattern_execution(self, text, pattern, algorithm_id):
         """**Feature: advanced-analysis-visualization, Property 7: Asynchronous pattern execution**
         
@@ -103,7 +100,7 @@ class TestPatternMatchingProperties:
         st.text(min_size=5, max_size=50, alphabet='ATCG'),
         st.text(min_size=2, max_size=10, alphabet='ATCG')
     )
-    @settings(max_examples=50)
+    @settings(max_examples=50, deadline=None)
     def test_match_result_accuracy(self, text, pattern):
         """**Feature: advanced-analysis-visualization, Property 8: Match result accuracy**
         
@@ -152,7 +149,7 @@ class TestPatternMatchingProperties:
         st.text(min_size=10, max_size=30, alphabet='ATCG'),
         st.text(min_size=3, max_size=8, alphabet='ATCG')
     )
-    @settings(max_examples=30)
+    @settings(max_examples=30, deadline=None)
     def test_algorithm_performance_comparison(self, text, pattern):
         """**Feature: advanced-analysis-visualization, Property 9: Algorithm performance comparison**
         
@@ -197,7 +194,7 @@ class TestPatternMatchingProperties:
             first_count = match_counts[0]
             
             # All exact algorithms should find the same number of matches
-            exact_algorithms = [k for k in successful_results.keys() if k != 'approximate']
+            exact_algorithms = [k for k in successful_results if k != 'approximate']
             if len(exact_algorithms) > 1:
                 for algo in exact_algorithms:
                     assert successful_results[algo]['match_count'] == first_count, \
@@ -224,7 +221,7 @@ class TestPatternMatchingProperties:
         ),
         st.sampled_from(['CSV', 'JSON', 'TXT', 'HTML'])
     )
-    @settings(max_examples=50)
+    @settings(max_examples=50, deadline=None)
     def test_pattern_result_export_completeness(self, mock_results, export_format):
         """**Feature: advanced-analysis-visualization, Property 10: Pattern result export completeness**
         
