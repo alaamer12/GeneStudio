@@ -344,7 +344,7 @@ class SequenceManagementPage(ctk.CTkFrame):
         self.viewmodel = SequenceManagementViewModel()
         
         # Bind to ViewModel state changes
-        self.viewmodel.bind_state_change(self._on_state_change)
+        self.viewmodel.add_observer(self._on_state_change)
         
         self._setup_ui()
         self._bind_events()

@@ -13,9 +13,10 @@ class ReportViewModel(BaseViewModel):
     """Binds ReportsPage to ReportService."""
 
     def __init__(self):
-        super().__init__()
+        # BaseViewModel.__init__ dispatches _initialize_state(), which needs
+        # the service - create it before super().__init__().
         self._service = ReportService(get_session().account_id)
-        self._initialize_state()
+        super().__init__()
 
     def _initialize_state(self) -> None:
         self.state.update({

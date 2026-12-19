@@ -81,6 +81,36 @@ class AnalysisService(BaseService[Analysis, AnalysisId]):
         except Exception as e:
             return self.handle_unexpected_error(e, "execute_analysis")
     
+    def run_analysis(self, analysis_type_id: str, sequences: list, parameters: dict) -> tuple[bool, Any]:
+        """Run an ad-hoc analysis over in-memory sequences (UI quick-run path).
+
+        Unlike create_analysis/execute_analysis this does not persist an
+        Analysis entity; it executes the algorithm directly per sequence and
+        returns aggregated results.
+        """
+        try:
+            if not self._is_valid_analysis_type(analysis_type_id):
+                return False, f"Invalid analysis type: {analysis_type_id}"
+            if not sequences:
+                return False, "No sequences provided"
+
+            per_sequence = []
+            for sequence in sequences:
+                result = self._execute_algorithm(analysis_type_id, sequence, parameters or {})
+                per_sequence.append({
+                    "sequence_id": getattr(sequence, "id", None),
+                    "header": getattr(sequence, "header", ""),
+                    "result": result,
+                })
+
+            return True, {
+                "analysis_type": analysis_type_id,
+                "sequence_count": len(per_sequence),
+                "results": per_sequence,
+            }
+        except Exception as e:
+            return self.handle_unexpected_error(e, "run_analysis")
+
     def get_analysis(self, analysis_id: AnalysisId) -> tuple[bool, Analysis | None]:
         """Get an analysis by ID."""
         return self.get_entity(analysis_id)

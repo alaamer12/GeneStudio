@@ -550,6 +550,22 @@ class SearchEngine:
             except Exception as e:
                 self.logger.error(f"Failed to remove from index {data_type}:{item_id}: {e}")
     
+    def get_index_stats(self) -> dict[str, Any]:
+        """Per-data-type index statistics keyed by data type.
+
+        Creates index handles on demand so stats reflect on-disk indices even
+        before the first search of the session. Error entries carry
+        ``document_count: 0`` so callers can sum safely.
+        """
+        stats: dict[str, Any] = {}
+        for data_type in ("projects", "sequences", "analyses"):
+            try:
+                stats[data_type] = self.get_index(data_type).get_stats()
+            except Exception as e:
+                self.logger.warning(f"Failed to get index stats for {data_type}: {e}")
+                stats[data_type] = {"document_count": 0, "error": str(e)}
+        return stats
+
     def get_stats(self) -> dict[str, Any]:
         """Get comprehensive search engine statistics."""
         stats = {

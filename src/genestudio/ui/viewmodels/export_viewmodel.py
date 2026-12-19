@@ -12,11 +12,12 @@ class ExportViewModel(BaseViewModel):
     """Binds ExportPage to ExportService."""
 
     def __init__(self):
-        super().__init__()
+        # BaseViewModel.__init__ dispatches _initialize_state(), which needs
+        # the services - create them before super().__init__().
         aid = get_session().account_id
         self._service = ExportService(aid)
         self._project_service = ProjectService(account_id=aid)
-        self._initialize_state()
+        super().__init__()
 
     def _initialize_state(self) -> None:
         projects = []

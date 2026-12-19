@@ -97,6 +97,8 @@ class NavigationSidebar(ctk.CTkFrame):
         
     def _navigate_to(self, page_id: str):
         """Handle navigation to a page."""
+        already_active = self.current_page == page_id
+
         # Reset all buttons
         for btn in self.nav_buttons.values():
             btn.configure(fg_color="transparent")
@@ -106,7 +108,11 @@ class NavigationSidebar(ctk.CTkFrame):
             self.nav_buttons[page_id].configure(fg_color=("gray75", "gray25"))
         
         self.current_page = page_id
-        self.on_navigate(page_id)
+        # Only fire the navigate callback on an actual page change; callers
+        # like MainWindow._on_navigate -> set_active_page would otherwise
+        # recurse forever.
+        if not already_active:
+            self.on_navigate(page_id)
         
     def set_active_page(self, page_id: str):
         """Set active page programmatically."""

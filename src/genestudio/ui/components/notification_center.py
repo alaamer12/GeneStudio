@@ -38,24 +38,32 @@ class NotificationCenter:
         self._open(anchor_x, anchor_y)
 
     def _open(self, x: int, y: int) -> None:
-        self._panel = ctk.CTkFrame(self.parent, width=self.WIDTH,
+        # Parent to the toplevel, not the header: native child windows clip to
+        # their parent, so a panel placed inside the 58px header would be
+        # clipped invisible. x/y arrive header-relative; convert to
+        # toplevel-relative coordinates.
+        top = self.parent.winfo_toplevel()
+        dx = self.parent.winfo_rootx() - top.winfo_rootx()
+        dy = self.parent.winfo_rooty() - top.winfo_rooty()
+        self._panel = ctk.CTkFrame(top, width=self.WIDTH,
                                    height=self.HEIGHT, corner_radius=8)
-        self._panel.place(x=x, y=y)
+        self._panel.place(x=x + dx, y=y + dy)
         self._panel.lift()
         self._build_content()
-        self._click_id = self.parent.bind_all(
-            "<Button-1>", self._outside_click, add="+")
-        self._esc_id = self.parent.bind_all(
-            "<Escape>", lambda e: self._close(), add="+")
+        # bind_all is only legal on the Tk root, not on frames. Tk cannot
+        # remove a single bind_all funcid, so bind once and let the handlers
+        # no-op while the panel is closed.
+        if self._click_id is None:
+            root = self.parent.winfo_toplevel()
+            self._click_id = root.bind_all(
+                "<Button-1>", self._outside_click, add="+")
+            self._esc_id = root.bind_all(
+                "<Escape>", lambda e: self._close(), add="+")
 
     def _close(self) -> None:
         if self._panel is not None:
             self._panel.destroy()
             self._panel = None
-        if self._click_id:
-            self.parent.unbind_all("<Button-1>", self._click_id)
-            self.parent.unbind_all("<Escape>", self._esc_id)
-            self._click_id = self._esc_id = None
 
     def _outside_click(self, event) -> None:
         if self._panel is None:

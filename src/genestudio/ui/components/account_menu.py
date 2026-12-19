@@ -33,23 +33,29 @@ class AccountMenu:
         self._open(anchor_x, anchor_y)
 
     def _open(self, x: int, y: int) -> None:
-        self._menu = ctk.CTkFrame(self.parent, width=240, corner_radius=8)
-        self._menu.place(x=x, y=y)
+        # Parent to the toplevel, not the header: native child windows clip to
+        # their parent, so a menu placed inside the 58px header would be
+        # clipped invisible. x/y arrive header-relative; convert to
+        # toplevel-relative coordinates.
+        top = self.parent.winfo_toplevel()
+        dx = self.parent.winfo_rootx() - top.winfo_rootx()
+        dy = self.parent.winfo_rooty() - top.winfo_rooty()
+        self._menu = ctk.CTkFrame(top, width=240, corner_radius=8)
+        self._menu.place(x=x + dx, y=y + dy)
         self._menu.lift()
         self._populate()
-        # Close when clicking elsewhere (funcid-scoped unbind so other
-        # bind_all handlers - e.g. idle-activity tracking - survive)
-        self._click_id = self.parent.bind_all("<Button-1>", self._outside_click, add="+")
-        self._esc_id = self.parent.bind_all("<Escape>", lambda e: self._close(), add="+")
+        # Close when clicking elsewhere. bind_all is only legal on the Tk
+        # root, not on frames, and Tk cannot remove a single bind_all funcid -
+        # so bind once and let the handlers no-op while the menu is closed.
+        if getattr(self, "_click_id", None) is None:
+            root = self.parent.winfo_toplevel()
+            self._click_id = root.bind_all("<Button-1>", self._outside_click, add="+")
+            self._esc_id = root.bind_all("<Escape>", lambda e: self._close(), add="+")
 
     def _close(self) -> None:
         if self._menu is not None:
             self._menu.destroy()
             self._menu = None
-        if getattr(self, "_click_id", None):
-            self.parent.unbind_all("<Button-1>", self._click_id)
-            self.parent.unbind_all("<Escape>", self._esc_id)
-            self._click_id = self._esc_id = None
 
     def _outside_click(self, event) -> None:
         if self._menu is None:

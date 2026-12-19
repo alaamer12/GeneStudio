@@ -34,6 +34,9 @@ class AnalysisPage(ctk.CTkFrame):
         # Initialize ViewModel
         self.viewmodel = AnalysisViewModel()
         self.viewmodel.add_observer(self._on_state_changed)
+
+        # Created later by _create_results_area; observers can fire before then
+        self.progress_bar = None
         
         # Configure grid
         self.grid_columnconfigure(1, weight=1)
@@ -616,19 +619,22 @@ class AnalysisPage(ctk.CTkFrame):
     
     def _update_running_analyses(self, running_analyses: list):
         """Update display of running analyses."""
+        progress_bar = self.progress_bar
+        if progress_bar is None:
+            return
         if running_analyses:
             # Show progress bar
-            self.progress_bar.pack(side="right", padx=(10, 0))
-            self.progress_bar.start_indeterminate()
+            progress_bar.pack(side="right", padx=(10, 0))
+            progress_bar.start_indeterminate()
             
             # Update run button
             if hasattr(self, 'run_button'):
                 self.run_button.configure(text="⏳ Running...", state="disabled")
         else:
             # Hide progress bar
-            self.progress_bar.pack_forget()
-            self.progress_bar.stop_indeterminate()
-            
+            progress_bar.pack_forget()
+            progress_bar.stop_indeterminate()
+
             # Update run button
             if hasattr(self, 'run_button'):
                 self.run_button.configure(text="▶️ Run Analysis", state="normal")
@@ -672,12 +678,15 @@ class AnalysisPage(ctk.CTkFrame):
     
     def _update_loading_state(self, loading: bool):
         """Update loading state display."""
+        progress_bar = self.progress_bar
+        if progress_bar is None:
+            return
         if loading:
-            self.progress_bar.pack(side="right", padx=(10, 0))
-            self.progress_bar.start_indeterminate()
+            progress_bar.pack(side="right", padx=(10, 0))
+            progress_bar.start_indeterminate()
         else:
-            self.progress_bar.pack_forget()
-            self.progress_bar.stop_indeterminate()
+            progress_bar.pack_forget()
+            progress_bar.stop_indeterminate()
     
     # Event handlers
     def _handle_select_first_analysis(self):

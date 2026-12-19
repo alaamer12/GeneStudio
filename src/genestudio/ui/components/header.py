@@ -34,7 +34,6 @@ class Header(ctk.CTkFrame):
         self.notification_center = NotificationCenter(
             self, self.notification_service, on_changed=self._refresh_notif_badge
         )
-        self._refresh_notif_badge()
         
         # Initialize search ViewModel
         self.search_viewmodel = SearchViewModel()
@@ -108,7 +107,9 @@ class Header(ctk.CTkFrame):
             command=self._show_profile_menu
         )
         self.profile_btn.pack(side="left", padx=5)
-        
+
+        self._refresh_notif_badge()
+
     def update_breadcrumb(self, page_name: str):
         """Update breadcrumb text."""
         self.breadcrumb_label.configure(text=page_name)
@@ -327,10 +328,14 @@ class Header(ctk.CTkFrame):
         """Toggle the notification center under the bell."""
         x = self.notif_btn.winfo_rootx() - self.winfo_rootx()
         y = self.notif_btn.winfo_rooty() - self.winfo_rooty() + self.notif_btn.winfo_height() + 4
+        # Keep the panel inside the header bounds - it is wider than the gap
+        # to the right edge and would otherwise render off-window.
+        x = min(x, self.winfo_width() - self.notification_center.WIDTH - 8)
         self.notification_center.toggle(x, y)
         
     def _show_profile_menu(self):
         """Show the account menu anchored under the profile button."""
         x = self.profile_btn.winfo_rootx() - self.winfo_rootx()
         y = self.profile_btn.winfo_rooty() - self.winfo_rooty() + self.profile_btn.winfo_height() + 4
+        x = min(x, self.winfo_width() - 240 - 8)
         self.account_menu.toggle(x, y)
