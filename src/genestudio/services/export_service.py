@@ -215,7 +215,8 @@ class ExportService:
 
     def list_exports(self, limit: int = 50) -> list[dict]:
         repo, *_ = self._repos()
-        return repo.list({"limit": limit})
+        rows: list[dict] = repo.list({"limit": limit})
+        return rows
 
     def open_export(self, export_id: int) -> bool:
         """Reveal the exported file's folder in the OS file manager."""

@@ -112,7 +112,7 @@ class AlgorithmService:
                     i += 1
             return lps
 
-        matches = []
+        matches: list[int] = []
         n, m = len(text), len(pattern)
         if m == 0:
             return matches

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import builtins
 from typing import Any
 
 from genestudio.persistence.repositories.base_repository import (
@@ -25,9 +26,9 @@ class ReportRepository(BaseRepository[dict, int]):
     def create(self, entity: dict) -> dict:
         try:
             conn = self.db_manager.get_connection()
-            next_id = conn.execute(
+            next_id = (conn.execute(
                 "SELECT COALESCE(MAX(id), 0) + 1 FROM reports"
-            ).fetchone()[0]
+            ).fetchone() or (0,))[0]
             conn.execute(
                 "INSERT INTO reports (id, account_id, title, project_id, "
                 "file_path, format, created_at) "
@@ -67,13 +68,13 @@ class ReportRepository(BaseRepository[dict, int]):
         )
         return True
 
-    def list(self, filters: dict[str, Any] | None = None) -> list[dict]:
+    def list(self, filters: dict[str, Any] | None = None) -> builtins.list[dict]:
         filters = dict(filters or {})
         limit = filters.pop("limit", 50)
 
         frag, scope_params = self._account_scope()
         where_parts = []
-        params: list[Any] = []
+        params: builtins.list[Any] = []
         if frag:
             where_parts.append(frag)
             params.extend(scope_params)

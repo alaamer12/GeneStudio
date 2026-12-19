@@ -20,8 +20,8 @@ def _text_color(dark: bool) -> str:
 
 
 def _fractions(values) -> np.ndarray | None:
-    arr = np.asarray(values, dtype=float)
-    total = arr.sum()
+    arr: np.ndarray = np.asarray(values, dtype=float)
+    total: float = float(arr.sum())
     if arr.size == 0 or total <= 0:
         return None
     return arr / total

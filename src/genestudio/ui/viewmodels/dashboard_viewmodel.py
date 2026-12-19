@@ -115,23 +115,23 @@ class DashboardViewModel(BaseViewModel):
         
         self.execute_async_operation("load_dashboard", load_operation, on_success, on_error)
     
-    def _load_statistics(self) -> tuple[bool, dict[str, Any]]:
+    def _load_statistics(self) -> tuple[bool, dict[str, Any] | str]:
         """Load dashboard statistics."""
         try:
             # Get project statistics
             proj_success, proj_stats = self.project_service.get_project_statistics()
-            if not proj_success:
-                return False, proj_stats
-            
+            if not proj_success or not isinstance(proj_stats, dict):
+                return False, proj_stats if isinstance(proj_stats, str) else "Failed to load project statistics"
+
             # Get sequence statistics
             seq_success, seq_stats = self.sequence_service.get_sequence_statistics()
-            if not seq_success:
-                return False, seq_stats
-            
+            if not seq_success or not isinstance(seq_stats, dict):
+                return False, seq_stats if isinstance(seq_stats, str) else "Failed to load sequence statistics"
+
             # Get analysis statistics
             analysis_success, analysis_stats = self.analysis_service.get_analysis_statistics()
-            if not analysis_success:
-                return False, analysis_stats
+            if not analysis_success or not isinstance(analysis_stats, dict):
+                return False, analysis_stats if isinstance(analysis_stats, str) else "Failed to load analysis statistics"
             
             # Combine statistics
             combined_stats = {
@@ -153,21 +153,21 @@ class DashboardViewModel(BaseViewModel):
             self.logger.error(f"Error loading statistics: {e}")
             return False, str(e)
     
-    def _load_recent_activity(self) -> tuple[bool, list[dict[str, Any]]]:
+    def _load_recent_activity(self) -> tuple[bool, list[dict[str, Any]] | str]:
         """Load recent activity data."""
         try:
             # Get recent projects (get all and sort in memory for now)
             proj_success, all_projects = self.project_service.list_projects()
-            recent_projects = []
-            if proj_success:
+            recent_projects: list = []
+            if proj_success and isinstance(all_projects, list):
                 # Sort by modified_date and take first 5
                 sorted_projects = sorted(all_projects, key=lambda p: p.modified_date, reverse=True)
                 recent_projects = sorted_projects[:5]
-            
+
             # Get recent analyses (get all and sort in memory for now)
             analysis_success, all_analyses = self.analysis_service.list_analyses()
-            recent_analyses = []
-            if analysis_success:
+            recent_analyses: list = []
+            if analysis_success and isinstance(all_analyses, list):
                 # Sort by created_date and take first 5
                 sorted_analyses = sorted(all_analyses, key=lambda a: a.created_date, reverse=True)
                 recent_analyses = sorted_analyses[:5]
@@ -227,13 +227,13 @@ class DashboardViewModel(BaseViewModel):
             # Count recent projects (use proper date filtering)
             proj_success, all_projects = self.project_service.list_projects()
             proj_count = 0
-            if proj_success:
+            if proj_success and isinstance(all_projects, list):
                 proj_count = len([p for p in all_projects if p.modified_date >= cutoff_date])
-            
+
             # Count recent analyses (use proper date filtering)
             analysis_success, all_analyses = self.analysis_service.list_analyses()
             analysis_count = 0
-            if analysis_success:
+            if analysis_success and isinstance(all_analyses, list):
                 analysis_count = len([a for a in all_analyses if a.created_date >= cutoff_date])
             
             return proj_count + analysis_count
@@ -346,9 +346,9 @@ class DashboardViewModel(BaseViewModel):
         
         if total == 0:
             return 0.0
-        
-        return (completed / total) * 100
-    
+
+        return float(completed) / float(total) * 100
+
     def _calculate_avg_sequences_per_project(self, stats: dict[str, Any]) -> float:
         """Calculate average sequences per project."""
         total_projects = stats.get('total_projects', 0)
@@ -356,8 +356,8 @@ class DashboardViewModel(BaseViewModel):
         
         if total_projects == 0:
             return 0.0
-        
-        return total_sequences / total_projects
+
+        return float(total_sequences) / float(total_projects)
     
     def _calculate_analysis_success_rate(self, stats: dict[str, Any]) -> float:
         """Calculate analysis success rate."""
@@ -366,13 +366,13 @@ class DashboardViewModel(BaseViewModel):
         
         if total == 0:
             return 0.0
-        
-        return (completed / total) * 100
-    
+
+        return float(completed) / float(total) * 100
+
     def is_empty_state(self) -> bool:
         """Check if dashboard should show empty state."""
         stats = self.get_state('statistics', {})
-        return stats.get('total_projects', 0) == 0
+        return bool(stats.get('total_projects', 0) == 0)
     
     def get_empty_state_config(self) -> dict[str, Any]:
         """Get configuration for empty state."""

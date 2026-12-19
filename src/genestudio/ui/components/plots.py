@@ -6,6 +6,7 @@ from typing import Any
 import customtkinter as ctk
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.colorbar import Colorbar
 from matplotlib.widgets import Cursor
 
 from genestudio.ui.components.chart_engine import ChartCanvas
@@ -29,6 +30,7 @@ class InteractivePlotCanvas(ctk.CTkFrame):
         
         # Data and callbacks
         self.plot_data = {}
+        self._colorbar: Colorbar | None = None
         self.update_callback = None
         self.selection_callback = None
         

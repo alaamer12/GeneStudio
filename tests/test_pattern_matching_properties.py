@@ -259,8 +259,8 @@ class TestPatternMatchingProperties:
                 assert 'search_results' in parsed, "JSON should contain search_results"
                 
             elif export_format == 'CSV':
-                # Should contain CSV headers
-                lines = export_data.split('\n')
+                # Should contain CSV headers (csv.writer emits RFC-4180 CRLF)
+                lines = export_data.splitlines()
                 assert len(lines) > 0, "CSV should have content"
                 # First line should be header
                 if lines[0]:

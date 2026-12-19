@@ -32,7 +32,7 @@ class BatchOperationDialog(ctk.CTkToplevel):
         
         self.operation_type = operation_type
         self.sequence_count = sequence_count
-        self.result = None
+        self.result: dict[str, Any] | None = None
         
         self.title(f"Batch {operation_type.title()}")
         self.geometry("400x300")
@@ -238,7 +238,7 @@ class MetadataEditDialog(ctk.CTkToplevel):
         super().__init__(parent)
         
         self.sequence_data = sequence_data
-        self.result = None
+        self.result: dict[str, Any] | None = None
         
         self.title("Edit Sequence Metadata")
         self.geometry("500x400")

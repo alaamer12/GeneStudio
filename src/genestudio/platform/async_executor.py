@@ -21,8 +21,8 @@ class ProgressTracker:
         self.last_update = self.start_time
         self.progress_history = [(0.0, self.start_time)]
         self.is_cancelled = False
-        self.estimated_total_time = None
-        self.estimated_completion_time = None
+        self.estimated_total_time: float | None = None
+        self.estimated_completion_time: float | None = None
     
     def update_progress(self, progress: float):
         """Update progress and calculate estimates."""
@@ -53,8 +53,9 @@ class ProgressTracker:
         
         # Simple linear estimation
         if self.progress > 0:
-            self.estimated_total_time = elapsed_time / self.progress
-            remaining_time = self.estimated_total_time - elapsed_time
+            estimated_total = elapsed_time / self.progress
+            self.estimated_total_time = estimated_total
+            remaining_time = estimated_total - elapsed_time
             self.estimated_completion_time = current_time + remaining_time
         
         # More sophisticated estimation using recent progress rate
@@ -112,20 +113,20 @@ class ResourceMonitor:
     
     def get_memory_usage_mb(self) -> float:
         """Get current memory usage in MB."""
-        return self.process.memory_info().rss / (1024 * 1024)
+        return float(self.process.memory_info().rss) / (1024 * 1024)
     
     def get_peak_memory_mb(self) -> float:
         """Get peak memory usage in MB."""
-        return self.peak_memory / (1024 * 1024)
+        return float(self.peak_memory) / (1024 * 1024)
     
     def get_memory_increase_mb(self) -> float:
         """Get memory increase since start in MB."""
-        current_memory = self.process.memory_info().rss
-        return (current_memory - self.initial_memory) / (1024 * 1024)
+        current_memory = float(self.process.memory_info().rss)
+        return (current_memory - float(self.initial_memory)) / (1024 * 1024)
     
     def get_cpu_percent(self) -> float:
         """Get current CPU usage percentage."""
-        return self.process.cpu_percent()
+        return float(self.process.cpu_percent())
     
     def should_warn_memory(self, threshold_mb: float = 1000) -> bool:
         """Check if memory usage exceeds threshold."""
@@ -240,16 +241,6 @@ class AsyncExecutor:
             progress_tracker.update_progress(progress)
             resource_monitor.update()
             
-            # Call original progress callback with enhanced info
-            progress_info = {
-                'progress': progress,
-                'eta_string': progress_tracker.get_eta_string(),
-                'eta_seconds': progress_tracker.get_eta_seconds(),
-                'memory_mb': resource_monitor.get_memory_usage_mb(),
-                'cpu_percent': resource_monitor.get_cpu_percent(),
-                'is_cancelled': progress_tracker.is_cancelled
-            }
-            
             # Check for resource warnings
             if resource_monitor.should_warn_memory():
                 logging.getLogger(__name__).warning(
@@ -261,7 +252,8 @@ class AsyncExecutor:
                     f"High CPU usage in task '{task_name}': {resource_monitor.get_cpu_percent():.1f}%"
                 )
             
-            progress_callback(progress_info)
+            # Progress callback contract is float 0.0-1.0
+            progress_callback(progress)
         
         def worker():
             try:
@@ -306,9 +298,10 @@ class AsyncExecutor:
             'resource_monitor': resource_monitor
         }
         
-        if enable_cancellation:
-            result['cancel'] = lambda: cancellation_token.update({'cancelled': True})
-            result['is_cancelled'] = lambda: cancellation_token['cancelled']
+        if enable_cancellation and cancellation_token is not None:
+            token = cancellation_token
+            result['cancel'] = lambda: token.update({'cancelled': True})
+            result['is_cancelled'] = lambda: token['cancelled']
         
         return result
     
@@ -386,7 +379,7 @@ class AsyncExecutor:
                 return False
             
             future = self._active_tasks[task_id]['future']
-            cancelled = future.cancel()
+            cancelled: bool = future.cancel()
             
             if cancelled:
                 self._active_tasks.pop(task_id, None)
@@ -462,7 +455,7 @@ def run_async(task: Callable[[], Any],
 def run_with_progress(task: Callable[[Callable[[float], None]], Any],
                      progress_callback: Callable[[float], None],
                      on_complete: Callable[[Any], None] | None = None,
-                     on_error: Callable[[Exception], None] | None = None) -> threading.Thread:
+                     on_error: Callable[[Exception], None] | None = None) -> dict[str, Any]:
     """Run a task asynchronously with progress reporting."""
     return AsyncExecutor.run_with_progress(task, progress_callback, on_complete, on_error)
 

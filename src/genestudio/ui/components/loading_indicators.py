@@ -19,7 +19,7 @@ class LinearProgress(ctk.CTkProgressBar):
         self.mode = mode
         self.indeterminate_active = False
         self.indeterminate_position = 0.0
-        self.animation_thread = None
+        self.animation_thread: threading.Thread | None = None
         
         # Configure appearance
         self.configure(
@@ -93,7 +93,7 @@ class CircularProgress(ctk.CTkFrame):
         self.size = size
         self.active = False
         self.angle = 0
-        self.animation_thread = None
+        self.animation_thread: threading.Thread | None = None
         
         # Create canvas for drawing
         self.canvas = ctk.CTkCanvas(

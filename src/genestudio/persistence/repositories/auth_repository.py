@@ -7,6 +7,7 @@ authentication policy (lockout, hashing, claim rules) lives in
 
 from __future__ import annotations
 
+import builtins
 import contextlib
 from datetime import datetime
 from typing import Any
@@ -29,9 +30,9 @@ class AuthRepository(BaseRepository[Account, AccountId]):
         try:
             account.validate()
             conn = self.db_manager.get_connection()
-            next_id = conn.execute(
+            next_id = (conn.execute(
                 "SELECT COALESCE(MAX(id), 0) + 1 FROM accounts"
-            ).fetchone()[0]
+            ).fetchone() or (0,))[0]
             self._execute_query(
                 """
                 INSERT INTO accounts
@@ -104,29 +105,29 @@ class AuthRepository(BaseRepository[Account, AccountId]):
         self._execute_query("DELETE FROM accounts WHERE id = ?", (entity_id,))
         return True
 
-    def list(self, filters: dict[str, Any] | None = None) -> list[Account]:
+    def list(self, filters: dict[str, Any] | None = None) -> builtins.list[Account]:
         rows = self._execute_query("SELECT * FROM accounts ORDER BY username")
         return [self._row_to_account(r) for r in rows]
 
-    def count(self) -> int:
+    def count(self, filters: dict[str, Any] | None = None) -> int:
         rows = self._execute_query("SELECT COUNT(*) AS n FROM accounts")
         return int(rows[0]["n"]) if rows else 0
 
     # -- recovery codes -----------------------------------------------------
 
-    def add_recovery_codes(self, account_id: AccountId, code_hashes: list[str]) -> None:
+    def add_recovery_codes(self, account_id: AccountId, code_hashes: builtins.list[str]) -> None:
         conn = self.db_manager.get_connection()
         for code_hash in code_hashes:
-            next_id = conn.execute(
+            next_id = (conn.execute(
                 "SELECT COALESCE(MAX(id), 0) + 1 FROM recovery_codes"
-            ).fetchone()[0]
+            ).fetchone() or (0,))[0]
             conn.execute(
                 "INSERT INTO recovery_codes (id, account_id, code_hash) "
                 "VALUES (?, ?, ?)",
                 (next_id, account_id, code_hash),
             )
 
-    def get_unused_recovery_hashes(self, account_id: AccountId) -> list[str]:
+    def get_unused_recovery_hashes(self, account_id: AccountId) -> builtins.list[str]:
         rows = self._execute_query(
             "SELECT code_hash FROM recovery_codes "
             "WHERE account_id = ? AND used = 0",
@@ -161,16 +162,16 @@ class AuthRepository(BaseRepository[Account, AccountId]):
         success: bool,
     ) -> None:
         conn = self.db_manager.get_connection()
-        next_id = conn.execute(
+        next_id = (conn.execute(
             "SELECT COALESCE(MAX(id), 0) + 1 FROM auth_audit_log"
-        ).fetchone()[0]
+        ).fetchone() or (0,))[0]
         self._execute_query(
             "INSERT INTO auth_audit_log (id, account_id, action, detail, success) "
             "VALUES (?, ?, ?, ?, ?)",
             (next_id, account_id, action, detail[:500], 1 if success else 0),
         )
 
-    def get_auth_events(self, account_id: AccountId | None = None, limit: int = 100) -> list[dict]:
+    def get_auth_events(self, account_id: AccountId | None = None, limit: int = 100) -> builtins.list[dict]:
         if account_id is None:
             rows = self._execute_query(
                 "SELECT * FROM auth_audit_log ORDER BY timestamp DESC LIMIT ?",
@@ -197,9 +198,9 @@ class AuthRepository(BaseRepository[Account, AccountId]):
 
         def _claim(table: str) -> None:
             conn = self.db_manager.get_connection()
-            before = conn.execute(
+            before = (conn.execute(
                 f"SELECT COUNT(*) FROM {table} WHERE owner_account_id IS NULL"
-            ).fetchone()[0]
+            ).fetchone() or (0,))[0]
             conn.execute(
                 f"UPDATE {table} SET owner_account_id = ? "
                 "WHERE owner_account_id IS NULL",

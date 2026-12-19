@@ -370,7 +370,7 @@ class AnalysisPage(ctk.CTkFrame):
         params_info_button.pack(side="left", padx=(10, 0))
         
         # Parameter widgets
-        self.parameter_widgets = {}
+        self.parameter_widgets: dict[str, ctk.CTkBaseClass] = {}
         parameters = analysis_type.get('parameters', [])
         
         for param in parameters:

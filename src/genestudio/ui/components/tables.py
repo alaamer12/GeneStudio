@@ -1,5 +1,6 @@
 """Table components for data display."""
 
+from functools import partial
 from tkinter import ttk
 from typing import Any
 
@@ -31,7 +32,7 @@ class DataTable(ctk.CTkFrame):
         
         # Configure columns
         for i, col in enumerate(columns):
-            self.tree.heading(col, text=col, command=lambda c=col: self._sort_by(c))
+            self.tree.heading(col, text=col, command=partial(self._sort_by, col))
             width = column_widths[i] if column_widths and i < len(column_widths) else 150
             self.tree.column(col, width=width)
         
@@ -114,7 +115,7 @@ class DataTable(ctk.CTkFrame):
         for cb in self._double_click_callbacks:
             cb(index)
             
-    def _sort_by(self, col):
+    def _sort_by(self, col: str) -> None:
         """Sort table by column."""
         data = [(self.tree.set(item, col), item) for item in self.tree.get_children("")]
         data.sort(reverse=self.sort_reverse)

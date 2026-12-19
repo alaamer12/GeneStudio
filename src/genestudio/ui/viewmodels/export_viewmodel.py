@@ -23,7 +23,7 @@ class ExportViewModel(BaseViewModel):
         projects = []
         try:
             ok, plist = self._project_service.list_projects()
-            if ok:
+            if ok and isinstance(plist, list):
                 projects = [{"id": p.id, "name": p.name} for p in plist]
         except Exception:
             pass

@@ -45,7 +45,7 @@ class WorkspacePage(ctk.CTkFrame):
         self.viewmodel.add_observer(self._on_state_changed)
 
         # Content-level undo/redo history (survives programmatic edits)
-        self.text_history = TextHistory()
+        self.text_history: TextHistory = TextHistory()
         self._last_history_record = 0.0
         
         # Configure grid

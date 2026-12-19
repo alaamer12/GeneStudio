@@ -176,7 +176,7 @@ class WindowStateManager:
     def _apply_default_state(self, window: tk.Tk) -> None:
         """Apply default window state."""
         window.minsize(self.min_width, self.min_height)
-        window.geometry(self.default_state["geometry"])
+        window.geometry(str(self.default_state["geometry"]))
         # Always center on first startup
         if window.winfo_viewable():
             window.after(10, lambda: self._center_window(window))
@@ -191,7 +191,8 @@ class WindowStateManager:
     def get_last_page(self) -> str:
         """Get the last active page."""
         saved_state = self._load_saved_state()
-        return saved_state.get("last_page", self.default_state["last_page"])
+        last_page = saved_state.get("last_page", self.default_state["last_page"])
+        return last_page if isinstance(last_page, str) else str(self.default_state["last_page"])
     
     def save_last_page(self, page_name: str) -> None:
         """Save the last active page."""
@@ -214,9 +215,11 @@ class WindowStateManager:
             # Only save if the event is for the main window
             if event.widget == window:
                 # Debounce rapid configure events
-                if hasattr(window, '_configure_timer'):
-                    window.after_cancel(window._configure_timer)
-                window._configure_timer = window.after(500, lambda: self.save_window_state(window))
+                configure_timer = getattr(window, '_configure_timer', None)
+                if configure_timer is not None:
+                    window.after_cancel(configure_timer)
+                setattr(window, '_configure_timer',  # noqa: B010 - dynamic attr on tk.Tk; direct assignment fails mypy attr-defined
+                        window.after(500, lambda: self.save_window_state(window)))
         
         def on_closing():
             self.save_window_state(window)

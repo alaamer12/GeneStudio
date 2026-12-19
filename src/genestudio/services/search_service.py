@@ -10,7 +10,15 @@ from genestudio.services.base_service import BaseService
 from genestudio.services.project_service import ProjectService
 from genestudio.services.search_engine import SearchEngine, SearchResult
 from genestudio.services.sequence_service import SequenceService
-from genestudio.types.brands import AccountId, AnalysisId, ProjectId, SequenceId
+from genestudio.types.brands import (
+    AccountId,
+    AnalysisId,
+    ProjectId,
+    SequenceId,
+    make_analysis_id,
+    make_project_id,
+    make_sequence_id,
+)
 
 
 class SearchService(BaseService):
@@ -30,7 +38,7 @@ class SearchService(BaseService):
         self._initialize_indices()
     
     def search(self, query: str, data_types: list[str] | None = None,
-               filters: dict[str, Any] | None = None, limit: int = 50) -> tuple[bool, list[SearchResult]]:
+               filters: dict[str, Any] | None = None, limit: int = 50) -> tuple[bool, list[SearchResult] | str]:
         """Perform search across all indexed data."""
         try:
             if not query or not query.strip():
@@ -39,10 +47,10 @@ class SearchService(BaseService):
             self.logger.info(f"Performing search: '{query}' in types: {data_types}")
             
             # Perform search
-            results = self.search_engine.search(query, data_types, filters, limit)
+            results = self.search_engine.search(query, data_types, filters)[:limit]
             
             # Enhance results with additional metadata
-            enhanced_results = []
+            enhanced_results: list[SearchResult] = []
             for result in results:
                 enhanced_result = self._enhance_search_result(result)
                 if enhanced_result:
@@ -57,16 +65,16 @@ class SearchService(BaseService):
         except Exception as e:
             return self.handle_unexpected_error(e, "search")
     
-    def get_search_suggestions(self, partial_query: str, limit: int = 5) -> tuple[bool, list[str]]:
+    def get_search_suggestions(self, partial_query: str, limit: int = 5) -> tuple[bool, list[str] | str]:
         """Get search suggestions for autocomplete."""
         try:
-            suggestions = self.search_engine.suggest(partial_query, limit)
+            suggestions = self.search_engine.suggest(partial_query)[:limit]
             return True, suggestions
             
         except Exception as e:
             return self.handle_unexpected_error(e, "get_search_suggestions")
     
-    def get_search_history(self, limit: int = 20) -> tuple[bool, list[dict[str, Any]]]:
+    def get_search_history(self, limit: int = 20) -> tuple[bool, list[dict[str, Any]] | str]:
         """Get recent search history."""
         try:
             history = self.search_engine.get_search_history(limit)
@@ -75,7 +83,7 @@ class SearchService(BaseService):
         except Exception as e:
             return self.handle_unexpected_error(e, "get_search_history")
     
-    def clear_search_history(self) -> tuple[bool, bool]:
+    def clear_search_history(self) -> tuple[bool, bool | str]:
         """Clear search history."""
         try:
             self.search_engine.clear_search_history()
@@ -84,18 +92,18 @@ class SearchService(BaseService):
         except Exception as e:
             return self.handle_unexpected_error(e, "clear_search_history")
     
-    def rebuild_indices(self) -> tuple[bool, dict[str, int]]:
+    def rebuild_indices(self) -> tuple[bool, dict[str, int] | str]:
         """Rebuild all search indices."""
         try:
             with self._index_lock:
                 self.logger.info("Rebuilding search indices")
                 
-                stats = {}
+                stats: dict[str, int] = {}
                 
                 # Rebuild projects index
                 success, projects = self.project_service.list_projects()
-                if success:
-                    project_items = []
+                if success and isinstance(projects, list):
+                    project_items: list[dict[str, Any]] = []
                     for project in projects:
                         project_items.append({
                             'id': project.id,
@@ -112,8 +120,8 @@ class SearchService(BaseService):
                 
                 # Rebuild sequences index
                 success, sequences = self.sequence_service.list_sequences()
-                if success:
-                    sequence_items = []
+                if success and isinstance(sequences, list):
+                    sequence_items: list[dict[str, Any]] = []
                     for sequence in sequences:
                         sequence_items.append({
                             'id': sequence.id,
@@ -131,8 +139,8 @@ class SearchService(BaseService):
                 
                 # Rebuild analyses index
                 success, analyses = self.analysis_service.list_analyses()
-                if success:
-                    analysis_items = []
+                if success and isinstance(analyses, list):
+                    analysis_items: list[dict[str, Any]] = []
                     for analysis in analyses:
                         analysis_items.append({
                             'id': analysis.id,
@@ -155,11 +163,11 @@ class SearchService(BaseService):
         except Exception as e:
             return self.handle_unexpected_error(e, "rebuild_indices")
     
-    def update_project_index(self, project_id: ProjectId) -> tuple[bool, bool]:
+    def update_project_index(self, project_id: ProjectId) -> tuple[bool, bool | str]:
         """Update project in search index."""
         try:
             success, project = self.project_service.get_project(project_id)
-            if not success:
+            if not success or isinstance(project, str):
                 return False, f"Project {project_id} not found"
             
             project_data = {
@@ -178,11 +186,11 @@ class SearchService(BaseService):
         except Exception as e:
             return self.handle_unexpected_error(e, "update_project_index")
     
-    def update_sequence_index(self, sequence_id: SequenceId) -> tuple[bool, bool]:
+    def update_sequence_index(self, sequence_id: SequenceId) -> tuple[bool, bool | str]:
         """Update sequence in search index."""
         try:
             success, sequence = self.sequence_service.get_sequence(sequence_id)
-            if not success:
+            if not success or isinstance(sequence, str):
                 return False, f"Sequence {sequence_id} not found"
             
             sequence_data = {
@@ -202,11 +210,11 @@ class SearchService(BaseService):
         except Exception as e:
             return self.handle_unexpected_error(e, "update_sequence_index")
     
-    def update_analysis_index(self, analysis_id: AnalysisId) -> tuple[bool, bool]:
+    def update_analysis_index(self, analysis_id: AnalysisId) -> tuple[bool, bool | str]:
         """Update analysis in search index."""
         try:
             success, analysis = self.analysis_service.get_analysis(analysis_id)
-            if not success:
+            if not success or isinstance(analysis, str):
                 return False, f"Analysis {analysis_id} not found"
             
             analysis_data = {
@@ -227,7 +235,7 @@ class SearchService(BaseService):
         except Exception as e:
             return self.handle_unexpected_error(e, "update_analysis_index")
     
-    def remove_from_index(self, data_type: str, item_id: ProjectId | SequenceId | AnalysisId) -> tuple[bool, bool]:
+    def remove_from_index(self, data_type: str, item_id: ProjectId | SequenceId | AnalysisId) -> tuple[bool, bool | str]:
         """Remove item from search index."""
         try:
             self.search_engine.remove_from_index(data_type, str(item_id))
@@ -236,7 +244,7 @@ class SearchService(BaseService):
         except Exception as e:
             return self.handle_unexpected_error(e, "remove_from_index")
     
-    def get_search_stats(self) -> tuple[bool, dict[str, Any]]:
+    def get_search_stats(self) -> tuple[bool, dict[str, Any] | str]:
         """Get search engine statistics."""
         try:
             stats = self.search_engine.get_index_stats()
@@ -260,7 +268,7 @@ class SearchService(BaseService):
         except Exception as e:
             return self.handle_unexpected_error(e, "get_search_stats")
     
-    def search_by_category(self, query: str, category: str, limit: int = 20) -> tuple[bool, list[SearchResult]]:
+    def search_by_category(self, query: str, category: str, limit: int = 20) -> tuple[bool, list[SearchResult] | str]:
         """Search within a specific category."""
         category_mapping = {
             'projects': ['projects'],
@@ -272,14 +280,14 @@ class SearchService(BaseService):
         data_types = category_mapping.get(category)
         return self.search(query, data_types, None, limit)
     
-    def advanced_search(self, criteria: dict[str, Any]) -> tuple[bool, list[SearchResult]]:
+    def advanced_search(self, criteria: dict[str, Any]) -> tuple[bool, list[SearchResult] | str]:
         """Perform advanced search with multiple criteria."""
         try:
             query = criteria.get('query', '')
             data_types = criteria.get('data_types')
             
             # Build filters from criteria
-            filters = {}
+            filters: dict[str, Any] = {}
             
             # Date range filter
             if criteria.get('date_from') or criteria.get('date_to'):
@@ -329,8 +337,8 @@ class SearchService(BaseService):
         try:
             if result.type == 'projects':
                 # Add project-specific metadata
-                success, project = self.project_service.get_project(int(result.id))
-                if success:
+                success, project = self.project_service.get_project(make_project_id(int(result.id)))
+                if success and not isinstance(project, str):
                     result.metadata.update({
                         'sequence_count': project.sequence_count,
                         'analysis_count': getattr(project, 'analysis_count', 0),
@@ -340,8 +348,8 @@ class SearchService(BaseService):
             
             elif result.type == 'sequences':
                 # Add sequence-specific metadata
-                success, sequence = self.sequence_service.get_sequence(int(result.id))
-                if success:
+                success, sequence = self.sequence_service.get_sequence(make_sequence_id(int(result.id)))
+                if success and not isinstance(sequence, str):
                     result.metadata.update({
                         'length': sequence.length,
                         'sequence_type': sequence.sequence_type,
@@ -350,8 +358,8 @@ class SearchService(BaseService):
             
             elif result.type == 'analyses':
                 # Add analysis-specific metadata
-                success, analysis = self.analysis_service.get_analysis(int(result.id))
-                if success:
+                success, analysis = self.analysis_service.get_analysis(make_analysis_id(int(result.id)))
+                if success and not isinstance(analysis, str):
                     result.metadata.update({
                         'analysis_type': analysis.analysis_type,
                         'status': analysis.status,
@@ -410,7 +418,7 @@ class SearchService(BaseService):
     def _get_popular_search_terms(self, history: list[dict[str, Any]]) -> list[dict[str, Any]]:
         """Get most popular search terms from history."""
         try:
-            term_counts = {}
+            term_counts: dict[str, int] = {}
             
             for entry in history:
                 query = entry['query'].lower().strip()

@@ -16,7 +16,7 @@ def read_fasta(filepath: str) -> list[tuple[str, str]]:
     """
     sequences = []
     current_header = None
-    current_sequence = []
+    current_sequence: list[str] = []
     
     try:
         with open(filepath, encoding="utf-8") as f:

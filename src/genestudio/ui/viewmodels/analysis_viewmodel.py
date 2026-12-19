@@ -7,6 +7,7 @@ from genestudio.services.analysis_service import AnalysisService
 from genestudio.services.project_service import ProjectService
 from genestudio.services.sequence_service import SequenceService
 from genestudio.services.session import get_session
+from genestudio.types.brands import make_project_id
 from genestudio.ui.viewmodels.base_viewmodel import BaseViewModel
 
 
@@ -326,14 +327,16 @@ class AnalysisViewModel(BaseViewModel):
         """Set current project and load available sequences."""
         self.log_action("set_current_project", {'project_id': project_id})
         
+        pid = make_project_id(project_id)
+
         def load_project_operation():
             # Get project
-            success, project = self.project_service.get_project(project_id)
+            success, project = self.project_service.get_project(pid)
             if not success:
                 raise Exception(project)
             
             # Get project sequences
-            seq_success, sequences = self.sequence_service.get_sequences_by_project(project_id)
+            seq_success, sequences = self.sequence_service.get_sequences_by_project(pid)
             if not seq_success:
                 raise Exception(sequences)
             

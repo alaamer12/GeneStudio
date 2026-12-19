@@ -484,18 +484,23 @@ class DashboardPage(ctk.CTkFrame):
 
         ok, projects = self.viewmodel.project_service.list_projects()
         project = None
-        if ok:
+        if ok and not isinstance(projects, str):
             project = next((p for p in projects if p.name == "Sample Data"), None)
         if project is None:
-            ok, project = self.viewmodel.project_service.create_project(
+            ok, created = self.viewmodel.project_service.create_project(
                 "Sample Data", description="Bundled example sequences"
             )
-            if not ok:
-                show_error(f"Could not create sample project: {project}")
+            if not ok or isinstance(created, str):
+                show_error(f"Could not create sample project: {created}")
                 return
+            project = created
 
+        project_id = project.id
+        if project_id is None:
+            show_error("Sample project has no id")
+            return
         ok, sequences = self.viewmodel.sequence_service.import_fasta_file(
-            str(sample_path), project.id
+            str(sample_path), project_id
         )
         if ok:
             show_success(

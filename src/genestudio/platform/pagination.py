@@ -63,9 +63,9 @@ class LazyLoader(Generic[T]):
         # cache_size=0 would make _add_to_cache pop from an empty order list
         self.cache_size = max(1, cache_size)
         
-        self._cache = {}
-        self._cache_order = []
-        self._total_count = None
+        self._cache: dict[int, list[T]] = {}
+        self._cache_order: list[int] = []
+        self._total_count: int | None = None
         self._lock = threading.Lock()
         self.logger = get_logger(self.__class__.__name__)
     
@@ -175,7 +175,8 @@ class LazyLoader(Generic[T]):
     def _get_total_count(self) -> int:
         """Get total count with caching."""
         if self._total_count is None:
-            self._total_count = self.total_count_loader()
+            total: int = self.total_count_loader()
+            self._total_count = total
         return self._total_count
     
     def _add_to_cache(self, page_number: int, items: list[T]):

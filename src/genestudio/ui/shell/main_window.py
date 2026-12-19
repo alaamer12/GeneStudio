@@ -236,10 +236,11 @@ class MainWindowPro(ctk.CTk):
             "help": "Help & Documentation"
         }
         
-        self.header.update_breadcrumb(page_names.get(page, page))
-        
+        page_title = page_names.get(page, page) if isinstance(page, str) else "Dashboard"
+        self.header.update_breadcrumb(page_title)
+
         # Update footer
-        self.footer.set_status(f"Viewing: {page_names.get(page, page)}")
+        self.footer.set_status(f"Viewing: {page_title}")
     
     def _show_window_after_init(self):
         """Show window after all initialization is complete."""

@@ -170,7 +170,7 @@ class SearchIndex:
                     )
                     
                     # Apply additional filters
-                    if self._passes_filters(result, filters):
+                    if self._passes_filters(result, filters or {}):
                         results.append(result)
                 
                 except Exception as e:
@@ -408,7 +408,7 @@ class SearchEngine:
     def _fuzzy_search(self, query: str, data_types: list[str], 
                      filters: dict[str, Any] | None = None) -> list[SearchResult]:
         """Perform fuzzy search when exact search yields few results."""
-        best_by_id = {}
+        best_by_id: dict[tuple[str, str], SearchResult] = {}
         
         # Generate fuzzy query variations
         query_variations = self._generate_fuzzy_queries(query)
@@ -568,7 +568,7 @@ class SearchEngine:
 
     def get_stats(self) -> dict[str, Any]:
         """Get comprehensive search engine statistics."""
-        stats = {
+        stats: dict[str, Any] = {
             'indices': {},
             'search_history_size': len(self.search_history),
             'total_documents': 0

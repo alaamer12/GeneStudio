@@ -17,10 +17,11 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import customtkinter as ctk
 import matplotlib
+import matplotlib.pyplot  # registers pyplot submodule for figure cleanup
 
 matplotlib.use("TkAgg")
 import contextlib
@@ -71,8 +72,8 @@ class ChartCanvas(ctk.CTkFrame):
         # Animation + interaction state
         self.scheduler = AnimationScheduler(self)
         self._reduced_motion = self._load_reduced_motion()
-        self._crosshair_v = None
-        self._crosshair_h = None
+        self._crosshair_v: Any = None
+        self._crosshair_h: Any = None
         self._tooltip: ctk.CTkLabel | None = None
         self.hover_enabled = False
         self.hover_formatter: Callable[[float, float], str] | None = None
@@ -171,9 +172,13 @@ class ChartCanvas(ctk.CTkFrame):
             return "reduced-motion"
         from genestudio.ui.components.chart_engine.animation import EASE_OUT_CUBIC
 
+        def _step(t: float) -> None:
+            update(t)
+            self.redraw()
+
         return self.scheduler.tween(
             duration_ms,
-            lambda t: (update(t), self.redraw()),
+            _step,
             easing=easing or EASE_OUT_CUBIC,
             on_done=on_done,
             chart_name=chart_name,
@@ -278,7 +283,7 @@ class ChartCanvas(ctk.CTkFrame):
         self.ax.set_ylim(cy + (y0 - cy) * factor, cy + (y1 - cy) * factor)
         self.redraw()
 
-    def _on_legend_pick(self, legend, event) -> None:
+    def _on_legend_pick(self, event) -> None:
         """Click a legend entry toggles its artist's visibility."""
         if event is None or event.artist is None:
             return
@@ -295,7 +300,7 @@ class ChartCanvas(ctk.CTkFrame):
     def _bind_canvas_events(self) -> None:
         c = self.canvas.mpl_connect
         self._mpl_cids = [
-            c("motion_notify_event", self._on_motion),
+            c("motion_notify_event", cast(Any, self._on_motion)),
             c("button_press_event", self._on_click),
             c("button_release_event", lambda e: setattr(self, "_pan_anchor", None)),
             c("scroll_event", self._on_scroll),
@@ -325,7 +330,7 @@ class ChartCanvas(ctk.CTkFrame):
         btn("PNG", lambda: self.export("chart.png", "png"))
         btn("SVG", lambda: self.export("chart.svg", "svg"))
 
-    def _center(self):
+    def _center(self) -> tuple[float, float]:
         x0, x1 = self.ax.get_xlim()
         y0, y1 = self.ax.get_ylim()
         return (x0 + x1) / 2, (y0 + y1) / 2

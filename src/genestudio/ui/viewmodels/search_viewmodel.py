@@ -132,7 +132,7 @@ class SearchViewModel(BaseViewModel):
         })
         
         # Return navigation information
-        navigation_info = {
+        navigation_info: dict[str, Any] = {
             'type': result.type,
             'id': result.id,
             'title': result.title
@@ -335,7 +335,7 @@ class SearchViewModel(BaseViewModel):
     
     def get_filtered_results(self, category: str | None = None) -> list[SearchResult]:
         """Get results filtered by category."""
-        results = self.get_state('search_results', [])
+        results: list[SearchResult] = self.get_state('search_results', [])
         
         if not category or category == 'all':
             return results

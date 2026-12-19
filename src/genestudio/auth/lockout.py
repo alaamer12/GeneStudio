@@ -31,7 +31,7 @@ def is_locked(locked_until: datetime | None, now: datetime | None = None) -> boo
 
 def lock_duration_seconds(lockout_count: int) -> int:
     """Exponential backoff: 60s, 120s, 240s ... capped at 1h."""
-    return min(BASE_LOCK_SECONDS * (2 ** max(lockout_count - 1, 0)), MAX_LOCK_SECONDS)
+    return int(min(BASE_LOCK_SECONDS * (2 ** max(lockout_count - 1, 0)), MAX_LOCK_SECONDS))
 
 
 def locked_until_for(failed_attempts: int, now: datetime | None = None) -> datetime | None:

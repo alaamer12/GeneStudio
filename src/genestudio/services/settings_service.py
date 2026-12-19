@@ -15,9 +15,10 @@ class SettingsService(BaseService[Setting, int]):
     
     def __init__(self, account_id: AccountId | None = None):
         """Initialize settings service."""
-        super().__init__(SettingsRepository(account_id))
-        self.settings_repository = self.repository
-        self._settings_cache = {}  # Cache for frequently accessed settings
+        repo = SettingsRepository(account_id)
+        super().__init__(repo)
+        self.settings_repository: SettingsRepository = repo
+        self._settings_cache: dict[str, Any] = {}  # Cache for frequently accessed settings
         self._cache_dirty = True
     
     def initialize_settings(self) -> tuple[bool, str]:
@@ -48,7 +49,7 @@ class SettingsService(BaseService[Setting, int]):
             return self.handle_unexpected_error(e, "get_setting")
     
     def set_setting(self, key: str, value: Any, value_type: str = "string", 
-                   category: str = "general") -> tuple[bool, Setting]:
+                   category: str = "general") -> tuple[bool, Setting | str]:
         """Set a setting value."""
         def operation():
             setting = self.settings_repository.set_setting(key, value, value_type, category)
@@ -60,7 +61,7 @@ class SettingsService(BaseService[Setting, int]):
         
         return self.execute_with_logging(operation, "set_setting")
     
-    def delete_setting(self, key: str) -> tuple[bool, bool]:
+    def delete_setting(self, key: str) -> tuple[bool, bool | str]:
         """Delete a setting."""
         def operation():
             success = self.settings_repository.delete_by_key(key)
@@ -72,21 +73,21 @@ class SettingsService(BaseService[Setting, int]):
         
         return self.execute_with_logging(operation, "delete_setting")
     
-    def get_settings_by_category(self, category: str) -> tuple[bool, list[Setting]]:
+    def get_settings_by_category(self, category: str) -> tuple[bool, list[Setting] | str]:
         """Get all settings in a category."""
         def operation():
             return self.settings_repository.get_by_category(category)
         
         return self.execute_with_logging(operation, "get_settings_by_category")
     
-    def get_all_categories(self) -> tuple[bool, list[str]]:
+    def get_all_categories(self) -> tuple[bool, list[str] | str]:
         """Get all setting categories."""
         def operation():
             return self.settings_repository.get_all_categories()
         
         return self.execute_with_logging(operation, "get_all_categories")
     
-    def list_all_settings(self) -> tuple[bool, list[Setting]]:
+    def list_all_settings(self) -> tuple[bool, list[Setting] | str]:
         """List all settings."""
         def operation():
             return self.settings_repository.list()
@@ -100,7 +101,7 @@ class SettingsService(BaseService[Setting, int]):
         success, value = self.get_setting(key, default)
         return str(value) if success and value is not None else default
     
-    def set_string_setting(self, key: str, value: str, category: str = "general") -> tuple[bool, Setting]:
+    def set_string_setting(self, key: str, value: str, category: str = "general") -> tuple[bool, Setting | str]:
         """Set a string setting."""
         return self.set_setting(key, value, "string", category)
     
@@ -114,7 +115,7 @@ class SettingsService(BaseService[Setting, int]):
                 pass
         return default
     
-    def set_int_setting(self, key: str, value: int, category: str = "general") -> tuple[bool, Setting]:
+    def set_int_setting(self, key: str, value: int, category: str = "general") -> tuple[bool, Setting | str]:
         """Set an integer setting."""
         return self.set_setting(key, value, "int", category)
     
@@ -128,7 +129,7 @@ class SettingsService(BaseService[Setting, int]):
                 pass
         return default
     
-    def set_float_setting(self, key: str, value: float, category: str = "general") -> tuple[bool, Setting]:
+    def set_float_setting(self, key: str, value: float, category: str = "general") -> tuple[bool, Setting | str]:
         """Set a float setting."""
         return self.set_setting(key, value, "float", category)
     
@@ -143,7 +144,7 @@ class SettingsService(BaseService[Setting, int]):
             return bool(value)
         return default
     
-    def set_bool_setting(self, key: str, value: bool, category: str = "general") -> tuple[bool, Setting]:
+    def set_bool_setting(self, key: str, value: bool, category: str = "general") -> tuple[bool, Setting | str]:
         """Set a boolean setting."""
         return self.set_setting(key, value, "bool", category)
     
@@ -152,7 +153,7 @@ class SettingsService(BaseService[Setting, int]):
         success, value = self.get_setting(key, default)
         return value if success else default
     
-    def set_json_setting(self, key: str, value: Any, category: str = "general") -> tuple[bool, Setting]:
+    def set_json_setting(self, key: str, value: Any, category: str = "general") -> tuple[bool, Setting | str]:
         """Set a JSON setting."""
         return self.set_setting(key, value, "json", category)
     
@@ -162,7 +163,7 @@ class SettingsService(BaseService[Setting, int]):
         """Get current theme."""
         return self.get_string_setting("theme", "dark")
     
-    def set_theme(self, theme: str) -> tuple[bool, Setting]:
+    def set_theme(self, theme: str) -> tuple[bool, Setting | str]:
         """Set application theme."""
         if theme not in ["light", "dark", "system"]:
             return False, "Invalid theme. Must be 'light', 'dark', or 'system'"
@@ -172,7 +173,7 @@ class SettingsService(BaseService[Setting, int]):
         """Get font size."""
         return self.get_int_setting("font_size", 12)
     
-    def set_font_size(self, size: int) -> tuple[bool, Setting]:
+    def set_font_size(self, size: int) -> tuple[bool, Setting | str]:
         """Set font size."""
         if size < 8 or size > 72:
             return False, "Font size must be between 8 and 72"
@@ -182,7 +183,7 @@ class SettingsService(BaseService[Setting, int]):
         """Get auto-save setting."""
         return self.get_bool_setting("auto_save", True)
     
-    def set_auto_save_enabled(self, enabled: bool) -> tuple[bool, Setting]:
+    def set_auto_save_enabled(self, enabled: bool) -> tuple[bool, Setting | str]:
         """Set auto-save setting."""
         return self.set_bool_setting("auto_save", enabled, "preferences")
     
@@ -190,7 +191,7 @@ class SettingsService(BaseService[Setting, int]):
         """Get auto-save interval in seconds."""
         return self.get_int_setting("auto_save_interval", 300)
     
-    def set_auto_save_interval(self, interval: int) -> tuple[bool, Setting]:
+    def set_auto_save_interval(self, interval: int) -> tuple[bool, Setting | str]:
         """Set auto-save interval."""
         if interval < 30 or interval > 3600:
             return False, "Auto-save interval must be between 30 and 3600 seconds"
@@ -200,7 +201,7 @@ class SettingsService(BaseService[Setting, int]):
         """Get recent files limit."""
         return self.get_int_setting("recent_files_limit", 10)
     
-    def set_recent_files_limit(self, limit: int) -> tuple[bool, Setting]:
+    def set_recent_files_limit(self, limit: int) -> tuple[bool, Setting | str]:
         """Set recent files limit."""
         if limit < 1 or limit > 50:
             return False, "Recent files limit must be between 1 and 50"
@@ -210,7 +211,7 @@ class SettingsService(BaseService[Setting, int]):
         """Get maximum sequence length."""
         return self.get_int_setting("max_sequence_length", 1000000)
     
-    def set_max_sequence_length(self, length: int) -> tuple[bool, Setting]:
+    def set_max_sequence_length(self, length: int) -> tuple[bool, Setting | str]:
         """Set maximum sequence length."""
         if length < 1000 or length > 100000000:
             return False, "Maximum sequence length must be between 1,000 and 100,000,000"
@@ -220,7 +221,7 @@ class SettingsService(BaseService[Setting, int]):
         """Get analysis timeout in seconds."""
         return self.get_int_setting("analysis_timeout", 300)
     
-    def set_analysis_timeout(self, timeout: int) -> tuple[bool, Setting]:
+    def set_analysis_timeout(self, timeout: int) -> tuple[bool, Setting | str]:
         """Set analysis timeout."""
         if timeout < 10 or timeout > 3600:
             return False, "Analysis timeout must be between 10 and 3600 seconds"
@@ -288,13 +289,13 @@ class SettingsService(BaseService[Setting, int]):
         
         return self.execute_with_logging(operation, "reset_settings_to_default")
     
-    def get_settings_summary(self) -> tuple[bool, dict[str, Any]]:
+    def get_settings_summary(self) -> tuple[bool, dict[str, Any] | str]:
         """Get a summary of settings information."""
         def operation():
             all_settings = self.settings_repository.list()
             categories = self.settings_repository.get_all_categories()
             
-            summary = {
+            summary: dict[str, Any] = {
                 'total_settings': len(all_settings),
                 'categories': len(categories),
                 'category_breakdown': {}

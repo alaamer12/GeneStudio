@@ -118,7 +118,7 @@ class SettingsRepository(BaseRepository[Setting, int]):
             self.logger.error(f"Failed to delete setting '{key}': {e}")
             raise RepositoryError(f"Failed to delete setting: {e}") from e
     
-    def list(self, filters: dict[str, Any] | None = None) -> list[Setting]:
+    def list(self, filters: dict[str, Any] | None = None) -> builtins.list[Setting]:
         """List settings with optional filters."""
         try:
             merged = dict(filters or {})

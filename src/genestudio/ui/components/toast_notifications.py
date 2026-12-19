@@ -3,6 +3,7 @@
 import threading
 from collections.abc import Callable
 from enum import Enum
+from typing import Any
 
 import customtkinter as ctk
 
@@ -29,7 +30,7 @@ class Toast(ctk.CTkFrame):
         self.toast_type = toast_type
         self.duration = duration
         self.on_close = on_close
-        self.auto_dismiss_timer = None
+        self.auto_dismiss_timer: threading.Timer | None = None
         
         # Configure appearance based on type
         self._configure_appearance()
@@ -188,7 +189,7 @@ class Toast(ctk.CTkFrame):
         if self.auto_dismiss_timer:
             self.auto_dismiss_timer.cancel()
         
-        self.auto_dismiss_timer = threading.Timer(self.duration / 1000.0, self.close)
+        self.auto_dismiss_timer = threading.Timer((self.duration or 0) / 1000.0, self.close)
         self.auto_dismiss_timer.start()
     
     def pause_auto_dismiss(self):
@@ -270,7 +271,7 @@ class ToastManager:
     def __init__(self):
         if not self._initialized:
             self.toasts: list[Toast] = []
-            self.container = None
+            self.container: Any = None
             self.max_toasts = 5
             self._initialized = True
     

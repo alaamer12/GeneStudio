@@ -12,7 +12,7 @@ def build_overlap_graph(sequences: list[str], min_overlap: int) -> dict:
         Adjacency list representation as dict {seq_index: [overlapping_seq_indices]}
     """
     n = len(sequences)
-    graph = {i: [] for i in range(n)}
+    graph: dict[int, list[int]] = {i: [] for i in range(n)}
     
     # Check all pairs for overlaps
     for i in range(n):

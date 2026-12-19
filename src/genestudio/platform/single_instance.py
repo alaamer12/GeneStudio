@@ -11,6 +11,7 @@ from __future__ import annotations
 import os
 import sys
 from pathlib import Path
+from typing import BinaryIO
 
 
 class SingleInstanceLock:
@@ -18,7 +19,7 @@ class SingleInstanceLock:
 
     def __init__(self, lock_path: Path):
         self._lock_path = lock_path
-        self._handle = None
+        self._handle: BinaryIO | None = None
 
     def acquire(self) -> bool:
         """Try to acquire the lock. Returns False if another instance holds it."""

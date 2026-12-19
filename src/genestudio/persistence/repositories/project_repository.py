@@ -134,7 +134,7 @@ class ProjectRepository(BaseRepository[Project, ProjectId]):
             self.logger.error(f"Failed to delete project {project_id}: {e}")
             raise RepositoryError(f"Failed to delete project: {e}") from e
     
-    def list(self, filters: dict[str, Any] | None = None) -> list[Project]:
+    def list(self, filters: dict[str, Any] | None = None) -> builtins.list[Project]:
         """List projects with optional filters."""
         try:
             base_query = "SELECT * FROM projects"

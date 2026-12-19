@@ -7,6 +7,7 @@ from genestudio.domain.sequence_model_enhanced import Sequence
 from genestudio.services.project_service import ProjectService
 from genestudio.services.sequence_service import SequenceService
 from genestudio.services.session import get_session
+from genestudio.types.brands import make_project_id, make_sequence_id
 from genestudio.ui.viewmodels.base_viewmodel import BaseViewModel
 
 
@@ -46,17 +47,19 @@ class WorkspaceViewModel(BaseViewModel):
         """Set the current project for workspace operations."""
         self.log_action("set_current_project", {'project_id': project_id})
         
+        pid = make_project_id(project_id)
+
         def load_project_operation():
             # Get project
-            success, project = self.project_service.get_project(project_id)
+            success, project = self.project_service.get_project(pid)
             if not success:
                 raise Exception(project)
-            
+
             # Get project sequences
-            seq_success, sequences = self.sequence_service.get_sequences_by_project(project_id)
+            seq_success, sequences = self.sequence_service.get_sequences_by_project(pid)
             if not seq_success:
                 raise Exception(sequences)
-            
+
             return project, sequences
         
         def on_success(result):
@@ -96,7 +99,7 @@ class WorkspaceViewModel(BaseViewModel):
                 if not path_obj.is_dir():
                     raise Exception(f"Path is not a directory: {path}")
                 
-                files = []
+                files: list[dict[str, Any]] = []
                 
                 # Add parent directory entry if not at root
                 if path_obj.parent != path_obj:
@@ -174,12 +177,15 @@ class WorkspaceViewModel(BaseViewModel):
                     pass
                 return
             project_id = current_project.id
-        
+        if project_id is None:
+            return
+
         self.log_action("import_fasta_files", {'count': len(file_paths), 'project_id': project_id})
         
         def import_operation():
-            imported_sequences = []
+            imported_sequences: list[Sequence] = []
             total_files = len(file_paths)
+            pid = make_project_id(project_id)
             
             for i, file_path in enumerate(file_paths):
                 # Update progress
@@ -188,8 +194,8 @@ class WorkspaceViewModel(BaseViewModel):
                 
                 try:
                     # Import sequences from file
-                    success, sequences = self.sequence_service.import_fasta_file(file_path, project_id)
-                    if success:
+                    success, sequences = self.sequence_service.import_fasta_file(file_path, pid)
+                    if success and isinstance(sequences, list):
                         imported_sequences.extend(sequences)
                     else:
                         self.logger.warning(f"Failed to import {file_path}: {sequences}")
@@ -237,16 +243,13 @@ class WorkspaceViewModel(BaseViewModel):
         self.log_action("load_sequence", {'sequence_id': sequence_id})
         
         def load_operation():
-            success, sequence = self.sequence_service.get_sequence(sequence_id)
-            if not success:
+            sid = make_sequence_id(sequence_id)
+            success, sequence = self.sequence_service.get_sequence(sid)
+            if not success or not isinstance(sequence, Sequence):
                 raise Exception(sequence)
-            
-            # Get sequence content
-            content_success, content = self.sequence_service.get_sequence_content(sequence_id)
-            if not content_success:
-                raise Exception(content)
-            
-            return sequence, content
+
+            # Sequence content lives on the model itself
+            return sequence, sequence.sequence
         
         def on_success(result):
             sequence, content = result
@@ -277,12 +280,14 @@ class WorkspaceViewModel(BaseViewModel):
                     pass
                 return
             project_id = current_project.id
-        
+        if project_id is None:
+            return
+
         self.log_action("create_new_sequence", {'project_id': project_id})
         
         # Create empty sequence
         new_sequence = Sequence(
-            project_id=project_id,
+            project_id=make_project_id(project_id),
             header="New Sequence",
             sequence="",
             sequence_type="dna"
@@ -339,7 +344,14 @@ class WorkspaceViewModel(BaseViewModel):
             
             if editor_mode == 'create':
                 # Create new sequence
-                success, saved_sequence = self.sequence_service.create_sequence(current_sequence)
+                success, saved_sequence = self.sequence_service.create_sequence(
+                    current_sequence.project_id,
+                    current_sequence.header,
+                    current_sequence.sequence,
+                    current_sequence.sequence_type,
+                    current_sequence.notes,
+                    current_sequence.tags,
+                )
                 if not success:
                     raise Exception(saved_sequence)
                 return saved_sequence, 'created'
@@ -446,7 +458,7 @@ class WorkspaceViewModel(BaseViewModel):
             return
         
         def delete_operation():
-            success, result = self.sequence_service.delete_sequence(sequence_id)
+            success, result = self.sequence_service.delete_sequence(make_sequence_id(sequence_id))
             if not success:
                 raise Exception(result)
             return result
@@ -494,7 +506,9 @@ class WorkspaceViewModel(BaseViewModel):
         self.log_action("export_sequence", {'sequence_id': sequence_id, 'path': file_path})
         
         def export_operation():
-            success, result = self.sequence_service.export_sequence(sequence_id, file_path)
+            success, result = self.sequence_service.export_sequences_to_fasta(
+                [make_sequence_id(sequence_id)], file_path
+            )
             if not success:
                 raise Exception(result)
             return result
@@ -517,9 +531,9 @@ class WorkspaceViewModel(BaseViewModel):
     
     def _find_sequence_by_id(self, sequence_id: int) -> Sequence | None:
         """Find sequence by ID in current sequences list."""
-        sequences = self.get_state('sequences', [])
+        sequences: list[Sequence] = self.get_state('sequences', [])
         for sequence in sequences:
-            if sequence.id == sequence_id:
+            if isinstance(sequence, Sequence) and sequence.id == sequence_id:
                 return sequence
         return None
     

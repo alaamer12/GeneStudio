@@ -14,11 +14,12 @@ class ProjectService(BaseService[Project, ProjectId]):
     
     def __init__(self, account_id: AccountId | None = None):
         """Initialize project service scoped to ``account_id`` (None = legacy/unscoped)."""
-        super().__init__(ProjectRepository(account_id))
-        self.project_repository = self.repository
+        repo = ProjectRepository(account_id)
+        super().__init__(repo)
+        self.project_repository: ProjectRepository = repo
     
     def create_project(self, name: str, project_type: str = "sequence_analysis", 
-                      description: str = "", metadata: dict[str, Any] | None = None) -> tuple[bool, Project]:
+                      description: str = "", metadata: dict[str, Any] | None = None) -> tuple[bool, Project | str]:
         """Create a new project with validation."""
         try:
             # Validate project name uniqueness
@@ -39,13 +40,15 @@ class ProjectService(BaseService[Project, ProjectId]):
         except Exception as e:
             return self.handle_unexpected_error(e, "create_project")
     
-    def get_project(self, project_id: ProjectId) -> tuple[bool, Project | None]:
+    def get_project(self, project_id: ProjectId) -> tuple[bool, Project | str]:
         """Get a project by ID."""
         return self.get_entity(project_id)
     
-    def update_project(self, project: Project) -> tuple[bool, bool]:
+    def update_project(self, project: Project) -> tuple[bool, bool | str]:
         """Update a project with validation."""
         try:
+            if project.id is None:
+                return False, "Cannot update a project that has no id"
             # Validate project exists
             existing = self.project_repository.get_by_id(project.id)
             if not existing:
@@ -62,7 +65,7 @@ class ProjectService(BaseService[Project, ProjectId]):
         except Exception as e:
             return self.handle_unexpected_error(e, "update_project")
     
-    def delete_project(self, project_id: ProjectId) -> tuple[bool, bool]:
+    def delete_project(self, project_id: ProjectId) -> tuple[bool, bool | str]:
         """Delete a project and all associated data."""
         try:
             # Validate project exists
@@ -79,21 +82,21 @@ class ProjectService(BaseService[Project, ProjectId]):
         except Exception as e:
             return self.handle_unexpected_error(e, "delete_project")
     
-    def list_projects(self, filters: dict[str, Any] | None = None) -> tuple[bool, list[Project]]:
+    def list_projects(self, filters: dict[str, Any] | None = None) -> tuple[bool, list[Project] | str]:
         """List projects with optional filters."""
         def operation():
             return self.project_repository.list(filters)
         
         return self.execute_with_logging(operation, "list_projects")
     
-    def get_active_projects(self) -> tuple[bool, list[Project]]:
+    def get_active_projects(self) -> tuple[bool, list[Project] | str]:
         """Get all active projects."""
         def operation():
             return self.project_repository.get_active_projects()
         
         return self.execute_with_logging(operation, "get_active_projects")
     
-    def search_projects(self, search_term: str) -> tuple[bool, list[Project]]:
+    def search_projects(self, search_term: str) -> tuple[bool, list[Project] | str]:
         """Search projects by name or description."""
         def operation():
             if not search_term or not search_term.strip():
@@ -103,7 +106,7 @@ class ProjectService(BaseService[Project, ProjectId]):
         
         return self.execute_with_logging(operation, "search_projects")
     
-    def archive_project(self, project_id: ProjectId) -> tuple[bool, bool]:
+    def archive_project(self, project_id: ProjectId) -> tuple[bool, bool | str]:
         """Archive a project."""
         try:
             project = self.project_repository.get_by_id(project_id)
@@ -116,7 +119,7 @@ class ProjectService(BaseService[Project, ProjectId]):
         except Exception as e:
             return self.handle_unexpected_error(e, "archive_project")
     
-    def restore_project(self, project_id: ProjectId) -> tuple[bool, bool]:
+    def restore_project(self, project_id: ProjectId) -> tuple[bool, bool | str]:
         """Restore an archived project."""
         try:
             project = self.project_repository.get_by_id(project_id)
@@ -129,7 +132,7 @@ class ProjectService(BaseService[Project, ProjectId]):
         except Exception as e:
             return self.handle_unexpected_error(e, "restore_project")
     
-    def complete_project(self, project_id: ProjectId) -> tuple[bool, bool]:
+    def complete_project(self, project_id: ProjectId) -> tuple[bool, bool | str]:
         """Mark a project as completed."""
         try:
             project = self.project_repository.get_by_id(project_id)
@@ -142,14 +145,14 @@ class ProjectService(BaseService[Project, ProjectId]):
         except Exception as e:
             return self.handle_unexpected_error(e, "complete_project")
     
-    def get_project_statistics(self) -> tuple[bool, dict[str, Any]]:
+    def get_project_statistics(self) -> tuple[bool, dict[str, Any] | str]:
         """Get project statistics for dashboard."""
         def operation():
             return self.project_repository.get_project_statistics()
         
         return self.execute_with_logging(operation, "get_project_statistics")
     
-    def duplicate_project(self, project_id: ProjectId, new_name: str) -> tuple[bool, Project]:
+    def duplicate_project(self, project_id: ProjectId, new_name: str) -> tuple[bool, Project | str]:
         """Duplicate a project (metadata only, not sequences/analyses)."""
         try:
             # Get original project
@@ -176,7 +179,7 @@ class ProjectService(BaseService[Project, ProjectId]):
         except Exception as e:
             return self.handle_unexpected_error(e, "duplicate_project")
     
-    def update_project_metadata(self, project_id: ProjectId, metadata: dict[str, Any]) -> tuple[bool, bool]:
+    def update_project_metadata(self, project_id: ProjectId, metadata: dict[str, Any]) -> tuple[bool, bool | str]:
         """Update project metadata."""
         try:
             project = self.project_repository.get_by_id(project_id)
@@ -189,28 +192,28 @@ class ProjectService(BaseService[Project, ProjectId]):
         except Exception as e:
             return self.handle_unexpected_error(e, "update_project_metadata")
     
-    def increment_sequence_count(self, project_id: ProjectId) -> tuple[bool, bool]:
+    def increment_sequence_count(self, project_id: ProjectId) -> tuple[bool, bool | str]:
         """Increment sequence count for a project."""
         def operation():
             return self.project_repository.update_sequence_count(project_id, 1)
         
         return self.execute_with_logging(operation, "increment_sequence_count")
     
-    def decrement_sequence_count(self, project_id: ProjectId) -> tuple[bool, bool]:
+    def decrement_sequence_count(self, project_id: ProjectId) -> tuple[bool, bool | str]:
         """Decrement sequence count for a project."""
         def operation():
             return self.project_repository.update_sequence_count(project_id, -1)
         
         return self.execute_with_logging(operation, "decrement_sequence_count")
     
-    def increment_analysis_count(self, project_id: ProjectId) -> tuple[bool, bool]:
+    def increment_analysis_count(self, project_id: ProjectId) -> tuple[bool, bool | str]:
         """Increment analysis count for a project."""
         def operation():
             return self.project_repository.update_analysis_count(project_id, 1)
         
         return self.execute_with_logging(operation, "increment_analysis_count")
     
-    def decrement_analysis_count(self, project_id: ProjectId) -> tuple[bool, bool]:
+    def decrement_analysis_count(self, project_id: ProjectId) -> tuple[bool, bool | str]:
         """Decrement analysis count for a project."""
         def operation():
             return self.project_repository.update_analysis_count(project_id, -1)
@@ -247,7 +250,7 @@ class ProjectService(BaseService[Project, ProjectId]):
             self.logger.error(f"Unexpected validation error: {e}")
             return False, f"Validation error: {e}"
     
-    def get_project_summary(self, project_id: ProjectId) -> tuple[bool, dict[str, Any]]:
+    def get_project_summary(self, project_id: ProjectId) -> tuple[bool, dict[str, Any] | str]:
         """Get a summary of project information."""
         try:
             project = self.project_repository.get_by_id(project_id)
@@ -273,20 +276,20 @@ class ProjectService(BaseService[Project, ProjectId]):
         except Exception as e:
             return self.handle_unexpected_error(e, "get_project_summary")
     
-    def get_projects_by_type(self, project_type: str) -> tuple[bool, list[Project]]:
+    def get_projects_by_type(self, project_type: str) -> tuple[bool, list[Project] | str]:
         """Get projects by type."""
         def operation():
             return self.project_repository.list({"type": project_type})
         
         return self.execute_with_logging(operation, "get_projects_by_type")
     
-    def get_projects_by_status(self, status: str) -> tuple[bool, list[Project]]:
+    def get_projects_by_status(self, status: str) -> tuple[bool, list[Project] | str]:
         """Get projects by status."""
         def operation():
             return self.project_repository.list({"status": status})
         
         return self.execute_with_logging(operation, "get_projects_by_status")
     
-    def get_projects(self, filters: dict[str, Any] | None = None) -> tuple[bool, list[Project]]:
+    def get_projects(self, filters: dict[str, Any] | None = None) -> tuple[bool, list[Project] | str]:
         """Get projects with optional filters (alias for list_projects)."""
         return self.list_projects(filters)

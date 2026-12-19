@@ -21,8 +21,8 @@ class NavigationSidebar(ctk.CTkFrame):
         super().__init__(parent, width=250, corner_radius=0)
         
         self.on_navigate = on_navigate
-        self.current_page = None
-        self.nav_buttons = {}
+        self.current_page: str | None = None
+        self.nav_buttons: dict[str, ctk.CTkButton] = {}
         
         # Configure grid
         self.grid_rowconfigure(20, weight=1)

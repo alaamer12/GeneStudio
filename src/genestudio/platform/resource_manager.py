@@ -1,5 +1,6 @@
 """Resource management and monitoring utilities."""
 
+import functools
 import gc
 import threading
 import time
@@ -7,7 +8,7 @@ import weakref
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import Any
+from typing import Any, ParamSpec, TypeVar
 
 import psutil
 
@@ -71,7 +72,7 @@ class ResourceMonitor:
         self.max_snapshots = 100  # Keep last 100 snapshots
         
         self._monitoring = False
-        self._monitor_thread = None
+        self._monitor_thread: threading.Thread | None = None
         self._lock = threading.Lock()
         
         # Callbacks for resource warnings
@@ -289,7 +290,7 @@ class MemoryManager:
         self.logger = get_logger(self.__class__.__name__)
         
         # Track large objects
-        self._large_objects = weakref.WeakSet()
+        self._large_objects: weakref.WeakSet[Any] = weakref.WeakSet()
         self._gc_stats = {
             'manual_collections': 0,
             'auto_collections': 0,
@@ -529,7 +530,7 @@ def managed_operation(operation_name: str, description: str = ""):
             self.name = name
             self.description = desc
             self.memory_manager = get_memory_manager()
-            self.start_time = None
+            self.start_time: float | None = None
         
         def __enter__(self):
             self.start_time = time.time()
@@ -547,10 +548,17 @@ def managed_operation(operation_name: str, description: str = ""):
     return ManagedOperationContext(operation_name, description)
 
 
-def with_resource_management(operation_name: str):
+_P = ParamSpec("_P")
+_R = TypeVar("_R")
+
+
+def with_resource_management(
+    operation_name: str,
+) -> Callable[[Callable[_P, _R]], Callable[_P, _R]]:
     """Decorator for resource-managed operations."""
-    def decorator(func):
-        def wrapper(*args, **kwargs):
+    def decorator(func: Callable[_P, _R]) -> Callable[_P, _R]:
+        @functools.wraps(func)
+        def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> _R:
             with managed_operation(operation_name, f"Function: {func.__name__}"):
                 return func(*args, **kwargs)
         return wrapper

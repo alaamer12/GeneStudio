@@ -50,7 +50,9 @@ class ThemedComponent:
         """Clean up theme observer when component is destroyed."""
         with contextlib.suppress(Exception):
             self._theme_manager.remove_observer(self._on_theme_changed)
-        super().destroy()
+        parent_destroy = getattr(super(), "destroy", None)
+        if parent_destroy is not None:
+            parent_destroy()
 
 
 class ThemedLabel(ThemedComponent, ctk.CTkLabel):

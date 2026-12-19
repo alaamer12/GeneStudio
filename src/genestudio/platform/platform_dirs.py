@@ -3,6 +3,7 @@
 import getpass
 from contextlib import suppress
 from pathlib import Path
+from typing import Any
 
 from platformdirs import user_cache_dir, user_config_dir, user_data_dir, user_log_dir
 
@@ -168,7 +169,7 @@ def get_directory_info(user_profile: str | None = None) -> dict:
         "temp": get_temp_dir(user_profile)
     }
     
-    info = {
+    info: dict[str, Any] = {
         "user_profile": user_profile,
         "directories": {}
     }

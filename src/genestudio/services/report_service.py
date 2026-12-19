@@ -203,7 +203,8 @@ class ReportService:
 
     def list_reports(self, limit: int = 100) -> list[dict]:
         repo, *_ = self._repos()
-        return repo.list({"limit": limit})
+        rows: list[dict] = repo.list({"limit": limit})
+        return rows
 
     def generate_report(self, template: str, fmt: str = "html",
                         project_id: ProjectId | None = None,
@@ -251,7 +252,8 @@ class ReportService:
                 Path(row["file_path"]).unlink(missing_ok=True)
             except OSError as e:
                 self._logger.warning("report file delete failed: %s", e)
-        return repo.delete(report_id)
+        deleted: bool = repo.delete(report_id)
+        return deleted
 
     def open_report(self, report_id: int) -> bool:
         import os

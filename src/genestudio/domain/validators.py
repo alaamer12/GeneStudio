@@ -28,7 +28,7 @@ class ValidationRule:
     """Validation rule definition."""
     rule_type: ValidationType
     message: str
-    validator: Callable[[Any], bool] | None = None
+    validator: Callable[[Any], bool] | type | None = None
     min_value: int | float | None = None
     max_value: int | float | None = None
     pattern: str | None = None
@@ -144,9 +144,11 @@ class Validator:
     def _validate_type(self, value: Any, rule: ValidationRule) -> bool:
         """Validate value type."""
         expected_type = rule.validator
-        if expected_type:
+        if expected_type is None:
+            return True
+        if isinstance(expected_type, type):
             return isinstance(value, expected_type)
-        return True
+        return bool(expected_type(value))
     
     def _validate_range(self, value: Any, rule: ValidationRule) -> bool:
         """Validate numeric range."""
@@ -532,26 +534,34 @@ class ValidationManager:
     
     def __init__(self):
         self.logger = logging.getLogger(__name__)
-        self.validators = {
-            'project': ProjectValidator(),
-            'sequence': SequenceValidator(),
-            'file': FileValidator(),
-            'analysis': AnalysisValidator()
+        project_validator = ProjectValidator()
+        sequence_validator = SequenceValidator()
+        file_validator = FileValidator()
+        analysis_validator = AnalysisValidator()
+        self.validators: dict[str, Validator] = {
+            'project': project_validator,
+            'sequence': sequence_validator,
+            'file': file_validator,
+            'analysis': analysis_validator
         }
+        self._project_validator = project_validator
+        self._sequence_validator = sequence_validator
+        self._file_validator = file_validator
+        self._analysis_validator = analysis_validator
     
     def validate_project(self, project_data: dict[str, Any], 
                         context: ErrorContext | None = None) -> ValidationResult:
         """Validate project data."""
-        return self.validators['project'].validate(project_data, context)
+        return self._project_validator.validate(project_data, context)
     
     def validate_sequence(self, sequence_data: dict[str, Any],
                          context: ErrorContext | None = None) -> ValidationResult:
         """Validate sequence data."""
-        result = self.validators['sequence'].validate(sequence_data, context)
+        result = self._sequence_validator.validate(sequence_data, context)
         
         # Additional sequence content validation
         if 'sequence' in sequence_data and 'sequence_type' in sequence_data:
-            content_result = self.validators['sequence'].validate_sequence_content(
+            content_result = self._sequence_validator.validate_sequence_content(
                 sequence_data['sequence'],
                 sequence_data['sequence_type']
             )
@@ -567,12 +577,12 @@ class ValidationManager:
     def validate_fasta_file(self, filepath: str,
                            context: ErrorContext | None = None) -> ValidationResult:
         """Validate FASTA file."""
-        return self.validators['file'].validate_fasta_file(filepath)
+        return self._file_validator.validate_fasta_file(filepath)
     
     def validate_analysis_parameters(self, analysis_type: str, params: dict[str, Any],
                                    context: ErrorContext | None = None) -> ValidationResult:
         """Validate analysis parameters."""
-        validator = self.validators['analysis']
+        validator = self._analysis_validator
         
         # Basic validation
         data = {'analysis_type': analysis_type, 'parameters': params}

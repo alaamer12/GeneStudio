@@ -145,7 +145,7 @@ class ThemeManager:
         self._initialized = True
         self._config = ThemeConfig()
         self._observers: list[Callable] = []
-        self._font_cache: dict[str, tuple[str, int]] = {}
+        self._font_cache: dict[str, tuple[str, int, str]] = {}
         self._color_cache: dict[str, tuple[str, str]] = {}
         self._settings_service = None
         

@@ -40,8 +40,8 @@ class ErrorContext:
     component: str
     user_id: str | None = None
     session_id: str | None = None
-    timestamp: datetime = None
-    additional_data: dict[str, Any] = None
+    timestamp: datetime | None = None
+    additional_data: dict[str, Any] | None = None
     
     def __post_init__(self):
         if self.timestamp is None:
@@ -417,7 +417,8 @@ class ErrorHandler:
         
         if error_type in self.recovery_strategies:
             try:
-                return self.recovery_strategies[error_type](error)
+                recovered: bool = self.recovery_strategies[error_type](error)
+                return recovered
             except Exception as e:
                 self.logger.error(f"Recovery strategy failed: {e}")
         

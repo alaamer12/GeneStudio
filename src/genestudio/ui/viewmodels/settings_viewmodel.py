@@ -73,7 +73,8 @@ class SettingsViewModel(BaseViewModel):
         try:
             path = Path(__file__).resolve().parents[2] / "config" / "default_settings.json"
             if path.exists():
-                return json.loads(path.read_text(encoding="utf-8"))
+                data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+                return data
         except Exception:
             pass
         return {}

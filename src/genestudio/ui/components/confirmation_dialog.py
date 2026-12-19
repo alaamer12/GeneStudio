@@ -35,7 +35,7 @@ class ConfirmDialog(ctk.CTkToplevel):
         self.on_confirm = on_confirm
         self.on_cancel = on_cancel
         self.destructive = destructive
-        self.result = None
+        self.result: bool | str | None = None
         
         # Create content
         self._create_content()
@@ -152,7 +152,7 @@ class ConfirmDialog(ctk.CTkToplevel):
         self.grab_release()
         self.destroy()
     
-    def get_result(self) -> bool | None:
+    def get_result(self) -> bool | str | None:
         """Get the dialog result."""
         return self.result
 
@@ -271,7 +271,7 @@ class InputDialog(ctk.CTkToplevel):
         self.validator = validator
         self.on_confirm = on_confirm
         self.on_cancel = on_cancel
-        self.result = None
+        self.result: str | None = None
         
         # Create content
         self._create_content()
@@ -462,7 +462,7 @@ def show_input_dialog(parent, title: str = "Input Required",
                      placeholder: str = "",
                      validator: Callable[[str], tuple[bool, str]] | None = None) -> str | None:
     """Show an input dialog and return the result."""
-    result = [None]
+    result: list[str | None] = [None]
     
     def on_confirm(value: str):
         result[0] = value

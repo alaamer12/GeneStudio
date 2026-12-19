@@ -80,7 +80,7 @@ class NetworkHandler:
         self._setup_session()
         
         # Statistics
-        self.stats = {
+        self.stats: dict[str, Any] = {
             'total_requests': 0,
             'successful_requests': 0,
             'failed_requests': 0,
@@ -214,7 +214,10 @@ class NetworkHandler:
                     'operation_type': request.operation_type.value
                 }
             )
-            handle_error(result.error, context, suppress=False)
+            handle_error(
+                result.error if result.error is not None else Exception("network request failed"),
+                context, suppress=False,
+            )
         
         return result
     
@@ -419,7 +422,7 @@ class DocumentationFetcher:
         self.base_url = base_url.rstrip('/')
         self.network_handler = NetworkHandler(NetworkConfig(silent_failure=True))
         self.logger = logging.getLogger(__name__)
-        self.cache = {}
+        self.cache: dict[str, tuple[str, float]] = {}
         self.cache_timeout = 3600  # 1 hour
     
     def get_help_content(self, topic: str) -> str | None:

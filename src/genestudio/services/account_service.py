@@ -85,7 +85,7 @@ class AccountService:
             return False, f"Could not create account: {e}"
 
         # FR-7.7: first account claims all pre-auth (NULL-owner) rows.
-        if self._repo.count() == 1:
+        if self._repo.count() == 1 and account.id is not None:
             try:
                 self._repo.claim_unowned_rows(account.id)
                 self._audit.record(
@@ -227,11 +227,12 @@ class AccountService:
         if len(new_password or "") < MIN_PASSWORD_LENGTH:
             return False, f"Password must be at least {MIN_PASSWORD_LENGTH} characters"
         account = self._repo.get_by_username((username or "").strip())
-        if account is None:
+        if account is None or account.id is None:
             return False, "Account not found"
 
         matched_hash = None
-        for stored in self._repo.get_unused_recovery_hashes(account.id):
+        recovery_hashes = self._repo.get_unused_recovery_hashes(account.id) or []
+        for stored in recovery_hashes:
             if verify_code(code or "", stored):
                 matched_hash = stored
                 break

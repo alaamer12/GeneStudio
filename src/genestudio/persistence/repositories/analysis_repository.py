@@ -164,7 +164,7 @@ class AnalysisRepository(BaseRepository[Analysis, AnalysisId]):
             self.logger.error(f"Failed to delete analysis {analysis_id}: {e}")
             raise RepositoryError(f"Failed to delete analysis: {e}") from e
     
-    def list(self, filters: dict[str, Any] | None = None) -> list[Analysis]:
+    def list(self, filters: dict[str, Any] | None = None) -> builtins.list[Analysis]:
         """List analyses with optional filters."""
         try:
             base_query = "SELECT * FROM analyses"
@@ -237,7 +237,7 @@ class AnalysisRepository(BaseRepository[Analysis, AnalysisId]):
             
             frag, scope_params = self._account_scope()
             where_parts = []
-            params = []
+            params: builtins.list[Any] = []
             if project_id:
                 where_parts.append("project_id = ?")
                 params.append(project_id)
@@ -290,7 +290,7 @@ class AnalysisRepository(BaseRepository[Analysis, AnalysisId]):
         """Get recent analyses."""
         try:
             base_query = "SELECT * FROM analyses"
-            params = []
+            params: builtins.list[Any] = []
             where_parts = []
             
             if project_id:
@@ -322,7 +322,7 @@ class AnalysisRepository(BaseRepository[Analysis, AnalysisId]):
                 WHERE (analysis_type ILIKE ? OR error_message ILIKE ?)
             """
             
-            params = [f"%{search_term}%", f"%{search_term}%"]
+            params: builtins.list[Any] = [f"%{search_term}%", f"%{search_term}%"]
             
             if project_id:
                 base_query += " AND project_id = ?"
@@ -364,7 +364,8 @@ class AnalysisRepository(BaseRepository[Analysis, AnalysisId]):
                 raise FileNotFoundError(f"Results file not found: {file_path}")
             
             with open(path) as f:
-                return json.load(f)
+                data: dict[str, Any] = json.load(f)
+                return data
             
         except Exception as e:
             self.logger.error(f"Failed to load results file {file_path}: {e}")

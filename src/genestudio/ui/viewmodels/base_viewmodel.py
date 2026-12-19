@@ -143,7 +143,7 @@ class BaseViewModel:
             import tkinter as tk
             
             # Get the default root window
-            root = tk._default_root
+            root = getattr(tk, "_default_root", None)
             if root:
                 root.after(0, callback)
             else:

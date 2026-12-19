@@ -3,6 +3,7 @@
 import builtins
 import logging
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from typing import Any, Generic, TypeVar
 
 from genestudio.domain.error_handling import (
@@ -93,7 +94,7 @@ class BaseRepository(ABC, Generic[T, IdT]):
         pass
 
     @abstractmethod
-    def list(self, filters: dict[str, Any] | None = None) -> list[T]:
+    def list(self, filters: dict[str, Any] | None = None) -> builtins.list[T]:
         """List entities with optional filters."""
         pass
 
@@ -126,7 +127,7 @@ class BaseRepository(ABC, Generic[T, IdT]):
             self.logger.error(f"Unexpected error in query: {query}, params: {params}, error: {e}")
             raise RepositoryError(f"Unexpected database error: {e}") from e
     
-    def _execute_transaction(self, operations: builtins.list[callable]) -> bool:
+    def _execute_transaction(self, operations: builtins.list[Callable]) -> bool:
         """Execute multiple operations in a transaction."""
         try:
             return self.db_manager.execute_transaction(operations)

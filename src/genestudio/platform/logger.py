@@ -6,6 +6,7 @@ import logging.handlers
 import sys
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 
 class StructuredFormatter(logging.Formatter):
@@ -92,6 +93,7 @@ class LoggerManager:
             console_handler.setLevel(logging.INFO)
         
         # Set formatters
+        formatter: logging.Formatter
         if structured_format:
             formatter = StructuredFormatter()
         else:
@@ -139,7 +141,7 @@ class LoggerManager:
         **kwargs
     ):
         """Log an operation with structured data."""
-        extra = {'operation': operation}
+        extra: dict[str, Any] = {'operation': operation}
         if duration is not None:
             extra['duration'] = duration
         extra.update(kwargs)

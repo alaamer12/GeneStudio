@@ -39,7 +39,7 @@ class DatabaseManager:
         db_dir = get_database_dir()
         self.db_path = db_dir / "genestudio.db"
         
-        self._connection_pool = {}
+        self._connection_pool: dict[int, duckdb.DuckDBPyConnection] = {}
         self._pool_lock = threading.Lock()
         self.logger = logging.getLogger(__name__)
         

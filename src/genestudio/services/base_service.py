@@ -23,27 +23,37 @@ from genestudio.platform.resource_manager import (
 
 T = TypeVar('T')
 IdT = TypeVar('IdT')  # entity id brand
+R = TypeVar('R')  # operation payload type
 
 
 class BaseService(ABC, Generic[T, IdT]):
     """Abstract base class for all services."""
     
-    def __init__(self, repository: BaseRepository[T, IdT]):
-        """Initialize service with repository."""
+    def __init__(self, repository: BaseRepository[T, IdT] | None):
+        """Initialize service with repository (None for repo-less services)."""
         self.repository = repository
         self.logger = logging.getLogger(self.__class__.__name__)
+
+    def _require_repository(self) -> BaseRepository[T, IdT]:
+        """Return the repository or fail fast for repo-less services."""
+        if self.repository is None:
+            raise ServiceError(f"{self.__class__.__name__} has no repository")
+        return self.repository
     
     @with_resource_management("service_operation")
-    def execute_with_logging(self, operation: Callable[[], Any], operation_name: str = "operation") -> tuple[bool, Any]:
+    def execute_with_logging(
+        self, operation: Callable[[], R], operation_name: str = "operation"
+    ) -> tuple[bool, R | str]:
         """
         Execute an operation with logging and error handling.
-        
+
         Args:
             operation: Function to execute
             operation_name: Name of the operation for logging
-            
+
         Returns:
-            Tuple of (success, result_or_error_message)
+            Tuple of (success, result_or_error_message); the second element
+            is ``R`` on success and ``str`` on failure.
         """
         start_time = time.time()
         
@@ -168,7 +178,7 @@ class BaseService(ABC, Generic[T, IdT]):
             get_error_handler().handle_error(validation_error, context, suppress=True)
             return False, validation_error.user_message
     
-    def log_operation(self, operation: str, entity_id: int | None = None, **kwargs):
+    def log_operation(self, operation: str, entity_id: object = None, **kwargs):
         """Log an operation for audit purposes."""
         extra_info = {
             'operation': operation,
@@ -201,26 +211,26 @@ class BaseService(ABC, Generic[T, IdT]):
         self.logger.error(message, exc_info=True)
         return False, "An unexpected error occurred. Please contact support."
     
-    def create_entity(self, entity: T) -> tuple[bool, T]:
+    def create_entity(self, entity: T) -> tuple[bool, T | str]:
         """Create an entity with validation and error handling."""
-        def operation():
+        def operation() -> T:
             # Validate input
             is_valid, error_msg = self.validate_input(entity)
             if not is_valid:
                 raise ValidationError(error_msg)
             
             # Create entity
-            created_entity = self.repository.create(entity)
+            created_entity = self._require_repository().create(entity)
             self.log_operation("create", getattr(created_entity, 'id', None))
             
             return created_entity
         
         return self.execute_with_logging(operation, f"create {self.__class__.__name__.replace('Service', '').lower()}")
     
-    def get_entity(self, entity_id: IdT) -> tuple[bool, T | None]:
+    def get_entity(self, entity_id: IdT) -> tuple[bool, T | str]:
         """Get an entity by ID with error handling."""
-        def operation():
-            entity = self.repository.get_by_id(entity_id)
+        def operation() -> T:
+            entity = self._require_repository().get_by_id(entity_id)
             if entity is None:
                 raise EntityNotFoundError(f"Entity with ID {entity_id} not found")
             
@@ -229,16 +239,16 @@ class BaseService(ABC, Generic[T, IdT]):
         
         return self.execute_with_logging(operation, f"get {self.__class__.__name__.replace('Service', '').lower()}")
     
-    def update_entity(self, entity: T) -> tuple[bool, bool]:
+    def update_entity(self, entity: T) -> tuple[bool, bool | str]:
         """Update an entity with validation and error handling."""
-        def operation():
+        def operation() -> bool:
             # Validate input
             is_valid, error_msg = self.validate_input(entity)
             if not is_valid:
                 raise ValidationError(error_msg)
             
             # Update entity
-            success = self.repository.update(entity)
+            success = self._require_repository().update(entity)
             if not success:
                 raise ServiceError("Failed to update entity")
             
@@ -247,15 +257,15 @@ class BaseService(ABC, Generic[T, IdT]):
         
         return self.execute_with_logging(operation, f"update {self.__class__.__name__.replace('Service', '').lower()}")
     
-    def delete_entity(self, entity_id: IdT) -> tuple[bool, bool]:
+    def delete_entity(self, entity_id: IdT) -> tuple[bool, bool | str]:
         """Delete an entity with error handling."""
-        def operation():
+        def operation() -> bool:
             # Check if entity exists
-            if not self.repository.exists(entity_id):
+            if not self._require_repository().exists(entity_id):
                 raise EntityNotFoundError(f"Entity with ID {entity_id} not found")
             
             # Delete entity
-            success = self.repository.delete(entity_id)
+            success = self._require_repository().delete(entity_id)
             if not success:
                 raise ServiceError("Failed to delete entity")
             

@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from genestudio.domain.account_model import Account
 from genestudio.services.account_service import AccountService
 from genestudio.services.notification_service import NotificationService
 from genestudio.services.session import SessionContext, get_session
@@ -63,7 +64,7 @@ class AccountViewModel(BaseViewModel):
     def sign_up(self, username: str, password: str,
                 display_name: str = "") -> tuple[bool, str]:
         ok, result = self._service.sign_up(username, password, display_name)
-        if ok:
+        if ok and isinstance(result, Account):
             self.update_state("notice", f"Welcome, {result.display_name}")
         else:
             self.update_state("error", str(result))
@@ -71,7 +72,7 @@ class AccountViewModel(BaseViewModel):
 
     def sign_in(self, username: str, password: str) -> tuple[bool, str]:
         ok, result = self._service.sign_in(username, password)
-        if ok:
+        if ok and isinstance(result, Account):
             self._notifications.notify(
                 "Signed in", f"Welcome back, {result.display_name}", "success"
             )
@@ -95,13 +96,13 @@ class AccountViewModel(BaseViewModel):
 
     def change_password(self, current: str, new: str) -> tuple[bool, str]:
         account = self._session.account
-        if account is None:
+        if account is None or account.id is None:
             return False, "Not signed in"
         return self._service.change_password(account.id, current, new)
 
     def generate_recovery_codes(self) -> tuple[bool, list[str] | str]:
         account = self._session.account
-        if account is None:
+        if account is None or account.id is None:
             return False, "Not signed in"
         return self._service.generate_recovery_codes(account.id)
 

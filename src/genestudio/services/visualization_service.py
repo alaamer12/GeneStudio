@@ -22,15 +22,16 @@ class VisualizationService(BaseService):
     def __init__(self, account_id: AccountId | None = None):
         """Initialize visualization service."""
         # Use sequence repository as base for now
-        super().__init__(SequenceRepository(account_id))
-        self.sequence_repository = SequenceRepository(account_id)
-        self.analysis_repository = AnalysisRepository(account_id)
+        repo = SequenceRepository(account_id)
+        super().__init__(repo)
+        self.sequence_repository: SequenceRepository = repo
+        self.analysis_repository: AnalysisRepository = AnalysisRepository(account_id)
         self.logger = get_logger(self.__class__.__name__)
         
         # Data binding registry
-        self._data_bindings = {}  # plot_id -> data_source_config
-        self._plot_cache = {}     # plot_id -> cached_data
-        self._update_callbacks = {}  # plot_id -> callback_function
+        self._data_bindings: dict[str, Any] = {}  # plot_id -> data_source_config
+        self._plot_cache: dict[str, Any] = {}     # plot_id -> cached_data
+        self._update_callbacks: dict[str, Any] = {}  # plot_id -> callback_function
         self._binding_lock = threading.Lock()
         
         # Supported plot types
@@ -96,7 +97,7 @@ class VisualizationService(BaseService):
         except Exception as e:
             return self.handle_unexpected_error(e, "bind_real_time_data")
     
-    def update_plot_data(self, plot_id: str, force_refresh: bool = False) -> tuple[bool, dict[str, Any]]:
+    def update_plot_data(self, plot_id: str, force_refresh: bool = False) -> tuple[bool, dict[str, Any] | str]:
         """Update plot data from bound sources."""
         def operation():
             if plot_id not in self._data_bindings:
@@ -133,7 +134,7 @@ class VisualizationService(BaseService):
         
         return self.execute_with_logging(operation, "update_plot_data")
     
-    def get_plot_data(self, plot_id: str) -> tuple[bool, dict[str, Any] | None]:
+    def get_plot_data(self, plot_id: str) -> tuple[bool, dict[str, Any] | str | None]:
         """Get current plot data."""
         try:
             if plot_id not in self._data_bindings:
@@ -150,7 +151,7 @@ class VisualizationService(BaseService):
             return self.handle_unexpected_error(e, "get_plot_data")
     
     def combine_data_sources(self, source_configs: list[dict[str, Any]], 
-                           combination_type: str = 'merge') -> tuple[bool, dict[str, Any]]:
+                           combination_type: str = 'merge') -> tuple[bool, dict[str, Any] | str]:
         """Combine multiple data sources for comparative visualizations."""
         def operation():
             if not source_configs:
@@ -211,7 +212,7 @@ class VisualizationService(BaseService):
             
             # Get plot data
             success, plot_data = self.get_plot_data(plot_id)
-            if not success:
+            if not success or not isinstance(plot_data, dict):
                 raise ServiceError(f"Failed to get plot data: {plot_data}")
             
             # Get plot configuration
@@ -235,7 +236,7 @@ class VisualizationService(BaseService):
         
         return self.execute_with_logging(operation, "export_plot")
     
-    def get_plot_statistics(self, plot_id: str) -> tuple[bool, dict[str, Any]]:
+    def get_plot_statistics(self, plot_id: str) -> tuple[bool, dict[str, Any] | str]:
         """Get statistics about a plot."""
         try:
             if plot_id not in self._data_bindings:
@@ -260,7 +261,7 @@ class VisualizationService(BaseService):
             }
             
             # Add data-specific statistics
-            if plot_data:
+            if isinstance(plot_data, dict):
                 stats.update(self._calculate_data_statistics(plot_data))
             
             return True, stats
@@ -285,7 +286,7 @@ class VisualizationService(BaseService):
         except Exception as e:
             return self.handle_unexpected_error(e, "remove_plot")
     
-    def list_active_plots(self) -> tuple[bool, list[dict[str, Any]]]:
+    def list_active_plots(self) -> tuple[bool, list[dict[str, Any]] | str]:
         """List all active plots."""
         try:
             plots = []

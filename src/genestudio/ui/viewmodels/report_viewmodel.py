@@ -6,6 +6,7 @@ from typing import Any
 
 from genestudio.services.report_service import REPORT_FORMATS, ReportService
 from genestudio.services.session import get_session
+from genestudio.types.brands import ProjectId, make_project_id
 from genestudio.ui.viewmodels.base_viewmodel import BaseViewModel
 
 
@@ -55,8 +56,9 @@ class ReportViewModel(BaseViewModel):
         if fmt not in REPORT_FORMATS:
             self.set_error(f"unsupported format {fmt!r}", "generate")
             return None
+        pid: ProjectId | None = make_project_id(project_id) if project_id is not None else None
         try:
-            row = self._service.generate_report(template, fmt, project_id)
+            row = self._service.generate_report(template, fmt, pid)
             self.update_state("last_generated", row)
             self.refresh_reports()
             self.notify_observers("report_generated", row)

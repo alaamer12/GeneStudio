@@ -82,7 +82,8 @@ class MemoryCache(Generic[T]):
             entry.recency = self._bump_recency()
             self.hits += 1
             
-            return entry.value
+            value: T | None = entry.value
+            return value
     
     def put(self, key: str, value: T, ttl: int | None = None) -> None:
         """Put value in cache."""
@@ -399,7 +400,7 @@ class CacheManager:
             disk_cache_size_mb: Maximum disk cache size in MB
             default_ttl: Default time-to-live in seconds
         """
-        self.memory_cache = MemoryCache(memory_cache_size, default_ttl)
+        self.memory_cache: MemoryCache[Any] = MemoryCache(memory_cache_size, default_ttl)
         self.disk_cache = DiskCache(max_size_mb=disk_cache_size_mb)
         self.logger = get_logger(self.__class__.__name__)
     
@@ -502,7 +503,7 @@ class CachedFunction:
         
         wrapper.__name__ = func.__name__
         wrapper.__doc__ = func.__doc__
-        wrapper.cache_clear = lambda: self._clear_function_cache(func.__name__)
+        setattr(wrapper, "cache_clear", lambda: self._clear_function_cache(func.__name__))  # noqa: B010 - dynamic attr on function; direct assignment fails mypy attr-defined
         
         return wrapper
     

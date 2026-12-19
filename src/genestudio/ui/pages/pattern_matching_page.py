@@ -383,7 +383,7 @@ class PatternMatchingPage(ctk.CTkFrame):
         """Load initial data for the page."""
         # Load available algorithms
         algorithms = self.viewmodel.get_state('available_algorithms', [])
-        if algorithms:
+        if algorithms and self.algorithm_menu is not None:
             algorithm_names = [algo['name'] for algo in algorithms]
             self.algorithm_menu.configure(values=algorithm_names)
         
@@ -402,7 +402,8 @@ class PatternMatchingPage(ctk.CTkFrame):
             self._update_search_state(state_value)
         elif state_key == "available_projects":
             names = ["Select Project..."] + [p['name'] for p in state_value]
-            self.project_menu.configure(values=names)
+            if self.project_menu is not None:
+                self.project_menu.configure(values=names)
         elif state_key == "search_progress":
             self._update_progress(state_value)
         elif state_key == "performance_comparison":
@@ -428,6 +429,8 @@ class PatternMatchingPage(ctk.CTkFrame):
     
     def _on_pattern_changed(self, event):
         """Handle pattern input changes."""
+        if self.pattern_entry is None:
+            return
         pattern = self.pattern_entry.get()
         self.viewmodel.set_search_pattern(pattern)
     
@@ -435,7 +438,7 @@ class PatternMatchingPage(ctk.CTkFrame):
         """Handle option checkbox changes."""
         # Update ViewModel parameters based on checkboxes
         params = {}
-        if hasattr(self, 'case_sensitive_cb'):
+        if self.case_sensitive_cb is not None:
             params['case_sensitive'] = self.case_sensitive_cb.get()
         
         # Update other parameters as needed
@@ -462,7 +465,7 @@ class PatternMatchingPage(ctk.CTkFrame):
     
     def _export_results(self, format_type: str):
         """Export results in specified format."""
-        include_performance = self.show_statistics_cb.get() if hasattr(self, 'show_statistics_cb') else False
+        include_performance = self.show_statistics_cb.get() if self.show_statistics_cb is not None else False
         self.viewmodel.export_results(format_type, include_performance)
     
     def _get_selected_sequences(self):
@@ -473,11 +476,13 @@ class PatternMatchingPage(ctk.CTkFrame):
     
     def _update_algorithm_selection(self, algorithm):
         """Update UI based on algorithm selection."""
-        if algorithm:
+        if algorithm and self.algorithm_menu is not None:
             self.algorithm_menu.set(algorithm['name'])
     
     def _update_sequence_list(self, sequences):
         """Update sequence selection list."""
+        if self.sequence_listbox is None:
+            return
         # Clear existing sequence widgets
         for widget in self.sequence_listbox.winfo_children():
             widget.destroy()
@@ -492,6 +497,8 @@ class PatternMatchingPage(ctk.CTkFrame):
     
     def _update_results_table(self, results):
         """Update results table with search results."""
+        if self.results_table is None:
+            return
         # Clear existing results
         self.results_table.clear()
         
@@ -508,6 +515,8 @@ class PatternMatchingPage(ctk.CTkFrame):
     
     def _update_search_state(self, is_searching: bool):
         """Update UI based on search state."""
+        if self.search_button is None or self.compare_button is None or self.progress_bar is None:
+            return
         if is_searching:
             self.search_button.configure(text="⏹️ Cancel", command=self._cancel_search)
             self.compare_button.configure(state="disabled")

@@ -8,6 +8,7 @@ from genestudio.services.analysis_service import AnalysisService
 from genestudio.services.sequence_service import SequenceService
 from genestudio.services.session import get_session
 from genestudio.services.visualization_service import VisualizationService
+from genestudio.types.brands import make_project_id
 from genestudio.ui.viewmodels.base_viewmodel import BaseViewModel
 
 
@@ -264,15 +265,16 @@ class VisualizationViewModel(BaseViewModel):
     def load_available_data_sources(self, project_id: int | None = None) -> None:
         """Load available data sources for visualization."""
         def operation():
-            data_sources = []
+            data_sources: list[dict[str, Any]] = []
+            pid = make_project_id(project_id) if project_id else None
             
             # Load sequences
-            if project_id:
-                success, sequences = self.sequence_service.get_sequences_by_project(project_id)
+            if pid:
+                success, sequences = self.sequence_service.get_sequences_by_project(pid)
             else:
                 success, sequences = self.sequence_service.list_sequences()
             
-            if success:
+            if success and isinstance(sequences, list):
                 for seq in sequences:
                     data_sources.append({
                         'type': 'sequence',
@@ -283,12 +285,12 @@ class VisualizationViewModel(BaseViewModel):
                     })
             
             # Load analyses
-            if project_id:
-                success, analyses = self.analysis_service.get_analyses_by_project(project_id)
+            if pid:
+                success, analyses = self.analysis_service.get_analyses_by_project(pid)
             else:
                 success, analyses = self.analysis_service.list_analyses()
             
-            if success:
+            if success and isinstance(analyses, list):
                 for analysis in analyses:
                     if analysis.status == 'completed':
                         data_sources.append({
@@ -474,8 +476,9 @@ class VisualizationViewModel(BaseViewModel):
         if not current_plot_id:
             return None
         
-        plot_configurations = self.get_state('plot_configurations', {})
-        return plot_configurations.get(current_plot_id)
+        plot_configurations: dict[str, Any] = self.get_state('plot_configurations', {})
+        result: dict[str, Any] | None = plot_configurations.get(current_plot_id)
+        return result
     
     def get_plot_summary(self) -> dict[str, Any]:
         """Get a summary of all active plots."""

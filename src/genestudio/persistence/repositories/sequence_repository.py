@@ -161,7 +161,7 @@ class SequenceRepository(BaseRepository[Sequence, SequenceId]):
             self.logger.error(f"Failed to delete sequence {sequence_id}: {e}")
             raise RepositoryError(f"Failed to delete sequence: {e}") from e
     
-    def list(self, filters: dict[str, Any] | None = None) -> list[Sequence]:
+    def list(self, filters: dict[str, Any] | None = None) -> builtins.list[Sequence]:
         """List sequences with optional filters."""
         try:
             base_query = "SELECT * FROM sequences"
@@ -209,7 +209,7 @@ class SequenceRepository(BaseRepository[Sequence, SequenceId]):
         """Get sequence by header within a project."""
         try:
             base_query = "SELECT * FROM sequences WHERE header = ?"
-            params = [header]
+            params: builtins.list[Any] = [header]
             
             if project_id:
                 base_query += " AND project_id = ?"
@@ -247,7 +247,7 @@ class SequenceRepository(BaseRepository[Sequence, SequenceId]):
                 WHERE (header ILIKE ? OR notes ILIKE ?)
             """
             
-            params = [f"%{search_term}%", f"%{search_term}%"]
+            params: builtins.list[Any] = [f"%{search_term}%", f"%{search_term}%"]
             
             if project_id:
                 base_query += " AND project_id = ?"
@@ -283,7 +283,7 @@ class SequenceRepository(BaseRepository[Sequence, SequenceId]):
                 FROM sequences
             """
             
-            params = []
+            params: builtins.list[Any] = []
             where_parts = []
             if project_id:
                 where_parts.append("project_id = ?")
@@ -316,7 +316,7 @@ class SequenceRepository(BaseRepository[Sequence, SequenceId]):
         """Get sequences by tag."""
         try:
             base_query = "SELECT * FROM sequences WHERE tags LIKE ?"
-            params = [f"%{tag}%"]
+            params: builtins.list[Any] = [f"%{tag}%"]
             
             if project_id:
                 base_query += " AND project_id = ?"

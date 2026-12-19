@@ -5,6 +5,7 @@ from typing import Any
 from genestudio.domain.project_model import Project
 from genestudio.services.project_service import ProjectService
 from genestudio.services.session import get_session
+from genestudio.types.brands import make_project_id
 from genestudio.ui.viewmodels.base_viewmodel import BaseViewModel
 
 
@@ -138,7 +139,10 @@ class ProjectViewModel(BaseViewModel):
     
     def update_project(self, project: Project) -> None:
         """Update an existing project."""
-        self.log_action("update_project", {'id': project.id, 'name': project.name})
+        if project.id is None:
+            return
+        pid = project.id
+        self.log_action("update_project", {'id': pid, 'name': project.name})
         
         def update_operation():
             success, result = self.project_service.update_project(project)
@@ -146,7 +150,7 @@ class ProjectViewModel(BaseViewModel):
                 raise Exception(result)
             
             # Get updated project
-            success, updated_project = self.project_service.get_project(project.id)
+            success, updated_project = self.project_service.get_project(pid)
             if not success:
                 raise Exception(updated_project)
             
@@ -198,8 +202,10 @@ class ProjectViewModel(BaseViewModel):
             self.update_state('pending_deletion', project)
             return
         
+        pid = make_project_id(project_id)
+
         def delete_operation():
-            success, result = self.project_service.delete_project(project_id)
+            success, result = self.project_service.delete_project(pid)
             if not success:
                 raise Exception(result)
             return result
@@ -250,8 +256,10 @@ class ProjectViewModel(BaseViewModel):
         
         self.log_action("duplicate_project", {'id': project_id, 'new_name': new_name})
         
+        pid = make_project_id(project_id)
+
         def duplicate_operation():
-            success, result = self.project_service.duplicate_project(project_id, new_name)
+            success, result = self.project_service.duplicate_project(pid, new_name)
             if not success:
                 raise Exception(result)
             return result
@@ -286,13 +294,15 @@ class ProjectViewModel(BaseViewModel):
         
         self.log_action("archive_project", {'id': project_id, 'name': project.name})
         
+        pid = make_project_id(project_id)
+
         def archive_operation():
-            success, result = self.project_service.archive_project(project_id)
+            success, result = self.project_service.archive_project(pid)
             if not success:
                 raise Exception(result)
             
             # Get updated project
-            success, updated_project = self.project_service.get_project(project_id)
+            success, updated_project = self.project_service.get_project(pid)
             if not success:
                 raise Exception(updated_project)
             
@@ -324,13 +334,15 @@ class ProjectViewModel(BaseViewModel):
         
         self.log_action("restore_project", {'id': project_id, 'name': project.name})
         
+        pid = make_project_id(project_id)
+
         def restore_operation():
-            success, result = self.project_service.restore_project(project_id)
+            success, result = self.project_service.restore_project(pid)
             if not success:
                 raise Exception(result)
             
             # Get updated project
-            success, updated_project = self.project_service.get_project(project_id)
+            success, updated_project = self.project_service.get_project(pid)
             if not success:
                 raise Exception(updated_project)
             
@@ -420,10 +432,11 @@ class ProjectViewModel(BaseViewModel):
         def bulk_delete_operation():
             failed_deletions = []
             
-            for project_id in project_ids:
-                success, result = self.project_service.delete_project(project_id)
+            for raw_id in project_ids:
+                pid = make_project_id(raw_id)
+                success, result = self.project_service.delete_project(pid)
                 if not success:
-                    failed_deletions.append((project_id, result))
+                    failed_deletions.append((raw_id, result))
             
             if failed_deletions:
                 raise Exception(f"Failed to delete {len(failed_deletions)} projects")
@@ -486,9 +499,9 @@ class ProjectViewModel(BaseViewModel):
     
     def _find_project_by_id(self, project_id: int) -> Project | None:
         """Find project by ID in current projects list."""
-        projects = self.get_state('projects', [])
+        projects: list[Project] = self.get_state('projects', [])
         for project in projects:
-            if project.id == project_id:
+            if isinstance(project, Project) and project.id == project_id:
                 return project
         return None
     

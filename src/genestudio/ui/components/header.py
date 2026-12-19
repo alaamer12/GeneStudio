@@ -1,6 +1,7 @@
 """Header component with breadcrumbs and actions."""
 
 from collections.abc import Callable
+from typing import Any
 
 import customtkinter as ctk
 
@@ -84,7 +85,7 @@ class Header(ctk.CTkFrame):
         self.category_menu.pack(side="left", padx=5)
         
         # Search dropdown (initially hidden)
-        self.search_dropdown = None
+        self.search_dropdown: ctk.CTkFrame | None = None
         
         # Action buttons
         action_frame = ctk.CTkFrame(search_container, fg_color="transparent")
@@ -233,7 +234,7 @@ class Header(ctk.CTkFrame):
         # Add search results
         if results:
             # Group by category
-            categories = {}
+            categories: dict[str, list[Any]] = {}
             for result in results[:10]:  # Limit to 10 results
                 if result.type not in categories:
                     categories[result.type] = []

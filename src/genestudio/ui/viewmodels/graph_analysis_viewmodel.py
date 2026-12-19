@@ -4,11 +4,13 @@ from typing import Any
 
 import numpy as np
 
+from genestudio.domain.sequence_model_enhanced import Sequence
 from genestudio.platform.logger import get_logger
 from genestudio.services.algorithm_service import AlgorithmService
 from genestudio.services.analysis_service import AnalysisService
 from genestudio.services.sequence_service import SequenceService
 from genestudio.services.session import get_session
+from genestudio.types.brands import make_project_id, make_sequence_id
 from genestudio.ui.viewmodels.base_viewmodel import BaseViewModel
 
 
@@ -48,7 +50,7 @@ class GraphAnalysisViewModel(BaseViewModel):
     def load_sequences_for_project(self, project_id: int) -> None:
         """Load sequences for a project."""
         def operation():
-            success, sequences = self.sequence_service.get_sequences_by_project(project_id)
+            success, sequences = self.sequence_service.get_sequences_by_project(make_project_id(project_id))
             if not success:
                 raise Exception(f"Failed to load sequences: {sequences}")
             return sequences
@@ -76,8 +78,8 @@ class GraphAnalysisViewModel(BaseViewModel):
             # Get sequence objects
             selected_sequences = []
             for seq_id in sequence_ids:
-                success, sequence = self.sequence_service.get_sequence(seq_id)
-                if success and sequence:
+                success, sequence = self.sequence_service.get_sequence(make_sequence_id(seq_id))
+                if success and isinstance(sequence, Sequence):
                     selected_sequences.append(sequence)
                 else:
                     self.logger.warning(f"Could not load sequence {seq_id}")

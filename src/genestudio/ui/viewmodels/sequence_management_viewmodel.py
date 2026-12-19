@@ -9,30 +9,31 @@ from genestudio.platform.async_executor import AsyncExecutor
 from genestudio.platform.logger import get_logger
 from genestudio.services.sequence_service import SequenceService
 from genestudio.services.session import get_session
+from genestudio.types.brands import SequenceId, make_project_id, make_sequence_id
 from genestudio.ui.viewmodels.base_viewmodel import BaseViewModel
 
 
 class BatchOperation:
     """Represents a batch operation on sequences."""
     
-    def __init__(self, operation_type: str, sequence_ids: list[int], parameters: dict[str, Any] | None = None):
+    def __init__(self, operation_type: str, sequence_ids: list[SequenceId], parameters: dict[str, Any] | None = None):
         self.operation_id = f"batch_{int(time.time() * 1000)}"
         self.operation_type = operation_type
         self.sequence_ids = sequence_ids
         self.parameters = parameters or {}
         self.status = "pending"  # pending, running, completed, failed
         self.progress = 0.0
-        self.individual_status = {seq_id: "pending" for seq_id in sequence_ids}
-        self.error_messages = {}
-        self.started_at = None
-        self.completed_at = None
-        self.results = {}
+        self.individual_status: dict[SequenceId, str] = {seq_id: "pending" for seq_id in sequence_ids}
+        self.error_messages: dict[SequenceId, str] = {}
+        self.started_at: datetime | None = None
+        self.completed_at: datetime | None = None
+        self.results: dict[str, Any] = {}
     
     def get_completion_percentage(self) -> float:
         """Get completion percentage."""
         return self.progress * 100
     
-    def update_individual_status(self, sequence_id: int, status: str, error: str | None = None):
+    def update_individual_status(self, sequence_id: SequenceId, status: str, error: str | None = None):
         """Update status for individual sequence."""
         self.individual_status[sequence_id] = status
         if error:
@@ -92,7 +93,7 @@ class SequenceManagementViewModel(BaseViewModel):
         
         def load_operation():
             if project_id:
-                success, result = self.sequence_service.get_sequences_by_project(project_id)
+                success, result = self.sequence_service.get_sequences_by_project(make_project_id(project_id))
             else:
                 success, result = self.sequence_service.list_sequences()
             
@@ -267,7 +268,7 @@ class SequenceManagementViewModel(BaseViewModel):
         import_options = import_options or {}
         
         def import_operation(progress_callback):
-            imported_sequences = []
+            imported_sequences: list[Sequence] = []
             total_files = len(file_paths)
             
             for i, file_path in enumerate(file_paths):
@@ -277,8 +278,8 @@ class SequenceManagementViewModel(BaseViewModel):
                     progress_callback(file_progress)
                     
                     # Import file
-                    success, result = self.sequence_service.import_fasta_file(file_path, project_id)
-                    if success:
+                    success, result = self.sequence_service.import_fasta_file(file_path, make_project_id(project_id))
+                    if success and isinstance(result, list):
                         imported_sequences.extend(result)
                         self.logger.info(f"Imported {len(result)} sequences from {file_path}")
                     else:
@@ -320,7 +321,7 @@ class SequenceManagementViewModel(BaseViewModel):
             
             if export_format.lower() == 'fasta':
                 success, result = self.sequence_service.export_sequences_to_fasta(
-                    sequence_ids, output_path
+                    [make_sequence_id(i) for i in sequence_ids], output_path
                 )
             else:
                 raise ValueError(f"Unsupported export format: {export_format}")
@@ -350,13 +351,13 @@ class SequenceManagementViewModel(BaseViewModel):
         
         AsyncExecutor.run_with_progress(export_operation, progress_callback, on_success, on_error)
     
-    def start_batch_operation(self, operation_type: str, sequence_ids: list[int], 
+    def start_batch_operation(self, operation_type: str, sequence_ids: list[int],
                              parameters: dict[str, Any] | None = None) -> str:
         """Start a batch operation on multiple sequences."""
         if not sequence_ids:
             raise ValueError("No sequences specified for batch operation")
-        
-        batch_op = BatchOperation(operation_type, sequence_ids, parameters)
+
+        batch_op = BatchOperation(operation_type, [make_sequence_id(i) for i in sequence_ids], parameters)
         self.active_batch_operations[batch_op.operation_id] = batch_op
         
         # Update state
@@ -499,10 +500,10 @@ class SequenceManagementViewModel(BaseViewModel):
             try:
                 # Get current sequence
                 success, sequence = self.sequence_service.get_sequence(sequence_id)
-                if not success:
+                if not success or not isinstance(sequence, Sequence):
                     batch_op.update_individual_status(sequence_id, "failed", str(sequence))
                     continue
-                
+
                 # Apply metadata updates
                 if 'notes' in metadata_updates:
                     sequence.notes = metadata_updates['notes']
@@ -573,8 +574,8 @@ class SequenceManagementViewModel(BaseViewModel):
         
         def save_operation():
             # Get current sequence
-            success, sequence = self.sequence_service.get_sequence(sequence_id)
-            if not success:
+            success, sequence = self.sequence_service.get_sequence(make_sequence_id(sequence_id))
+            if not success or not isinstance(sequence, Sequence):
                 raise Exception(sequence)
             
             # Apply changes
