@@ -60,6 +60,11 @@ class BaseViewModel:
     def get_all_state(self) -> dict[str, Any]:
         """Get all state data."""
         return self._state.copy()
+
+    @property
+    def state(self) -> dict[str, Any]:
+        """Read access to the live state dict (prefer get_state/update_state)."""
+        return self._state
     
     def clear_state(self) -> None:
         """Clear all state data."""

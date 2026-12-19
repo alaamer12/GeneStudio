@@ -162,10 +162,12 @@ class ChartCanvas(ctk.CTkFrame):
             if on_done:
                 on_done()
             return "reduced-motion"
+        from genestudio.ui.components.chart_engine.animation import EASE_OUT_CUBIC
+
         return self.scheduler.tween(
             duration_ms,
             lambda t: (update(t), self.redraw()),
-            easing=easing,
+            easing=easing or EASE_OUT_CUBIC,
             on_done=on_done,
             chart_name=chart_name,
         )

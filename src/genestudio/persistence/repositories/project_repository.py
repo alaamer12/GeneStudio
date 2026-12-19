@@ -137,6 +137,8 @@ class ProjectRepository(BaseRepository[Project]):
         """List projects with optional filters."""
         try:
             base_query = "SELECT * FROM projects"
+            filters = dict(filters or {})
+            limit = filters.pop('limit', None)
             
             # Separate ordering parameters from WHERE filters
             order_by = None
@@ -182,8 +184,11 @@ class ProjectRepository(BaseRepository[Project]):
 
             # Build ORDER BY clause
             order_clause = self._build_order_clause(order_by, order_desc)
-            
+
             query = base_query + where_clause + order_clause
+            if limit is not None:
+                query += " LIMIT ?"
+                params = (*params, limit)
             result = self._execute_query(query, params)
             
             return [Project.from_dict(row) for row in result]

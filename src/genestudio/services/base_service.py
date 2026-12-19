@@ -14,7 +14,10 @@ from genestudio.domain.error_handling import (
 )
 from genestudio.domain.validators import get_validation_manager
 from genestudio.persistence.repositories.base_repository import BaseRepository, RepositoryError
-from genestudio.platform.resource_manager import get_resource_manager, with_resource_management
+from genestudio.platform.resource_manager import (
+    get_resource_monitor,
+    with_resource_management,
+)
 
 T = TypeVar('T')
 
@@ -50,8 +53,7 @@ class BaseService(ABC, Generic[T]):
             self.logger.info(f"Starting {operation_name}")
             
             # Check resource limits before operation
-            resource_manager = get_resource_manager()
-            violations = resource_manager.check_resource_limits()
+            violations = get_resource_monitor().check_resource_limits()
             if violations:
                 self.logger.warning(f"Resource limit violations detected: {violations}")
             

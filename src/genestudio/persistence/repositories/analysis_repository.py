@@ -161,11 +161,16 @@ class AnalysisRepository(BaseRepository[Analysis]):
         """List analyses with optional filters."""
         try:
             base_query = "SELECT * FROM analyses"
+            filters = dict(filters or {})
+            limit = filters.pop('limit', None)
             where_clause, params = self._build_where_clause(filters)
             where_clause, params = self._merge_scope(where_clause, params)
             order_clause = self._build_order_clause("created_date", order_desc=True)
-            
+
             query = base_query + where_clause + order_clause
+            if limit is not None:
+                query += " LIMIT ?"
+                params = (*params, limit)
             result = self._execute_query(query, params)
             
             analyses = []

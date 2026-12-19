@@ -26,7 +26,7 @@ IF YOU ARE GOING TO RUN THE GUI [ie. main.py] just compile it or RUN IT with tim
   - **Property 14: Database error recovery**
   - **Validates: Requirements 5.4, 6.2**
 
-- [ ]* 1.2 Write property test for data model validation
+- [x]* 1.2 Write property test for data model validation
   - **Property 5: Invalid data error handling**
   - **Validates: Requirements 2.4, 3.4, 6.1, 6.3**
 
@@ -51,15 +51,15 @@ IF YOU ARE GOING TO RUN THE GUI [ie. main.py] just compile it or RUN IT with tim
   - **Property 1: Project lifecycle management**
   - **Validates: Requirements 1.2, 1.3**
 
-- [ ]* 2.2 Write property test for data persistence
+- [x]* 2.2 Write property test for data persistence
   - **Property 3: Project data persistence**
   - **Validates: Requirements 1.5, 5.1**
 
-- [ ]* 2.3 Write property test for settings persistence
+- [x]* 2.3 Write property test for settings persistence
   - **Property 13: Settings persistence**
   - **Validates: Requirements 5.3**
 
-- [ ]* 2.4 Write property test for FASTA import processing
+- [x]* 2.4 Write property test for FASTA import processing
   - **Property 4: FASTA import processing**
   - **Validates: Requirements 2.2, 2.3**
 
@@ -264,7 +264,7 @@ IF YOU ARE GOING TO RUN THE GUI [ie. main.py] just compile it or RUN IT with tim
   - **Property 16: Network failure handling**
   - **Validates: Requirements 6.4**
 
-- [ ]* 5.3 Write integration tests for complete workflows
+- [x]* 5.3 Write integration tests for complete workflows
   - Create end-to-end tests for project creation, FASTA import, and analysis execution
   - Test error recovery scenarios and user feedback mechanisms
 

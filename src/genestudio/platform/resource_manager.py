@@ -177,28 +177,37 @@ class ResourceMonitor:
                 self.logger.error(f"Error in monitoring loop: {e}")
                 time.sleep(self.monitoring_interval)
     
-    def _check_thresholds(self, snapshot: ResourceSnapshot):
-        """Check if any thresholds are exceeded."""
+    def _violations(self, snapshot: ResourceSnapshot) -> list[str]:
+        """Return human-readable threshold violations for a snapshot."""
         warnings = []
-        
+
         if snapshot.memory_mb > self.thresholds.memory_mb:
             warnings.append(f"High memory usage: {snapshot.memory_mb:.1f}MB")
-        
+
         if snapshot.memory_percent > self.thresholds.memory_percent:
             warnings.append(f"High memory percentage: {snapshot.memory_percent:.1f}%")
-        
+
         if snapshot.cpu_percent > self.thresholds.cpu_percent:
             warnings.append(f"High CPU usage: {snapshot.cpu_percent:.1f}%")
-        
+
         if snapshot.disk_usage_percent > self.thresholds.disk_usage_percent:
             warnings.append(f"High disk usage: {snapshot.disk_usage_percent:.1f}%")
-        
+
         if snapshot.thread_count > self.thresholds.thread_count:
             warnings.append(f"High thread count: {snapshot.thread_count}")
-        
+
         if snapshot.file_descriptors > self.thresholds.file_descriptors:
             warnings.append(f"High file descriptor count: {snapshot.file_descriptors}")
-        
+        return warnings
+
+    def check_resource_limits(self) -> list[str]:
+        """Public probe for callers (e.g. BaseService) - no logging/callbacks."""
+        return self._violations(self.get_current_snapshot())
+
+    def _check_thresholds(self, snapshot: ResourceSnapshot):
+        """Check if any thresholds are exceeded."""
+        warnings = self._violations(snapshot)
+
         # Trigger warning callbacks
         for warning in warnings:
             self.logger.warning(warning)

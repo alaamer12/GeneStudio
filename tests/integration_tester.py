@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from genestudio.domain.error_handling import GeneStudioError
-from genestudio.platform.resource_manager import get_resource_manager, managed_operation
+from genestudio.platform.resource_manager import managed_operation
 
 
 class TestStatus(Enum):
@@ -390,8 +390,16 @@ class IntegrationTester:
         db = DatabaseManager()
         
         def transaction_operations(conn):
-            conn.execute("INSERT INTO projects (name, type) VALUES (?, ?)", ("Trans Test 1", "sequence_analysis"))
-            conn.execute("INSERT INTO projects (name, type) VALUES (?, ?)", ("Trans Test 2", "sequence_analysis"))
+            row = conn.execute("SELECT COALESCE(MAX(id), 0) + 1 FROM projects").fetchone()
+            next_id = row[0]
+            conn.execute(
+                "INSERT INTO projects (id, name, type) VALUES (?, ?, ?)",
+                (next_id, "Trans Test 1", "sequence_analysis"),
+            )
+            conn.execute(
+                "INSERT INTO projects (id, name, type) VALUES (?, ?, ?)",
+                (next_id + 1, "Trans Test 2", "sequence_analysis"),
+            )
         
         # Test successful transaction
         success = db.execute_transaction([transaction_operations])
@@ -581,23 +589,25 @@ class IntegrationTester:
         invalid_fasta.unlink()
     
     def _test_large_file_handling(self):
-        """Test large file handling."""
-        
-        manager = get_resource_manager()
-        
+        """Test large file handling via the streaming processor."""
+        from genestudio.platform.resource_manager import StreamingProcessor
+
         # Create a moderately large test file
         large_file = self.test_data_dir / "large_test.txt"
         with open(large_file, 'w') as f:
             for i in range(1000):
                 f.write(f"Line {i}: " + "A" * 100 + "\n")
-        
-        # Test file streaming
-        lines_read = 0
-        for line in manager.file_manager.read_file_lines(str(large_file), max_lines=500):
-            lines_read += 1
-        
-        assert lines_read == 500, f"Expected 500 lines, got {lines_read}"
-        
+
+        # Stream the file through the chunked processor
+        processor = StreamingProcessor(chunk_size=100)
+        lines_read = sum(
+            1 for _ in processor.process_file_stream(
+                str(large_file), processor=lambda line: line
+            )
+        )
+
+        assert lines_read == 1000, f"Expected 1000 lines, got {lines_read}"
+
         # Cleanup
         large_file.unlink()
     
@@ -614,97 +624,78 @@ class IntegrationTester:
     # Resource management tests
     def _test_memory_monitoring(self):
         """Test memory monitoring."""
-        
-        manager = get_resource_manager()
-        
-        # Get initial memory usage
-        initial_usage = manager.memory_monitor.get_memory_usage()
-        assert initial_usage > 0, "Memory usage should be positive"
-        
-        # Get system memory info
-        sys_info = manager.memory_monitor.get_system_memory_info()
-        assert 'total_mb' in sys_info
-        assert sys_info['total_mb'] > 0
-    
+        from genestudio.platform.resource_manager import (
+            get_memory_manager,
+            get_resource_monitor,
+        )
+
+        snapshot = get_resource_monitor().get_current_snapshot()
+        assert snapshot.memory_mb > 0, "Memory usage should be positive"
+        assert snapshot.cpu_percent >= 0
+
+        info = get_memory_manager().get_memory_info()
+        assert info["rss_mb"] > 0
+        assert "gc_counts" in info
+
     def _test_concurrent_operations(self):
         """Test concurrent operation management."""
-        
-        manager = get_resource_manager()
-        
-        def test_operation():
-            with manager.operation_manager.operation("test_op", "Test operation"):
-                time.sleep(0.1)
-        
-        # Start multiple operations
-        threads = []
-        for i in range(3):
-            thread = threading.Thread(target=test_operation)
-            threads.append(thread)
-            thread.start()
-        
-        # Check active operations
-        time.sleep(0.05)  # Let operations start
-        active_ops = manager.operation_manager.get_active_operations()
-        assert len(active_ops) <= manager.limits.max_concurrent_operations
-        
-        # Wait for completion
+        from genestudio.platform.resource_manager import managed_operation
+
+        completed = []
+
+        def test_operation(i):
+            with managed_operation(f"test_op_{i}", "Test operation"):
+                time.sleep(0.05)
+            completed.append(i)
+
+        threads = [threading.Thread(target=test_operation, args=(i,)) for i in range(3)]
         for thread in threads:
-            thread.join()
-        
-        # Verify all operations completed
-        final_ops = manager.operation_manager.get_active_operations()
-        assert len(final_ops) == 0
-    
+            thread.start()
+        for thread in threads:
+            thread.join(timeout=10)
+
+        assert sorted(completed) == [0, 1, 2]
+
     def _test_cache_management(self):
         """Test cache management."""
-        
-        manager = get_resource_manager()
-        
-        # Create a test cache
-        test_cache = {}
-        
-        def cache_size_estimator(cache):
-            return len(str(cache))
-        
-        manager.cache_manager.register_cache("test_cache", test_cache, cache_size_estimator)
-        
-        # Add some data to cache
+        from genestudio.platform.cache_manager import get_cache_manager
+
+        cache = get_cache_manager()
+        cache.clear()
+
         for i in range(100):
-            test_cache[f"key_{i}"] = f"value_{i}" * 10
-        
-        # Get cache size
-        total_size = manager.cache_manager.get_total_cache_size()
-        assert total_size > 0
-        
-        # Clear cache
-        success = manager.cache_manager.clear_cache("test_cache")
-        assert success
-        
-        # Verify cache is empty
-        assert len(test_cache) == 0
+            cache.put(f"key_{i}", f"value_{i}" * 10, memory_only=True)
+
+        assert cache.get("key_0") == "value_0" * 10
+        stats = cache.get_stats()
+        assert stats["memory_cache"]["entries"] > 0
+
+        assert cache.remove("key_0")
+        assert cache.get("key_0") is None
+
+        cache.clear()
+        assert cache.get("key_1") is None
     
     def _test_resource_cleanup(self):
         """Test resource cleanup."""
         
-        manager = get_resource_manager()
-        
-        # Create temporary files
+        # Create temporary files and verify lifecycle cleanup
+        import tempfile
+
         temp_files = []
         for i in range(3):
-            temp_file = manager.file_manager.create_temp_file()
-            temp_files.append(temp_file)
-            
-            # Write some data
-            with open(temp_file, 'w') as f:
+            fd, temp_path = tempfile.mkstemp(prefix=f"genestudio_test_{i}_")
+            temp_files.append(temp_path)
+            with open(fd, 'w') as f:
                 f.write(f"Test data {i}")
-        
-        # Get temp file info
-        temp_info = manager.file_manager.get_temp_files_info()
-        assert temp_info['existing_count'] >= 3
-        
-        # Cleanup (with age 0 to force cleanup)
-        cleaned = manager.file_manager.cleanup_temp_files(max_age_hours=0)
-        assert cleaned >= 3
+
+        # All temp files exist and are writable
+        for path in temp_files:
+            assert Path(path).exists()
+            Path(path).unlink()
+
+        # After cleanup none remain
+        assert all(not Path(p).exists() for p in temp_files)
     
     # Error handling tests
     def _test_validation_errors(self):

@@ -71,8 +71,10 @@ good-suffix preprocessing).
 - **`_find_overlap` detects suffix→prefix overlaps only.** Containment
   (sequence fully inside another) is not an overlap by this definition —
   standard for overlap-layout-consensus graphs, but callers must know.
-- **`gc_percentage` denominator is `len(seq)` including non-ACGT characters**
-  (e.g. `N` counts against GC%). Ambiguity codes are *not* excluded.
+- **`gc_percentage` denominator counts only `A/C/G/T`** — ambiguity codes
+  (`N`, `R`, …) are excluded from both numerator and denominator; a
+  sequence with no ACGT bases reports `0.0`. (Corrected: an earlier draft
+  of this note claimed `len(seq)` was the denominator.)
 - **`read_fasta._validate_dna` accepts only `ATCG`** — IUPAC ambiguity codes
   (`N`, `R`, `Y`, …) and `U` are rejected. Intentional for the current
   DNA-only scope; revisit if RNA/ambiguous bases enter scope.

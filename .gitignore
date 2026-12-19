@@ -214,3 +214,6 @@ logs/
 *.duckdb
 *.db-journal
 data/search_indices/
+data/cache/
+data/exports/
+logs/

@@ -223,9 +223,10 @@ class VirtualScrollManager:
         last_visible = min(self.total_items - 1, 
                           first_visible + self.visible_items - 1)
         
-        # Add buffer
-        start_index = max(0, first_visible - self.buffer_items)
-        end_index = min(self.total_items - 1, 
+        # Add buffer (clamp start so overscroll can't produce start > end)
+        start_index = min(max(0, first_visible - self.buffer_items),
+                          max(self.total_items - 1, 0))
+        end_index = min(self.total_items - 1,
                        last_visible + self.buffer_items)
         
         return start_index, end_index + 1
@@ -233,7 +234,8 @@ class VirtualScrollManager:
     def update_scroll_position(self, scroll_y: int):
         """Update scroll position and return if visible range changed."""
         old_range = self.get_visible_range()
-        self.scroll_position = max(0, scroll_y)
+        max_scroll = max(self.get_total_height() - self.item_height, 0)
+        self.scroll_position = min(max(0, scroll_y), max_scroll)
         new_range = self.get_visible_range()
         
         return old_range != new_range

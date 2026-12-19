@@ -5,7 +5,7 @@ import re
 import sqlite3
 import threading
 from dataclasses import asdict, dataclass
-from datetime import datetime
+from datetime import date, datetime
 from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Any
@@ -74,13 +74,28 @@ class SearchIndex:
             
             conn.commit()
     
+    @staticmethod
+    def _json_safe(value):
+        """Recursively convert non-JSON-serializable values (e.g. datetime)."""
+        if isinstance(value, dict):
+            return {k: SearchIndex._json_safe(v) for k, v in value.items()}
+        if isinstance(value, (list, tuple)):
+            return [SearchIndex._json_safe(v) for v in value]
+        if isinstance(value, (datetime, date)):
+            return value.isoformat()
+        try:
+            json.dumps(value)
+            return value
+        except (TypeError, ValueError):
+            return str(value)
+
     def add_document(self, doc_id: str, title: str, content: str, 
                     metadata: dict[str, Any] = None, created_date: datetime = None):
         """Add or update a document in the index."""
         metadata = metadata or {}
         created_date = created_date or datetime.now()
         
-        metadata_json = json.dumps(metadata)
+        metadata_json = json.dumps(self._json_safe(metadata))
         created_date_str = created_date.isoformat()
         
         with sqlite3.connect(self.db_path) as conn:
