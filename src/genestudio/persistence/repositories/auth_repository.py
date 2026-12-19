@@ -17,7 +17,11 @@ from genestudio.persistence.repositories.base_repository import (
     BaseRepository,
     RepositoryError,
 )
-from genestudio.types.brands import AccountId, make_account_id
+from genestudio.types.brands import (
+    AccountId,
+    make_account_id,
+    parse_display_name,
+)
 
 
 class AuthRepository(BaseRepository[Account, AccountId]):
@@ -228,7 +232,7 @@ class AuthRepository(BaseRepository[Account, AccountId]):
             id=make_account_id(row["id"]),
             username=row["username"],
             password_hash=row["password_hash"],
-            display_name=row.get("display_name") or "",
+            display_name=parse_display_name(str(row.get("display_name") or "")),
             status=row["status"],
             failed_attempts=row["failed_attempts"],
             locked_until=row.get("locked_until"),

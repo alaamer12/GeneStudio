@@ -7,7 +7,12 @@ from genestudio.domain.sequence_model_enhanced import Sequence
 from genestudio.services.project_service import ProjectService
 from genestudio.services.sequence_service import SequenceService
 from genestudio.services.session import get_session
-from genestudio.types.brands import make_project_id, make_sequence_id
+from genestudio.types.brands import (
+    make_project_id,
+    make_sequence_id,
+    parse_sequence_header,
+    parse_validated_sequence,
+)
 from genestudio.ui.viewmodels.base_viewmodel import BaseViewModel
 
 
@@ -285,11 +290,11 @@ class WorkspaceViewModel(BaseViewModel):
 
         self.log_action("create_new_sequence", {'project_id': project_id})
         
-        # Create empty sequence
+        # Create empty sequence - brand creation points own the rules
         new_sequence = Sequence(
             project_id=make_project_id(project_id),
-            header="New Sequence",
-            sequence="",
+            header=parse_sequence_header("New Sequence"),
+            sequence=parse_validated_sequence("", "dna"),
             sequence_type="dna"
         )
         

@@ -10,7 +10,13 @@ from genestudio.domain.sequence_model_enhanced import Sequence
 from genestudio.persistence.repositories.analysis_repository import AnalysisRepository
 from genestudio.persistence.repositories.sequence_repository import SequenceRepository
 from genestudio.services.base_service import BaseService, ServiceError, ValidationError
-from genestudio.types.brands import AccountId, AnalysisId, ProjectId, SequenceId
+from genestudio.types.brands import (
+    AccountId,
+    AnalysisId,
+    ProjectId,
+    SequenceId,
+    parse_analysis_type,
+)
 
 
 class AnalysisService(BaseService[Analysis, AnalysisId]):
@@ -38,11 +44,11 @@ class AnalysisService(BaseService[Analysis, AnalysisId]):
             if not self._is_valid_analysis_type(analysis_type):
                 return False, f"Invalid analysis type: {analysis_type}"
             
-            # Create analysis
+            # Create analysis - brand creation points own the rules
             analysis = Analysis(
                 project_id=project_id,
                 sequence_id=sequence_id,
-                analysis_type=analysis_type,
+                analysis_type=parse_analysis_type(analysis_type),
                 parameters=parameters or {},
                 status="pending"
             )

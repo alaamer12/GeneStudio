@@ -6,7 +6,14 @@ from typing import Any
 
 from genestudio.domain.sequence_model_enhanced import Sequence
 from genestudio.persistence.repositories.base_repository import BaseRepository, RepositoryError
-from genestudio.types.brands import AccountId, ProjectId, SequenceId, make_sequence_id
+from genestudio.types.brands import (
+    AccountId,
+    ProjectId,
+    SequenceId,
+    make_sequence_id,
+    parse_file_path,
+    parse_validated_sequence,
+)
 
 
 class SequenceRepository(BaseRepository[Sequence, SequenceId]):
@@ -51,7 +58,7 @@ class SequenceRepository(BaseRepository[Sequence, SequenceId]):
             # For large sequences, store in file and update file_path
             if len(sequence.sequence) > 10000:  # Store sequences > 10KB in files
                 file_path = self._store_sequence_file(sequence)
-                sequence.file_path = str(file_path)
+                sequence.file_path = parse_file_path(str(file_path))
                 
                 # Update file path in database and clear sequence data
                 scope_sql0, scope_params0 = self._scope_and()
@@ -112,7 +119,7 @@ class SequenceRepository(BaseRepository[Sequence, SequenceId]):
             for sequence in sequences:
                 if len(sequence.sequence) > 10000:
                     file_path = self._store_sequence_file(sequence)
-                    sequence.file_path = str(file_path)
+                    sequence.file_path = parse_file_path(str(file_path))
                     scope_sql0, scope_params0 = self._scope_and()
                     update_query = ("UPDATE sequences SET file_path = ?, sequence = '' WHERE id = ?"
                                     + scope_sql0)
@@ -154,7 +161,9 @@ class SequenceRepository(BaseRepository[Sequence, SequenceId]):
             
             # Load sequence from file if stored externally
             if sequence.file_path and not sequence.sequence:
-                sequence.sequence = self._load_sequence_file(sequence.file_path)
+                sequence.sequence = parse_validated_sequence(
+                    self._load_sequence_file(sequence.file_path),
+                    sequence.sequence_type)
                 # Recalculate properties
                 sequence.__post_init__()
             
@@ -176,7 +185,7 @@ class SequenceRepository(BaseRepository[Sequence, SequenceId]):
             # Handle large sequence storage
             if len(sequence.sequence) > 10000:
                 file_path = self._store_sequence_file(sequence)
-                sequence.file_path = str(file_path)
+                sequence.file_path = parse_file_path(str(file_path))
                 data['file_path'] = str(file_path)
                 data['sequence'] = ''  # Clear sequence data from database
             
@@ -256,7 +265,9 @@ class SequenceRepository(BaseRepository[Sequence, SequenceId]):
                 # Load sequence from file if needed (for small sequences only in list view)
                 if sequence.file_path and not sequence.sequence and sequence.length <= 1000:
                     try:
-                        sequence.sequence = self._load_sequence_file(sequence.file_path)
+                        sequence.sequence = parse_validated_sequence(
+                            self._load_sequence_file(sequence.file_path),
+                            sequence.sequence_type)
                         sequence.__post_init__()
                     except Exception as e:
                         self.logger.warning(f"Failed to load sequence file {sequence.file_path}: {e}")
@@ -302,7 +313,9 @@ class SequenceRepository(BaseRepository[Sequence, SequenceId]):
             
             # Load sequence from file if stored externally
             if sequence.file_path and not sequence.sequence:
-                sequence.sequence = self._load_sequence_file(sequence.file_path)
+                sequence.sequence = parse_validated_sequence(
+                    self._load_sequence_file(sequence.file_path),
+                    sequence.sequence_type)
                 sequence.__post_init__()
             
             return sequence

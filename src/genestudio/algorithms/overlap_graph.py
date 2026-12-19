@@ -1,6 +1,9 @@
 """Overlap graph construction for GeneStudio."""
 
-def build_overlap_graph(sequences: list[str], min_overlap: int) -> dict[int, list[int]]:
+from collections.abc import Sequence
+
+
+def build_overlap_graph(sequences: Sequence[str], min_overlap: int) -> dict[int, list[int]]:
     """
     Build overlap graph from sequences based on suffix-prefix overlaps.
     

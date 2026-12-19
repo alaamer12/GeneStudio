@@ -6,12 +6,36 @@ from typing import Any
 
 from genestudio.types.brands import (
     AccountId,
+    FilePath,
+    GcPercentage,
     ProjectId,
+    SequenceHeader,
     SequenceId,
+    SequenceLength,
+    SequenceNotes,
+    SequenceTag,
+    SequenceType,
+    ValidatedSequence,
     make_account_id,
     make_project_id,
     make_sequence_id,
+    parse_file_path,
+    parse_gc_percentage,
+    parse_sequence_header,
+    parse_sequence_length,
+    parse_sequence_notes,
+    parse_sequence_tag,
+    parse_sequence_type,
+    parse_validated_sequence,
+    validate_sequence_alphabet,
 )
+
+# Brand defaults for optional fields - every default goes through its
+# creation point (tier law: casts only at creation points).
+_EMPTY_SEQUENCE: ValidatedSequence = parse_validated_sequence("", "dna")
+_ZERO_LENGTH: SequenceLength = parse_sequence_length(0)
+_ZERO_GC: GcPercentage = parse_gc_percentage(0.0)
+_EMPTY_NOTES: SequenceNotes = parse_sequence_notes("")
 
 
 @dataclass
@@ -20,70 +44,43 @@ class Sequence:
 
     id: SequenceId | None = None
     project_id: ProjectId = field(kw_only=True)  # required: every sequence belongs to a project
-    header: str = ""
-    sequence: str = ""
-    sequence_type: str = "dna"  # dna, rna, protein
-    length: int = 0
-    gc_percentage: float = 0.0
-    notes: str = ""
-    tags: list[str] = field(default_factory=list)
+    header: SequenceHeader = field(kw_only=True)  # required: sequences are named
+    sequence: ValidatedSequence = _EMPTY_SEQUENCE
+    sequence_type: SequenceType = "dna"  # dna, rna, protein
+    length: SequenceLength = _ZERO_LENGTH
+    gc_percentage: GcPercentage = _ZERO_GC
+    notes: SequenceNotes = _EMPTY_NOTES
+    tags: list[SequenceTag] = field(default_factory=list)
     created_date: datetime = field(default_factory=datetime.now)
-    file_path: str | None = None  # For large sequences stored as files
+    file_path: FilePath | None = None  # For large sequences stored as files
     owner_account_id: AccountId | None = None
-    
+
     def __post_init__(self):
         """Validate and calculate sequence properties after initialization."""
         if self.sequence:
-            self.length = len(self.sequence)
+            self.length = parse_sequence_length(len(self.sequence))
             if self.sequence_type == "dna":
-                self.gc_percentage = self._calculate_gc_percentage()
+                self.gc_percentage = parse_gc_percentage(self._calculate_gc_percentage())
         self.validate()
-    
+
     def validate(self) -> None:
-        """Validate sequence data."""
-        if not self.header or not self.header.strip():
-            raise ValueError("Sequence header cannot be empty")
-        
-        if len(self.header) > 500:
-            raise ValueError("Sequence header cannot exceed 500 characters")
-        
-        valid_types = ["dna", "rna", "protein"]
-        if self.sequence_type not in valid_types:
-            raise ValueError(f"Sequence type must be one of: {valid_types}")
-        
+        """Validate sequence data - delegates to the brands' creation points
+        so the rule lives in exactly one place (runtime guard for callers
+        that bypass the static types)."""
+        parse_sequence_header(self.header)
+        parse_sequence_type(self.sequence_type)
+
         if self.sequence:
             self._validate_sequence_content()
-        
-        if self.project_id <= 0:
-            raise ValueError("Project ID must be positive")
-        
-        if self.gc_percentage < 0 or self.gc_percentage > 100:
-            raise ValueError("GC percentage must be between 0 and 100")
+
+        make_project_id(self.project_id)  # raises if not positive
+
+        parse_gc_percentage(self.gc_percentage)
     
     def _validate_sequence_content(self) -> None:
-        """Validate sequence content based on type."""
-        if not self.sequence:
-            return
-        
-        sequence_upper = self.sequence.upper()
-        
-        if self.sequence_type == "dna":
-            valid_chars = set("ATCGN")
-            invalid_chars = set(sequence_upper) - valid_chars
-            if invalid_chars:
-                raise ValueError(f"Invalid DNA characters: {invalid_chars}")
-        
-        elif self.sequence_type == "rna":
-            valid_chars = set("AUCGN")
-            invalid_chars = set(sequence_upper) - valid_chars
-            if invalid_chars:
-                raise ValueError(f"Invalid RNA characters: {invalid_chars}")
-        
-        elif self.sequence_type == "protein":
-            valid_chars = set("ACDEFGHIKLMNPQRSTVWYX*")
-            invalid_chars = set(sequence_upper) - valid_chars
-            if invalid_chars:
-                raise ValueError(f"Invalid protein characters: {invalid_chars}")
+        """Validate sequence content - delegates to the single-owner
+        alphabet rule in ``types.brands.sequence``."""
+        validate_sequence_alphabet(self.sequence, self.sequence_type)
     
     def _calculate_gc_percentage(self) -> float:
         """Calculate GC percentage for DNA sequences."""
@@ -187,18 +184,37 @@ class Sequence:
         if data.get('owner_account_id') is not None:
             data['owner_account_id'] = make_account_id(int(data['owner_account_id']))
 
+        # Boundary creation points for the remaining branded fields.
+        # Order matters: sequence_type must be parsed before sequence.
+        if data.get('header') is not None:
+            data['header'] = parse_sequence_header(str(data['header']))
+        if data.get('sequence_type') is not None:
+            data['sequence_type'] = parse_sequence_type(str(data['sequence_type']))
+        if data.get('sequence') is not None:
+            data['sequence'] = parse_validated_sequence(
+                str(data['sequence']), data.get('sequence_type') or 'dna')
+        if data.get('length') is not None:
+            data['length'] = parse_sequence_length(int(data['length']))
+        if data.get('gc_percentage') is not None:
+            data['gc_percentage'] = parse_gc_percentage(float(data['gc_percentage']))
+        if data.get('notes') is not None:
+            data['notes'] = parse_sequence_notes(str(data['notes']))
+        if isinstance(data.get('tags'), list):
+            data['tags'] = [parse_sequence_tag(str(t)) for t in data['tags']]
+        if data.get('file_path'):
+            data['file_path'] = parse_file_path(str(data['file_path']))
+
         return cls(**data)
     
     def add_tag(self, tag: str):
         """Add a tag to the sequence."""
         tag = tag.strip()
         if tag and tag not in self.tags:
-            self.tags.append(tag)
-    
+            self.tags.append(parse_sequence_tag(tag))
+
     def remove_tag(self, tag: str):
         """Remove a tag from the sequence."""
-        if tag in self.tags:
-            self.tags.remove(tag)
+        self.tags = [t for t in self.tags if t != tag]
     
     def has_tag(self, tag: str) -> bool:
         """Check if sequence has a specific tag."""

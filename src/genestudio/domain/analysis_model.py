@@ -8,14 +8,24 @@ from typing import Any
 from genestudio.types.brands import (
     AccountId,
     AnalysisId,
+    AnalysisStatus,
+    AnalysisType,
+    ErrorMessage,
+    ExecutionSeconds,
     ProjectId,
     SequenceId,
     make_account_id,
     make_analysis_id,
     make_project_id,
     make_sequence_id,
+    parse_analysis_status,
+    parse_analysis_type,
+    parse_error_message,
+    parse_execution_seconds,
 )
 from genestudio.types.primitives import JsonObject
+
+_ZERO_SECONDS: ExecutionSeconds = parse_execution_seconds(0.0)
 
 
 @dataclass
@@ -25,43 +35,27 @@ class Analysis:
     id: AnalysisId | None = None
     project_id: ProjectId = field(kw_only=True)   # required: analyses are project-scoped
     sequence_id: SequenceId = field(kw_only=True)  # required: analyses run on a sequence
-    analysis_type: str = ""  # gc_content, pattern_match, translation, etc.
+    analysis_type: AnalysisType = field(kw_only=True)  # required: what was run
     parameters: JsonObject = field(default_factory=dict)
     results: JsonObject = field(default_factory=dict)
-    status: str = "pending"  # pending, running, completed, failed
-    error_message: str | None = None
-    execution_time: float = 0.0
+    status: AnalysisStatus = "pending"  # pending, running, completed, failed
+    error_message: ErrorMessage | None = None
+    execution_time: ExecutionSeconds = _ZERO_SECONDS
     created_date: datetime = field(default_factory=datetime.now)
     owner_account_id: AccountId | None = None
-    
+
     def __post_init__(self):
         """Validate analysis data after initialization."""
         self.validate()
-    
+
     def validate(self) -> None:
-        """Validate analysis data."""
-        if not self.analysis_type or not self.analysis_type.strip():
-            raise ValueError("Analysis type cannot be empty")
-        
-        valid_types = [
-            "gc_content", "pattern_match", "translation", "reverse_complement",
-            "suffix_array", "overlap_graph", "approximate_match", "boyer_moore"
-        ]
-        if self.analysis_type not in valid_types:
-            raise ValueError(f"Analysis type must be one of: {valid_types}")
-        
-        valid_statuses = ["pending", "running", "completed", "failed"]
-        if self.status not in valid_statuses:
-            raise ValueError(f"Analysis status must be one of: {valid_statuses}")
-        
-        if self.project_id <= 0:
-            raise ValueError("Project ID must be positive")
-        
-        if self.sequence_id <= 0:
-            raise ValueError("Sequence ID must be positive")
-        
-        if self.execution_time < 0:
-            raise ValueError("Execution time cannot be negative")
+        """Validate analysis data - delegates to the brands' creation points
+        (runtime guard for callers that bypass the static types)."""
+        parse_analysis_type(self.analysis_type)
+        parse_analysis_status(self.status)
+        make_project_id(self.project_id)    # raises if not positive
+        make_sequence_id(self.sequence_id)  # raises if not positive
+        parse_execution_seconds(self.execution_time)
     
     def to_dict(self) -> dict[str, Any]:
         """Convert analysis to dictionary."""
@@ -101,6 +95,16 @@ class Analysis:
         if data.get('owner_account_id') is not None:
             data['owner_account_id'] = make_account_id(int(data['owner_account_id']))
 
+        # Boundary creation points for the remaining branded fields.
+        if data.get('analysis_type') is not None:
+            data['analysis_type'] = parse_analysis_type(str(data['analysis_type']))
+        if data.get('status') is not None:
+            data['status'] = parse_analysis_status(str(data['status']))
+        if data.get('error_message'):
+            data['error_message'] = parse_error_message(str(data['error_message']))
+        if data.get('execution_time') is not None:
+            data['execution_time'] = parse_execution_seconds(float(data['execution_time']))
+
         return cls(**data)
     
     def start_execution(self):
@@ -112,14 +116,14 @@ class Analysis:
         """Mark analysis as completed with results."""
         self.status = "completed"
         self.results = results
-        self.execution_time = execution_time
+        self.execution_time = parse_execution_seconds(execution_time)
         self.error_message = None
-    
+
     def fail_execution(self, error_message: str, execution_time: float = 0.0):
         """Mark analysis as failed with error message."""
         self.status = "failed"
-        self.error_message = error_message
-        self.execution_time = execution_time
+        self.error_message = parse_error_message(error_message)
+        self.execution_time = parse_execution_seconds(execution_time)
         self.results = {}
     
     def is_completed(self) -> bool:

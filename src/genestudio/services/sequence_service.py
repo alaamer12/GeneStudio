@@ -11,7 +11,16 @@ from genestudio.platform.cache_manager import cached, get_cache_manager
 from genestudio.platform.resource_manager import StreamingProcessor, get_memory_manager
 from genestudio.services.base_service import BaseService, ServiceError, ValidationError
 from genestudio.services.search_engine import get_search_engine
-from genestudio.types.brands import AccountId, ProjectId, SequenceId
+from genestudio.types.brands import (
+    AccountId,
+    ProjectId,
+    SequenceId,
+    parse_sequence_header,
+    parse_sequence_notes,
+    parse_sequence_tag,
+    parse_sequence_type,
+    parse_validated_sequence,
+)
 
 
 class SequenceService(BaseService[Sequence, SequenceId]):
@@ -32,14 +41,15 @@ class SequenceService(BaseService[Sequence, SequenceId]):
                        tags: list[str] | None = None) -> tuple[bool, Sequence | str]:
         """Create a new sequence with validation and metadata calculation."""
         try:
-            # Create sequence object
+            # Create sequence object - brand creation points own the rules
+            seq_type = parse_sequence_type(sequence_type)
             seq_obj = Sequence(
                 project_id=project_id,
-                header=header.strip(),
-                sequence=sequence.upper().strip(),
-                sequence_type=sequence_type,
-                notes=notes.strip(),
-                tags=tags or []
+                header=parse_sequence_header(header.strip()),
+                sequence=parse_validated_sequence(sequence.upper().strip(), seq_type),
+                sequence_type=seq_type,
+                notes=parse_sequence_notes(notes.strip()),
+                tags=[parse_sequence_tag(t) for t in (tags or []) if t.strip()]
             )
             
             # Validate sequence
@@ -210,14 +220,16 @@ class SequenceService(BaseService[Sequence, SequenceId]):
                     # Apply sequence transformations
                     processed_seq = self._process_sequence(seq, import_options)
 
-                    # Create sequence object
+                    # Create sequence object - brand creation points own the rules
+                    seq_type = parse_sequence_type(seq_type)
                     sequence = Sequence(
                         project_id=project_id,
-                        header=header,
-                        sequence=processed_seq,
+                        header=parse_sequence_header(header),
+                        sequence=parse_validated_sequence(processed_seq, seq_type),
                         sequence_type=seq_type,
-                        notes=import_options.get('default_notes', ''),
-                        tags=import_options.get('default_tags', [])
+                        notes=parse_sequence_notes(str(import_options.get('default_notes', ''))),
+                        tags=[parse_sequence_tag(t) for t in import_options.get('default_tags', [])
+                              if str(t).strip()]
                     )
 
                     # Validate sequence
@@ -303,14 +315,16 @@ class SequenceService(BaseService[Sequence, SequenceId]):
                     # Process sequence
                     processed_seq = self._process_sequence(sequence, import_options)
 
-                    # Create sequence object
+                    # Create sequence object - brand creation points own the rules
+                    seq_type = parse_sequence_type(seq_type)
                     seq_obj = Sequence(
                         project_id=project_id,
-                        header=header,
-                        sequence=processed_seq,
+                        header=parse_sequence_header(header),
+                        sequence=parse_validated_sequence(processed_seq, seq_type),
                         sequence_type=seq_type,
-                        notes=import_options.get('default_notes', ''),
-                        tags=import_options.get('default_tags', [])
+                        notes=parse_sequence_notes(str(import_options.get('default_notes', ''))),
+                        tags=[parse_sequence_tag(t) for t in import_options.get('default_tags', [])
+                              if str(t).strip()]
                     )
 
                     # Validate

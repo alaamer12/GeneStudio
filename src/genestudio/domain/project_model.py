@@ -5,8 +5,27 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
-from genestudio.types.brands import AccountId, ProjectId, make_account_id, make_project_id
+from genestudio.types.brands import (
+    AccountId,
+    EntityCount,
+    ProjectDescription,
+    ProjectId,
+    ProjectName,
+    ProjectStatus,
+    ProjectType,
+    make_account_id,
+    make_project_id,
+    parse_entity_count,
+    parse_project_description,
+    parse_project_name,
+    parse_project_status,
+    parse_project_type,
+)
 from genestudio.types.primitives import JsonObject
+
+# Brand defaults - every default goes through its creation point.
+_EMPTY_DESCRIPTION: ProjectDescription = parse_project_description("")
+_ZERO_COUNT: EntityCount = parse_entity_count(0)
 
 
 @dataclass
@@ -14,42 +33,29 @@ class Project:
     """Enhanced project model with validation."""
 
     id: ProjectId | None = None
-    name: str = ""
-    type: str = "sequence_analysis"  # sequence_analysis, genome_assembly, comparative
-    description: str = ""
+    name: ProjectName = field(kw_only=True)  # required: projects are named
+    type: ProjectType = "sequence_analysis"  # sequence_analysis, genome_assembly, comparative
+    description: ProjectDescription = _EMPTY_DESCRIPTION
     created_date: datetime = field(default_factory=datetime.now)
     modified_date: datetime = field(default_factory=datetime.now)
-    status: str = "active"  # active, archived, completed
-    sequence_count: int = 0
-    analysis_count: int = 0
+    status: ProjectStatus = "active"  # active, archived, completed
+    sequence_count: EntityCount = _ZERO_COUNT
+    analysis_count: EntityCount = _ZERO_COUNT
     metadata: JsonObject = field(default_factory=dict)
     owner_account_id: AccountId | None = None
-    
+
     def __post_init__(self):
         """Validate project data after initialization."""
         self.validate()
-    
+
     def validate(self) -> None:
-        """Validate project data."""
-        if not self.name or not self.name.strip():
-            raise ValueError("Project name cannot be empty")
-        
-        if len(self.name) > 255:
-            raise ValueError("Project name cannot exceed 255 characters")
-        
-        valid_types = ["sequence_analysis", "genome_assembly", "comparative"]
-        if self.type not in valid_types:
-            raise ValueError(f"Project type must be one of: {valid_types}")
-        
-        valid_statuses = ["active", "archived", "completed"]
-        if self.status not in valid_statuses:
-            raise ValueError(f"Project status must be one of: {valid_statuses}")
-        
-        if self.sequence_count < 0:
-            raise ValueError("Sequence count cannot be negative")
-        
-        if self.analysis_count < 0:
-            raise ValueError("Analysis count cannot be negative")
+        """Validate project data - delegates to the brands' creation points
+        (runtime guard for callers that bypass the static types)."""
+        parse_project_name(self.name)
+        parse_project_type(self.type)
+        parse_project_status(self.status)
+        parse_entity_count(self.sequence_count)
+        parse_entity_count(self.analysis_count)
     
     def to_dict(self) -> dict[str, Any]:
         """Convert project to dictionary."""
@@ -85,6 +91,20 @@ class Project:
         if data.get('owner_account_id') is not None:
             data['owner_account_id'] = make_account_id(int(data['owner_account_id']))
 
+        # Boundary creation points for the remaining branded fields.
+        if data.get('name') is not None:
+            data['name'] = parse_project_name(str(data['name']))
+        if data.get('type') is not None:
+            data['type'] = parse_project_type(str(data['type']))
+        if data.get('description') is not None:
+            data['description'] = parse_project_description(str(data['description']))
+        if data.get('status') is not None:
+            data['status'] = parse_project_status(str(data['status']))
+        if data.get('sequence_count') is not None:
+            data['sequence_count'] = parse_entity_count(int(data['sequence_count']))
+        if data.get('analysis_count') is not None:
+            data['analysis_count'] = parse_entity_count(int(data['analysis_count']))
+
         return cls(**data)
     
     def update_modified_date(self):
@@ -93,22 +113,22 @@ class Project:
     
     def add_sequence(self):
         """Increment sequence count."""
-        self.sequence_count += 1
+        self.sequence_count = parse_entity_count(self.sequence_count + 1)
         self.update_modified_date()
-    
+
     def remove_sequence(self):
         """Decrement sequence count."""
         if self.sequence_count > 0:
-            self.sequence_count -= 1
+            self.sequence_count = parse_entity_count(self.sequence_count - 1)
             self.update_modified_date()
-    
+
     def add_analysis(self):
         """Increment analysis count."""
-        self.analysis_count += 1
+        self.analysis_count = parse_entity_count(self.analysis_count + 1)
         self.update_modified_date()
-    
+
     def remove_analysis(self):
         """Decrement analysis count."""
         if self.analysis_count > 0:
-            self.analysis_count -= 1
+            self.analysis_count = parse_entity_count(self.analysis_count - 1)
             self.update_modified_date()

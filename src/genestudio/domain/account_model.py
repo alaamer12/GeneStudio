@@ -4,7 +4,20 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
-from genestudio.types.brands import AccountId
+from genestudio.types.brands import (
+    AccountId,
+    AccountName,
+    AccountStatus,
+    DisplayName,
+    EntityCount,
+    PasswordHash,
+    parse_account_name,
+    parse_account_status,
+    parse_entity_count,
+    parse_password_hash,
+)
+
+_ZERO_ATTEMPTS: EntityCount = parse_entity_count(0)
 
 
 @dataclass
@@ -15,12 +28,12 @@ class Account:
     assigns it); persisted accounts always carry a positive ``AccountId``.
     """
 
+    username: AccountName
+    password_hash: PasswordHash
+    display_name: DisplayName
     id: AccountId | None = None
-    username: str = ""
-    password_hash: str = ""
-    display_name: str = ""
-    status: str = "active"  # active | disabled
-    failed_attempts: int = 0
+    status: AccountStatus = "active"  # active | disabled
+    failed_attempts: EntityCount = _ZERO_ATTEMPTS
     locked_until: datetime | None = None
     created_at: datetime | None = None
     last_login_at: datetime | None = None
@@ -31,13 +44,12 @@ class Account:
         return self.locked_until is not None and self.locked_until > datetime.now()
 
     def validate(self) -> None:
-        """Validate account invariants."""
-        if not self.username or not self.username.strip():
-            raise ValueError("Username cannot be empty")
-        if len(self.username) > 64:
-            raise ValueError("Username cannot exceed 64 characters")
-        if self.status not in ("active", "disabled"):
-            raise ValueError("Status must be 'active' or 'disabled'")
+        """Validate account invariants - delegates to the brands' creation
+        points (runtime guard for callers that bypass the static types)."""
+        parse_account_name(self.username)
+        parse_password_hash(self.password_hash)
+        parse_account_status(self.status)
+        parse_entity_count(self.failed_attempts)
 
     def to_public_dict(self) -> dict[str, Any]:
         """Serialize for UI display - never exposes credential material."""

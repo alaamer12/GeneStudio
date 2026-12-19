@@ -226,6 +226,15 @@ forbidden_modules = [
 ]
 
 [[tool.importlinter.contracts]]
+name = "typing tiers flow one way: primitives < brands < shapes"
+type = "layers"
+layers = [
+    "genestudio.types.shapes",
+    "genestudio.types.brands",
+    "genestudio.types.primitives",
+]
+
+[[tool.importlinter.contracts]]
 name = "tier layering: platform < domain < engines < services < ui"
 type = "layers"
 layers = [

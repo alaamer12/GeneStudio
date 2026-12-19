@@ -6,7 +6,13 @@ from typing import Any
 from genestudio.domain.project_model import Project
 from genestudio.persistence.repositories.project_repository import ProjectRepository
 from genestudio.services.base_service import BaseService, ValidationError
-from genestudio.types.brands import AccountId, ProjectId
+from genestudio.types.brands import (
+    AccountId,
+    ProjectId,
+    parse_project_description,
+    parse_project_name,
+    parse_project_type,
+)
 
 
 class ProjectService(BaseService[Project, ProjectId]):
@@ -27,11 +33,11 @@ class ProjectService(BaseService[Project, ProjectId]):
             if existing:
                 return False, f"Project with name '{name}' already exists"
             
-            # Create project
+            # Create project - brand creation points own the rules
             project = Project(
-                name=name.strip(),
-                type=project_type,
-                description=description.strip(),
+                name=parse_project_name(name.strip()),
+                type=parse_project_type(project_type),
+                description=parse_project_description(description.strip()),
                 metadata=metadata or {}
             )
             
@@ -165,11 +171,11 @@ class ProjectService(BaseService[Project, ProjectId]):
             if existing:
                 return False, f"Project with name '{new_name}' already exists"
             
-            # Create duplicate
+            # Create duplicate - brand creation points own the rules
             duplicate = Project(
-                name=new_name.strip(),
+                name=parse_project_name(new_name.strip()),
                 type=original.type,
-                description=f"Copy of {original.name}",
+                description=parse_project_description(f"Copy of {original.name}"),
                 metadata=original.metadata.copy(),
                 status="active"
             )

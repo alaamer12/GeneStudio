@@ -1,8 +1,8 @@
-"""Frozen record shapes built on primitives + brands.
+"""Tier 3 - persistence boundary shapes.
 
-Shapes are the data contracts that cross tier boundaries (DB rows -> domain
-models, settings JSON -> config objects). Keep them ``frozen=True, slots=True``
-dataclasses per docs/architecture/language-architecture.md.
+Frozen records describing rows as read from the database, built only from
+tier-2 brands. Entity models in ``domain/`` are the app's working shapes;
+these exist for the persistence boundary.
 """
 
 from __future__ import annotations

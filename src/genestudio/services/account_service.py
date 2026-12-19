@@ -26,7 +26,13 @@ from genestudio.domain.account_model import Account
 from genestudio.persistence.repositories.auth_repository import AuthRepository
 from genestudio.persistence.repositories.base_repository import RepositoryError
 from genestudio.services.session import SessionContext, get_session
-from genestudio.types.brands import AccountId
+from genestudio.types.brands import (
+    AccountId,
+    parse_account_name,
+    parse_display_name,
+    parse_entity_count,
+    parse_password_hash,
+)
 
 MIN_PASSWORD_LENGTH = 8
 MAX_USERNAME_LENGTH = 64
@@ -75,9 +81,9 @@ class AccountService:
             return False, "Username already exists"
 
         account = Account(
-            username=username,
-            password_hash=self._hasher.hash(password),
-            display_name=display_name.strip() or username,
+            username=parse_account_name(username),
+            password_hash=parse_password_hash(self._hasher.hash(password)),
+            display_name=parse_display_name(display_name.strip() or username),
             created_at=datetime.now(),
         )
         try:
@@ -131,7 +137,8 @@ class AccountService:
             return False, "Account is temporarily locked. Try again later."
 
         if not self._hasher.verify(account.password_hash, password or ""):
-            account.failed_attempts = next_failed_attempts(account.failed_attempts)
+            account.failed_attempts = parse_entity_count(
+                next_failed_attempts(account.failed_attempts))
             locked_until = locked_until_for(account.failed_attempts)
             if locked_until is not None and not is_locked(account.locked_until):
                 account.locked_until = locked_until
@@ -150,7 +157,7 @@ class AccountService:
             return False, "Invalid username or password"
 
         # Success: reset counters, stamp login, enter session.
-        account.failed_attempts = 0
+        account.failed_attempts = parse_entity_count(0)
         account.locked_until = None
         account.last_login_at = datetime.now()
         self._repo.update(account)
@@ -200,8 +207,8 @@ class AccountService:
             self._audit.record(AuditAction.PASSWORD_CHANGE, account_id=account_id,
                                detail="bad current password", success=False)
             return False, "Current password is incorrect"
-        account.password_hash = self._hasher.hash(new_password)
-        account.failed_attempts = 0
+        account.password_hash = parse_password_hash(self._hasher.hash(new_password))
+        account.failed_attempts = parse_entity_count(0)
         account.locked_until = None
         self._repo.update(account)
         self._audit.record(AuditAction.PASSWORD_CHANGE, account_id=account_id)
@@ -243,8 +250,8 @@ class AccountService:
             return False, "Invalid recovery code"
 
         self._repo.mark_recovery_code_used(matched_hash)
-        account.password_hash = self._hasher.hash(new_password)
-        account.failed_attempts = 0
+        account.password_hash = parse_password_hash(self._hasher.hash(new_password))
+        account.failed_attempts = parse_entity_count(0)
         account.locked_until = None
         self._repo.update(account)
         self._audit.record(AuditAction.PASSWORD_RESET, account_id=account.id,
