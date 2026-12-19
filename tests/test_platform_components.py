@@ -86,3 +86,48 @@ def test_sequence_management_viewmodel_basics():
         assert vm.get_state("current_page") == 0
     finally:
         vm.cleanup()
+
+
+def test_lazy_loader_cache_size_zero_guard():
+    """WS-9 audit: cache_size=0 must not crash _add_to_cache."""
+    import time
+
+    from genestudio.platform.pagination import LazyLoader
+
+    loader = LazyLoader(
+        data_loader=lambda off, lim: list(range(off, off + lim)),
+        total_count_loader=lambda: 10,
+        page_size=5,
+        cache_size=0,
+    )
+    page = loader.get_page(0)
+    assert len(page.items) == 5
+    time.sleep(0.01)
+
+
+def test_debounce_manager_removes_fired_timers():
+    """WS-9 audit: fired timers must not accumulate in _timers."""
+    import time
+
+    from genestudio.platform.pagination import DebounceManager
+
+    mgr = DebounceManager()
+    fired = []
+    for i in range(20):
+        mgr.debounce(f"key_{i}", lambda i=i: fired.append(i), delay=0.01)
+    time.sleep(0.2)
+    assert sorted(fired) == list(range(20))
+    assert len(mgr._timers) == 0
+
+
+def test_debounce_only_last_call_wins():
+    import time
+
+    from genestudio.platform.pagination import DebounceManager
+
+    mgr = DebounceManager()
+    fired = []
+    mgr.debounce("k", lambda: fired.append(1), delay=0.02)
+    mgr.debounce("k", lambda: fired.append(2), delay=0.02)
+    time.sleep(0.1)
+    assert fired == [2]

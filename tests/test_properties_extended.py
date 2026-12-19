@@ -189,3 +189,42 @@ def test_search_history_bounds_and_dedup(queries):
     texts = [h["query"] for h in history]
     assert all(t.strip() for t in texts)
     assert len(texts) == len(set(texts))
+
+
+# ---------------------------------------------------------------- WS-9 audit
+
+@given(ops=st.lists(
+    st.tuples(st.text(alphabet="k_", min_size=1, max_size=6),
+              st.booleans()),
+    min_size=1, max_size=60,
+))
+@settings(max_examples=25, deadline=DEADLINE)
+def test_memory_cache_lru_matches_ordered_dict_model(ops):
+    """Learning test (WS-9 audit): MemoryCache(max_size=k) must evict exactly
+    the least-recently-used key - verified against a collections.OrderedDict
+    LRU reference model over random put/get sequences."""
+    from collections import OrderedDict
+
+    from genestudio.platform.cache_manager import MemoryCache
+
+    k = 4
+    cache = MemoryCache(max_size=k)
+    model: OrderedDict[str, int] = OrderedDict()
+
+    for key, is_get in ops:
+        if is_get:
+            got = cache.get(key)
+            if key in model:
+                model.move_to_end(key)
+                assert got == f"v_{key}"
+            else:
+                assert got is None
+        else:
+            cache.put(key, f"v_{key}")
+            model[key] = 1
+            model.move_to_end(key)
+            while len(model) > k:
+                model.popitem(last=False)
+        assert len(cache._cache) <= k
+
+    assert set(cache._cache.keys()) == set(model.keys())

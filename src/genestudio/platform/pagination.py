@@ -60,7 +60,8 @@ class LazyLoader(Generic[T]):
         self.data_loader = data_loader
         self.total_count_loader = total_count_loader
         self.page_size = page_size
-        self.cache_size = cache_size
+        # cache_size=0 would make _add_to_cache pop from an empty order list
+        self.cache_size = max(1, cache_size)
         
         self._cache = {}
         self._cache_order = []
@@ -392,9 +393,16 @@ class DebounceManager:
             # Cancel existing timer for this key
             if key in self._timers:
                 self._timers[key].cancel()
-            
-            # Create new timer
-            timer = threading.Timer(delay, func, args, kwargs)
+
+            # Create new timer; the wrapper removes its own dict entry after
+            # firing so _timers cannot grow without bound on distinct keys.
+            def _run(*a, **k):
+                with self._lock:
+                    if self._timers.get(key) is timer:
+                        del self._timers[key]
+                func(*a, **k)
+
+            timer = threading.Timer(delay, _run, args, kwargs)
             self._timers[key] = timer
             timer.start()
     

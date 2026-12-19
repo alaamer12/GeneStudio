@@ -7,8 +7,11 @@ injected clock + captured scheduler - no display required.
 """
 
 import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as st
 
 from genestudio.ui.components.chart_engine.animation import (
+    EASE_IN_OUT,
     EASE_OUT_CUBIC,
     LINEAR,
     AnimationScheduler,
@@ -113,3 +116,25 @@ def test_cancel_all_empties(rig):
     anim.tween(200, lambda t: None)
     anim.cancel_all("destroy")
     assert anim.active_count == 0
+
+
+# ---------------------------------------------------------------- WS-9 audit
+
+EASINGS = [LINEAR, EASE_OUT_CUBIC, EASE_IN_OUT]
+
+
+@given(easing=st.sampled_from(EASINGS),
+       ts=st.lists(st.floats(min_value=0.0, max_value=1.0, allow_nan=False),
+                   min_size=2, max_size=60))
+@settings(max_examples=30, deadline=None)
+def test_easing_contract(easing, ts):
+    """Learning test (WS-9 audit): every shipped easing must map [0,1]->[0,1],
+    be monotonic non-decreasing, and hit both endpoints. The old EASE_IN_OUT
+    piecewise had a derivative kink at t=0.5 (1.5 vs 3.0); smoothstep is C1."""
+    ts = sorted(ts)
+    values = [easing(t) for t in ts]
+    assert all(0.0 <= v <= 1.0 for v in values)
+    from itertools import pairwise
+    assert all(b >= a for a, b in pairwise(values))
+    assert easing(0.0) == pytest.approx(0.0)
+    assert easing(1.0) == pytest.approx(1.0)

@@ -1,6 +1,8 @@
 """Format parser/serializer contract tests (GenBank, CSV)."""
 
 import pytest
+from hypothesis import HealthCheck, given, settings
+from hypothesis import strategies as st
 
 from genestudio.algorithms import sequence_formats as sf
 
@@ -56,3 +58,49 @@ def test_genbank_roundtrip():
     recs = sf.parse_genbank(out)
     assert len(recs) == 1
     assert recs[0][1] == "ATGC" * 20
+
+
+# ---------------------------------------------------------------- WS-9 audit
+
+CSV_SEQ = st.text(alphabet="ACGT", min_size=1, max_size=40)
+
+
+@given(
+    rows=st.lists(
+        st.tuples(
+            st.text(alphabet="id_", min_size=1, max_size=10),
+            CSV_SEQ,
+        ),
+        min_size=1, max_size=8, unique_by=lambda t: t[0],
+    ),
+    case=st.sampled_from(["upper", "title", "mixed", "spaced"]),
+)
+@settings(max_examples=30, deadline=None,
+          suppress_health_check=[HealthCheck.function_scoped_fixture])
+def test_parse_csv_header_normalization(rows, case):
+    """Learning test (WS-9 audit): column detection lowercases headers but
+    DictReader preserves raw casing - parse_csv must normalize row keys or
+    every record is silently dropped (regression: ValueError on 'Sequence')."""
+    import csv
+    import io
+
+    def hdr(name, kind):
+        if kind == "upper":
+            return name.upper()
+        if kind == "title":
+            return name.title()
+        if kind == "spaced":
+            return f"  {name}  "
+        return name
+
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow([hdr("header", case), hdr("sequence", case)])
+    for h, s in rows:
+        writer.writerow([h, s])
+
+    parsed = sf.parse_csv(buf.getvalue())
+    assert len(parsed) == len(rows)
+    for (h, s), (ph, ps) in zip(rows, parsed, strict=True):
+        assert ps == s.upper()
+        assert h in ph

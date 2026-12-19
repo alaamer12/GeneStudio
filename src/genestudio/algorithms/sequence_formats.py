@@ -92,7 +92,10 @@ def parse_csv(text: str) -> list[tuple[str, str]]:
                  if f not in {seq_col, header_col, "notes", "description"}]
 
     records: list[tuple[str, str]] = []
-    for row in reader:
+    for raw_row in reader:
+        # DictReader preserves header casing/whitespace; normalize keys so
+        # column detection above matches the row lookup below.
+        row = {str(k).strip().lower(): v for k, v in raw_row.items()}
         seq = re.sub(r"\s+", "", row.get(seq_col) or "")
         if not seq:
             continue

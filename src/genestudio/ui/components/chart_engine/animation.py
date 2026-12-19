@@ -19,7 +19,7 @@ from typing import Any
 from genestudio.platform.logger import get_logger
 
 EASE_OUT_CUBIC = lambda t: 1 - (1 - t) ** 3  # noqa: E731
-EASE_IN_OUT = lambda t: t * t * (3 - 2 * t) if t < 0.5 else 1 - (-2 * t + 2) ** 3 / 2  # noqa: E731
+EASE_IN_OUT = lambda t: t * t * (3 - 2 * t)  # smoothstep: C1-continuous on [0,1]  # noqa: E731
 LINEAR = lambda t: t  # noqa: E731
 
 DEFAULT_FRAME_MS = 16  # ~60 fps
@@ -65,7 +65,6 @@ class AnimationScheduler:
         self._clock = clock
         self._frame_ms = frame_ms
         self._tweens: dict[str, _Tween] = {}
-        self._pending_handles: dict[str, Any] = {}
         if scheduler is not None:
             self._schedule = scheduler
         elif widget is not None:

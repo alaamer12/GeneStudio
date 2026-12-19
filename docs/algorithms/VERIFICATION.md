@@ -6,9 +6,65 @@ hypotheses, cross-check every algorithm against an **independent naive reference
 (a different code path, not a re-implementation of the same logic), diagnose every
 break, fix root causes, and keep the checks as permanent learning tests.
 
-**Test suite:** `tests/test_algorithm_correctness.py` (21 property/example tests,
-hypothesis-driven, `deadline=None` because per-example cost is VM/service setup,
-not the algorithm itself).
+**Test suites:** `tests/test_algorithm_correctness.py` (algorithm reference
+properties), `tests/test_sequence_formats.py` (format contracts + header
+normalization property), `tests/test_chart_engine.py` (scheduler/easing
+properties), `tests/test_properties_extended.py` (platform/service
+properties incl. LRU model check), `tests/test_platform_components.py`
+(debounce/lazy-loader guards). Hypothesis-driven, `deadline=None` because
+per-example cost is VM/service setup, not the algorithm itself.
+
+---
+
+## 0. WS-9 re-audit (second pass, post-release-prep)
+
+Scope expanded beyond `algorithms/` to the bespoke mechanisms added during
+WS-0..WS-9 (pagination, debounce, caches, animation easings, format
+parsers). Method identical: falsifiable claims vs independent references.
+
+### Bugs found and fixed (WS-9)
+
+| # | Location | Defect | Severity | Fix |
+|---|---|---|---|---|
+| 7 | `algorithms/sequence_formats.py::parse_csv` | Column detection lowercases/strips `fieldnames`, but `csv.DictReader` rows keep raw casing — `row.get("sequence")` missed `"Sequence"`/`" SEQUENCE "` headers, silently dropped **every** record and raised `ValueError`. Any CSV exported by third-party tools with non-lowercase headers was unimportable. | **High** — total import failure on common input | Normalize each row's keys (`strip().lower()`) before lookup |
+| 8 | `platform/cache_manager.py::MemoryCache` | LRU eviction ordered by `last_accessed` wall-clock `datetime`. On Windows `datetime.now()` resolution (~15.6 ms) ties are routine; `min()` then evicts an arbitrary (insertion-first) entry — reads stopped mattering, eviction degenerated to FIFO under bursts. | **Medium** — cache thrashing under load | Added monotonic `recency` counter bumped on every put/get-hit; eviction orders by it (verified vs `OrderedDict` LRU model, 25 examples) |
+| 9 | `platform/pagination.py::DebounceManager` | Fired `threading.Timer`s left their key in `_timers` forever — unbounded growth on distinct keys (guardrail: every growing quantity needs a bound or an exit). | Low-Medium — slow leak | Timer wrapper removes its own entry after firing, guarded by identity check so a newer same-key timer is never removed |
+| 10 | `platform/pagination.py::LazyLoader` | `cache_size=0` made `_add_to_cache` pop from an empty order list → `IndexError` on first page load. | Low — crash on degenerate config | `cache_size = max(1, cache_size)` at construction |
+| 11 | `chart_engine/animation.py::EASE_IN_OUT` | Piecewise formula had a derivative discontinuity at `t=0.5` (left 1.5, right 3.0) — a visible speed kink mid-animation. | Cosmetic | Replaced with standard smoothstep `3t²−2t³` (C1-continuous); property test now asserts bounds + monotonicity + endpoints for all shipped easings |
+| 12 | `chart_engine/animation.py` | `_pending_handles` dict allocated but never populated — dead field. | Dead code | Removed |
+
+### Verified correct in WS-9 (no changes needed)
+
+| Component | Evidence |
+|---|---|
+| `parse_genbank` / `to_genbank` | Roundtrip property over generated records (whitespace-normalized headers); LOCUS/DEFINITION/ORGANISM/ACCESSION extraction; ORIGIN block concatenation; `//` record splitting |
+| `parse_csv` column semantics | Sequence-column synonyms (`sequence|seq|bases|dna`), header-column synonyms, `key=value` metadata folding, blank-sequence skipping — plus the new normalization property |
+| `find_approximate_matches` (edit branch, post-fix re-audit) | Window bound `w ∈ [m−d, m+d]` proven necessary-and-sufficient (`|w−m| ≤ d` is implied by edit distance ≤ d); per-start existence check is complete |
+| `edit_distance` / `hamming_distance` | Already reference-tested (WS audit #4); re-confirmed contracts (`ValueError` on unequal lengths) |
+| `VirtualScrollManager.get_visible_range` | Invariant property over (total, visible, scroll) incl. overscroll; end-clamp fix from WS-8 holds |
+| `ChunkedProcessor` | Coverage property: chunks partition `[0,n)` exactly, no gaps/overlaps |
+| `MemoryCache` capacity | `len(_cache) ≤ max_size` asserted every step of the LRU model test |
+| `DiskCache` | TTL expiry, metadata roundtrip, LRU cleanup ordering — reviewed; **caveat:** `_is_expired` raises on corrupt `created_at` metadata outside a try block (only reachable with hand-edited `cache_metadata.json`) |
+| `AnimationScheduler` | Frame-step tests: eased progress sweeps 0→1, `on_done` once, cancel containment, raising-callback isolation |
+| `DebounceManager` | Last-call-wins + fired-timer cleanup unit tests |
+| `search_engine` fuzzy path | Dedup by `(type, id)` keeps best score; `SequenceMatcher` ratio weighting; degenerate variations filtered (WS-0 fix) |
+
+### Semantic caveats added (WS-9)
+
+- **`parse_genbank._first_field` takes only the first line of a field.** GenBank
+  `DEFINITION`/`ORGANISM` legally wrap across indented continuation lines; the
+  parser keeps line 1 only. Headers are best-effort metadata, sequences are
+  exact — acceptable, documented.
+- **`parse_genbank` splits records on `\n//`** — requires the `//` terminator
+  at line start (standard) and tolerates CRLF; a `//` followed by trailing
+  text on the same line would mis-split (non-standard input).
+- **`parse_csv` normalizes duplicate headers lossily** — two columns that
+  differ only by case/space collapse to one key (last wins). Standard CSVs
+  don't do this; noted for completeness.
+- **`MemoryCache` evicts by logical recency, not access count** — `access_count`
+  is tracked but unused in eviction policy (pure LRU). Intentional.
+- **`LazyLoader._total_count` is cached forever** until `invalidate_cache()` —
+  callers mutating the underlying dataset must invalidate explicitly.
 
 ---
 

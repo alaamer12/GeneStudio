@@ -25,6 +25,7 @@ class CacheEntry:
     access_count: int
     size_bytes: int
     ttl_seconds: int | None = None
+    recency: int = 0  # logical clock for LRU ordering (immune to wall-clock ties)
     
     def is_expired(self) -> bool:
         """Check if cache entry is expired."""
@@ -59,6 +60,7 @@ class MemoryCache(Generic[T]):
         self.hits = 0
         self.misses = 0
         self.evictions = 0
+        self._recency_counter = 0
     
     def get(self, key: str) -> T | None:
         """Get value from cache."""
@@ -77,6 +79,7 @@ class MemoryCache(Generic[T]):
             
             # Update access info
             entry.touch()
+            entry.recency = self._bump_recency()
             self.hits += 1
             
             return entry.value
@@ -98,7 +101,8 @@ class MemoryCache(Generic[T]):
                 last_accessed=datetime.now(),
                 access_count=1,
                 size_bytes=size_bytes,
-                ttl_seconds=ttl or self.default_ttl
+                ttl_seconds=ttl or self.default_ttl,
+                recency=self._bump_recency(),
             )
             
             # Remove existing entry if present
@@ -159,13 +163,17 @@ class MemoryCache(Generic[T]):
                 'average_size_bytes': total_size / len(self._cache) if self._cache else 0
             }
     
+    def _bump_recency(self) -> int:
+        self._recency_counter += 1
+        return self._recency_counter
+
     def _evict_if_necessary(self):
         """Evict entries if cache is full."""
         while len(self._cache) >= self.max_size:
             # Find least recently used entry
             lru_key = min(
                 self._cache.keys(),
-                key=lambda k: self._cache[k].last_accessed
+                key=lambda k: self._cache[k].recency
             )
             
             del self._cache[lru_key]
