@@ -11,7 +11,7 @@ from genestudio.persistence.repositories.base_repository import (
 )
 
 
-class NotificationRepository(BaseRepository[dict, int]):
+class NotificationRepository(BaseRepository[dict[str, Any], int]):
     """Row access for ``notifications``; rows scoped by ``account_id``.
 
     Unlike domain tables this one has no legacy NULL-owner claim semantics:
@@ -19,7 +19,7 @@ class NotificationRepository(BaseRepository[dict, int]):
     never another account's.
     """
 
-    def _account_scope(self, alias: str = "") -> tuple[str, tuple]:
+    def _account_scope(self, alias: str = "") -> tuple[str, tuple[Any, ...]]:
         prefix = f"{alias}." if alias else ""
         if self.account_id is None:
             return f"{prefix}account_id IS NULL", ()
@@ -28,7 +28,7 @@ class NotificationRepository(BaseRepository[dict, int]):
             (self.account_id,),
         )
 
-    def create(self, entity: dict) -> dict:
+    def create(self, entity: dict[str, Any]) -> dict[str, Any]:
         try:
             conn = self.db_manager.get_connection()
             next_id = (conn.execute(
@@ -52,7 +52,7 @@ class NotificationRepository(BaseRepository[dict, int]):
             self.logger.error(f"Failed to create notification: {e}")
             raise RepositoryError(f"Failed to create notification: {e}") from e
 
-    def get_by_id(self, entity_id: int) -> dict | None:
+    def get_by_id(self, entity_id: int) -> dict[str, Any] | None:
         frag, params = self._account_scope()
         rows = self._execute_query(
             f"SELECT * FROM notifications WHERE id = ?{(' AND ' + frag) if frag else ''}",
@@ -60,7 +60,7 @@ class NotificationRepository(BaseRepository[dict, int]):
         )
         return rows[0] if rows else None
 
-    def update(self, entity: dict) -> bool:
+    def update(self, entity: dict[str, Any]) -> bool:
         raise NotImplementedError("Notifications are immutable; use mark_read")
 
     def delete(self, entity_id: int) -> bool:
@@ -71,7 +71,7 @@ class NotificationRepository(BaseRepository[dict, int]):
         )
         return True
 
-    def list(self, filters: dict[str, Any] | None = None) -> builtins.list[dict]:
+    def list(self, filters: dict[str, Any] | None = None) -> builtins.list[dict[str, Any]]:
         filters = dict(filters or {})
         unread_only = filters.pop("unread_only", False)
         limit = filters.pop("limit", 50)

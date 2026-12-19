@@ -2,6 +2,7 @@
 
 import tkinter.font as tkfont
 from collections.abc import Callable
+from typing import Any
 
 import customtkinter as ctk
 
@@ -18,7 +19,7 @@ from genestudio.ui.theme_manager import get_theme_manager
 class FontSettingsPanel(ThemedFrame):
     """Font settings panel with live preview and theme integration."""
     
-    def __init__(self, parent, on_change: Callable | None = None, **kwargs):
+    def __init__(self, parent, on_change: Callable[..., Any] | None = None, **kwargs):
         """
         Initialize font settings panel.
         
@@ -292,7 +293,7 @@ class FontSettingsPanel(ThemedFrame):
             from genestudio.ui.components.toast_notifications import show_error
             show_error(f"Failed to apply font changes: {e!s}")
     
-    def get_current_settings(self) -> dict:
+    def get_current_settings(self) -> dict[str, Any]:
         """Get current font settings as dictionary."""
         return {
             'default_font_family': self.font_family_var.get(),
@@ -303,7 +304,7 @@ class FontSettingsPanel(ThemedFrame):
             'monospace_font_size': int(self.mono_font_size_var.get()) if self.mono_font_size_var.get().isdigit() else 11
         }
     
-    def set_settings(self, settings: dict):
+    def set_settings(self, settings: dict[str, Any]):
         """Set font settings from dictionary."""
         if 'default_font_family' in settings:
             self.font_family_var.set(settings['default_font_family'])

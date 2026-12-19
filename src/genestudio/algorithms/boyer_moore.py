@@ -1,5 +1,7 @@
 """Boyer-Moore pattern matching algorithms for GeneStudio."""
 
+from typing import Any
+
 def boyer_moore_bad_char(text: str, pattern: str) -> list[int]:
     """
     Boyer-Moore pattern matching using bad character rule.
@@ -84,7 +86,7 @@ def boyer_moore_good_suffix(text: str, pattern: str) -> list[int]:
     return matches
 
 
-def _build_bad_char_table(pattern: str) -> dict:
+def _build_bad_char_table(pattern: str) -> dict[str, Any]:
     """Build bad character shift table."""
     table = {}
     for i in range(len(pattern) - 1):

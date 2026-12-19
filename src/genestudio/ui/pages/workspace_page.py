@@ -45,7 +45,7 @@ class WorkspacePage(ctk.CTkFrame):
         self.viewmodel.add_observer(self._on_state_changed)
 
         # Content-level undo/redo history (survives programmatic edits)
-        self.text_history: TextHistory = TextHistory()
+        self.text_history: TextHistory[str] = TextHistory()
         self._last_history_record = 0.0
         
         # Configure grid
@@ -337,7 +337,7 @@ class WorkspacePage(ctk.CTkFrame):
         
         self.path_label.configure(text=display_path)
     
-    def _update_file_list(self, files: list[dict]):
+    def _update_file_list(self, files: list[dict[str, Any]]):
         """Update the file browser list."""
         # Clear current file list
         for widget in self.file_list_frame.winfo_children():
@@ -360,7 +360,7 @@ class WorkspacePage(ctk.CTkFrame):
         for file_info in files:
             self._create_file_item(file_scroll, file_info)
     
-    def _create_file_item(self, parent, file_info: dict):
+    def _create_file_item(self, parent, file_info: dict[str, Any]):
         """Create a file item in the browser."""
         item_frame = ctk.CTkFrame(parent, height=30)
         item_frame.pack(fill="x", pady=1)
@@ -933,7 +933,7 @@ class WorkspacePage(ctk.CTkFrame):
         """Set the current project for workspace operations."""
         self.viewmodel.set_current_project(project_id)
     
-    def handle_navigation_context(self, context: dict) -> None:
+    def handle_navigation_context(self, context: dict[str, Any]) -> None:
         """Deep-link entry point (search results, notifications)."""
         sequence_id = context.get("sequence_id") or context.get("id")
         if context.get("action") == "open_sequence" and sequence_id:

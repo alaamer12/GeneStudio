@@ -1,6 +1,7 @@
 """Page Manager - Central routing and page management system."""
 
 from collections.abc import Callable
+from typing import Any
 
 import customtkinter as ctk
 
@@ -24,12 +25,12 @@ class PageManager:
         """
         self.parent = parent
         self.pages: dict[str, ctk.CTkFrame] = {}
-        self.page_constructors: dict[str, Callable] = {}
+        self.page_constructors: dict[str, Callable[..., Any]] = {}
         self.current_page: str | None = None
         self.history: list[str] = []
         self._logger = get_logger("PageManager")
 
-    def register_page(self, name: str, page_constructor: Callable):
+    def register_page(self, name: str, page_constructor: Callable[..., Any]):
         """
         Register a page constructor.
 

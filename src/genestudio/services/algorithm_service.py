@@ -141,7 +141,7 @@ class AlgorithmService:
 
     # -- Overlap graphs --------------------------------------------------
 
-    def build_overlap_graph(self, sequences: list[str], min_overlap: int) -> dict:
+    def build_overlap_graph(self, sequences: list[str], min_overlap: int) -> dict[int, list[int]]:
         """Build an overlap graph adjacency structure for sequences."""
         return overlap_graph.build_overlap_graph(sequences, min_overlap)
 

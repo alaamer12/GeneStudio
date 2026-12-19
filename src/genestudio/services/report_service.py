@@ -201,14 +201,14 @@ class ReportService:
     def list_templates(self) -> dict[str, str]:
         return dict(self.TEMPLATES)
 
-    def list_reports(self, limit: int = 100) -> list[dict]:
+    def list_reports(self, limit: int = 100) -> list[dict[str, Any]]:
         repo, *_ = self._repos()
-        rows: list[dict] = repo.list({"limit": limit})
+        rows: list[dict[str, Any]] = repo.list({"limit": limit})
         return rows
 
     def generate_report(self, template: str, fmt: str = "html",
                         project_id: ProjectId | None = None,
-                        title: str | None = None) -> dict:
+                        title: str | None = None) -> dict[str, Any]:
         """Generate a report file and record it. Returns the row + path."""
         if template not in self.TEMPLATES:
             raise ValueError(f"unknown report template {template!r}")

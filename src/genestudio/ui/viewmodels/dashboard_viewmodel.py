@@ -158,7 +158,7 @@ class DashboardViewModel(BaseViewModel):
         try:
             # Get recent projects (get all and sort in memory for now)
             proj_success, all_projects = self.project_service.list_projects()
-            recent_projects: list = []
+            recent_projects: list[Any] = []
             if proj_success and isinstance(all_projects, list):
                 # Sort by modified_date and take first 5
                 sorted_projects = sorted(all_projects, key=lambda p: p.modified_date, reverse=True)
@@ -166,7 +166,7 @@ class DashboardViewModel(BaseViewModel):
 
             # Get recent analyses (get all and sort in memory for now)
             analysis_success, all_analyses = self.analysis_service.list_analyses()
-            recent_analyses: list = []
+            recent_analyses: list[Any] = []
             if analysis_success and isinstance(all_analyses, list):
                 # Sort by created_date and take first 5
                 sorted_analyses = sorted(all_analyses, key=lambda a: a.created_date, reverse=True)

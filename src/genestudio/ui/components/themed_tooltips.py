@@ -1,6 +1,7 @@
 """Themed tooltip system with consistent styling and multiple tooltip types."""
 
 from collections.abc import Callable
+from typing import Any
 
 import customtkinter as ctk
 from tktooltip import ToolTip
@@ -11,7 +12,7 @@ from genestudio.ui.theme_manager import get_theme_manager
 class ThemedTooltip:
     """Themed tooltip wrapper with consistent styling."""
     
-    def __init__(self, widget, message: str | Callable, delay: float = 0.5, 
+    def __init__(self, widget, message: str | Callable[..., Any], delay: float = 0.5, 
                  tooltip_type: str = 'default', follow: bool = False):
         """
         Initialize themed tooltip.
@@ -61,7 +62,7 @@ class ThemedTooltip:
             font=theme_config['font']
         )
     
-    def _get_theme_config(self) -> dict:
+    def _get_theme_config(self) -> dict[str, Any]:
         """Get theme configuration for tooltip type."""
         # Get current appearance mode
         appearance_mode = ctk.get_appearance_mode().lower()
@@ -130,7 +131,7 @@ class ThemedTooltip:
         except Exception as e:
             print(f"Error updating tooltip theme: {e}")
     
-    def update_message(self, message: str | Callable):
+    def update_message(self, message: str | Callable[..., Any]):
         """Update tooltip message."""
         self.message = message
         if hasattr(self, 'tooltip'):
@@ -157,7 +158,7 @@ class ThemedTooltip:
 
 
 # Tooltip creation utility functions
-def create_tooltip(widget, message: str | Callable, delay: float = 0.5, 
+def create_tooltip(widget, message: str | Callable[..., Any], delay: float = 0.5, 
                   follow: bool = False) -> ThemedTooltip:
     """
     Create a basic themed tooltip.
@@ -204,7 +205,7 @@ def create_validation_tooltip(widget, validation_msg: str, delay: float = 0.3) -
     return ThemedTooltip(widget, validation_msg, delay, 'validation', False)
 
 
-def create_status_tooltip(widget, status_func: Callable, delay: float = 0.2) -> ThemedTooltip:
+def create_status_tooltip(widget, status_func: Callable[..., Any], delay: float = 0.2) -> ThemedTooltip:
     """
     Create a status tooltip with dynamic content.
     
@@ -336,7 +337,7 @@ class TooltipTemplates:
 
 
 # Helper function to create info buttons with tooltips
-def create_info_button_with_tooltip(parent, help_text: str, **button_kwargs) -> tuple:
+def create_info_button_with_tooltip(parent, help_text: str, **button_kwargs) -> tuple[Any, ...]:
     """
     Create an info button with tooltip.
     

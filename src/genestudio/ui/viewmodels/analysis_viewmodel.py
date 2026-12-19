@@ -204,7 +204,7 @@ class AnalysisViewModel(BaseViewModel):
             self.update_state('analysis_parameters', default_params)
             self.update_state('parameter_errors', {})
     
-    def run_analysis(self, analysis_type_id: str, sequences: list, parameters: dict):
+    def run_analysis(self, analysis_type_id: str, sequences: list[Any], parameters: dict[str, Any]):
         """Run analysis on selected sequences."""
         self.log_action("run_analysis", {
             'type': analysis_type_id,
@@ -278,7 +278,7 @@ class AnalysisViewModel(BaseViewModel):
         # Execute analysis
         self.execute_async_operation("run_analysis", analysis_operation, on_success, on_error)
     
-    def _validate_parameters(self, analysis_type_id: str, parameters: dict) -> tuple[bool, dict]:
+    def _validate_parameters(self, analysis_type_id: str, parameters: dict[str, Any]) -> tuple[bool, dict[str, Any]]:
         """Validate analysis parameters."""
         analysis_types = self.get_state('analysis_types', [])
         analysis_type = None
@@ -356,7 +356,7 @@ class AnalysisViewModel(BaseViewModel):
         
         self.execute_async_operation("load_project", load_project_operation, on_success, on_error)
     
-    def get_analysis_summary(self) -> dict:
+    def get_analysis_summary(self) -> dict[str, Any]:
         """Get analysis summary information."""
         running = self.get_state('running_analyses', [])
         completed = self.get_state('completed_analyses', [])

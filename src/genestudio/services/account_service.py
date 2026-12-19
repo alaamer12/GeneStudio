@@ -8,6 +8,7 @@ database; audit events never contain secrets.
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Any
 
 from genestudio.auth import (
     AuditAction,
@@ -264,5 +265,5 @@ class AccountService:
                                    detail=f"switched to {username}")
         return result
 
-    def get_audit_events(self, limit: int = 100) -> list[dict]:
+    def get_audit_events(self, limit: int = 100) -> list[dict[str, Any]]:
         return self._repo.get_auth_events(limit=limit)

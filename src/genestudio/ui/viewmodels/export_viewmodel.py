@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from genestudio.services.export_service import EXPORT_FORMATS, EXPORT_KINDS, ExportService
 from genestudio.services.project_service import ProjectService
 from genestudio.services.session import get_session
@@ -67,7 +69,7 @@ class ExportViewModel(BaseViewModel):
     def toggle_option(self, key: str) -> None:
         self.update_state(key, not bool(self.state.get(key)))
 
-    def run_export(self) -> dict | None:
+    def run_export(self) -> dict[str, Any] | None:
         try:
             out_dir = self.state.get("output_dir") or None
             result = self._service.export(

@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Any
 
 from genestudio.types.brands import AccountId
 
@@ -38,7 +39,7 @@ class Account:
         if self.status not in ("active", "disabled"):
             raise ValueError("Status must be 'active' or 'disabled'")
 
-    def to_public_dict(self) -> dict:
+    def to_public_dict(self) -> dict[str, Any]:
         """Serialize for UI display - never exposes credential material."""
         return {
             "id": self.id,

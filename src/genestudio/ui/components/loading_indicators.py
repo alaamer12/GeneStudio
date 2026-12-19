@@ -4,6 +4,7 @@ import math
 import threading
 import time
 from collections.abc import Callable
+from typing import Any
 
 import customtkinter as ctk
 
@@ -180,7 +181,7 @@ class LoadingOverlay(ctk.CTkFrame):
     """Full-page loading overlay with cancellation support."""
     
     def __init__(self, parent, message: str = "Loading...", 
-                 cancellable: bool = False, on_cancel: Callable | None = None, **kwargs):
+                 cancellable: bool = False, on_cancel: Callable[..., Any] | None = None, **kwargs):
         super().__init__(parent, fg_color=("gray90", "gray10"), **kwargs)
         
         self.message = message
@@ -255,7 +256,7 @@ class ProgressDialog(ctk.CTkToplevel):
     """Progress dialog for long-running operations."""
     
     def __init__(self, parent, title: str = "Progress", message: str = "Processing...",
-                 cancellable: bool = False, on_cancel: Callable | None = None):
+                 cancellable: bool = False, on_cancel: Callable[..., Any] | None = None):
         super().__init__(parent)
         
         self.title(title)

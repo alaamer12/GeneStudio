@@ -13,7 +13,7 @@ from genestudio.ui.theme_manager import get_font
 class ErrorFallback(ctk.CTkFrame):
     """Fallback component displayed when an error occurs."""
     
-    def __init__(self, parent, error: Exception, on_retry: Callable | None = None, 
+    def __init__(self, parent, error: Exception, on_retry: Callable[..., Any] | None = None, 
                  context: str = "component", **kwargs):
         super().__init__(parent, **kwargs)
         
@@ -257,8 +257,8 @@ Stack Trace:
 class ErrorBoundary:
     """Error boundary that catches and handles component errors gracefully."""
     
-    def __init__(self, parent, content_func: Callable, fallback_func: Callable | None = None,
-                 on_retry: Callable | None = None, context: str = "component"):
+    def __init__(self, parent, content_func: Callable[..., Any], fallback_func: Callable[..., Any] | None = None,
+                 on_retry: Callable[..., Any] | None = None, context: str = "component"):
         self.parent = parent
         self.content_func = content_func
         self.fallback_func = fallback_func or self._default_fallback
@@ -266,7 +266,7 @@ class ErrorBoundary:
         self.context = context
         self.logger = get_logger(__name__)
         
-        self.current_widget = None
+        self.current_widget: ctk.CTkBaseClass | None = None
         
         # Initial render
         self.render()
@@ -309,7 +309,7 @@ class ErrorBoundary:
         # Re-render regardless of retry function
         self.render()
     
-    def update_content(self, new_content_func: Callable):
+    def update_content(self, new_content_func: Callable[..., Any]):
         """Update the content function and re-render."""
         self.content_func = new_content_func
         self.render()
@@ -319,8 +319,8 @@ class ErrorBoundary:
         return self.current_widget
 
 
-def with_error_boundary(content_func: Callable, parent, context: str = "component",
-                       on_retry: Callable | None = None) -> Any:
+def with_error_boundary(content_func: Callable[..., Any], parent, context: str = "component",
+                       on_retry: Callable[..., Any] | None = None) -> Any:
     """Decorator/wrapper function to wrap content with error boundary."""
     boundary = ErrorBoundary(
         parent=parent,

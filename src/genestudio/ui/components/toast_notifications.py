@@ -22,7 +22,7 @@ class Toast(ctk.CTkFrame):
     """Individual toast notification."""
     
     def __init__(self, parent, message: str, toast_type: ToastType, 
-                 duration: int | None = None, on_close: Callable | None = None,
+                 duration: int | None = None, on_close: Callable[..., Any] | None = None,
                  width: int = 320, height: int = 80):
         super().__init__(parent, corner_radius=8, width=width, height=height)
         
@@ -216,7 +216,7 @@ class Toast(ctk.CTkFrame):
         
         threading.Thread(target=animate, daemon=True).start()
     
-    def animate_out(self, callback: Callable | None = None):
+    def animate_out(self, callback: Callable[..., Any] | None = None):
         """Animate toast sliding out to right with smooth easing."""
         def animate():
             steps = 12

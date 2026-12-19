@@ -100,7 +100,7 @@ class HelpViewModel(BaseViewModel):
     def select_topic(self, topic_id: str) -> None:
         self.update_state("selected_topic", topic_id)
 
-    def get_topic(self, topic_id: str) -> dict | None:
+    def get_topic(self, topic_id: str) -> dict[str, Any] | None:
         return next((t for t in self.TOPICS if t["id"] == topic_id), None)
 
     # -- diagnostics ----------------------------------------------------------

@@ -140,7 +140,7 @@ class ChartCanvas(ctk.CTkFrame):
         bg = self.canvas.copy_from_bbox(self.ax.bbox)
         return bg, []
 
-    def blit_update(self, bg, artists: list | None = None) -> None:
+    def blit_update(self, bg, artists: list[Any] | None = None) -> None:
         if self._destroyed:
             return
         self.canvas.restore_region(bg)

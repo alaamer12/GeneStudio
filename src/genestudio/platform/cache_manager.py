@@ -466,7 +466,7 @@ class CachedFunction:
     def __init__(self, 
                  cache_manager: CacheManager,
                  ttl: int | None = None,
-                 key_func: Callable | None = None,
+                 key_func: Callable[..., Any] | None = None,
                  memory_only: bool = False):
         """
         Initialize cached function decorator.
@@ -482,7 +482,7 @@ class CachedFunction:
         self.key_func = key_func or self._default_key_func
         self.memory_only = memory_only
     
-    def __call__(self, func: Callable) -> Callable:
+    def __call__(self, func: Callable[..., Any]) -> Callable[..., Any]:
         """Decorate function with caching."""
         def wrapper(*args, **kwargs):
             # Generate cache key
@@ -507,7 +507,7 @@ class CachedFunction:
         
         return wrapper
     
-    def _default_key_func(self, func_name: str, args: tuple, kwargs: dict) -> str:
+    def _default_key_func(self, func_name: str, args: tuple[Any, ...], kwargs: dict[str, Any]) -> str:
         """Generate default cache key."""
         key_data = {
             'function': func_name,
@@ -538,7 +538,7 @@ def get_cache_manager() -> CacheManager:
 
 
 def cached(ttl: int | None = None, 
-          key_func: Callable | None = None,
+          key_func: Callable[..., Any] | None = None,
           memory_only: bool = False):
     """Decorator for caching function results."""
     cache_manager = get_cache_manager()

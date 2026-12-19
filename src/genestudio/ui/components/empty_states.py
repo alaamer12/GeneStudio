@@ -1,6 +1,7 @@
 """Empty state components with guidance messages and action buttons."""
 
 from collections.abc import Callable
+from typing import Any
 
 import customtkinter as ctk
 
@@ -13,9 +14,9 @@ class EmptyState(ctk.CTkFrame):
     def __init__(self, parent, icon: str = "📁", title: str = "No data available",
                  message: str = "There's nothing here yet.", 
                  action_text: str | None = None,
-                 action_callback: Callable | None = None,
+                 action_callback: Callable[..., Any] | None = None,
                  secondary_action_text: str | None = None,
-                 secondary_action_callback: Callable | None = None,
+                 secondary_action_callback: Callable[..., Any] | None = None,
                  **kwargs):
         super().__init__(parent, fg_color="transparent", **kwargs)
         
@@ -99,8 +100,8 @@ class EmptyState(ctk.CTkFrame):
 class EmptyDashboard(EmptyState):
     """Dashboard-specific empty state with project creation guidance."""
     
-    def __init__(self, parent, on_create_project: Callable | None = None,
-                 on_load_sample: Callable | None = None, **kwargs):
+    def __init__(self, parent, on_create_project: Callable[..., Any] | None = None,
+                 on_load_sample: Callable[..., Any] | None = None, **kwargs):
         super().__init__(
             parent,
             icon="🧬",
@@ -117,8 +118,8 @@ class EmptyDashboard(EmptyState):
 class EmptyProjects(EmptyState):
     """Projects page empty state."""
     
-    def __init__(self, parent, on_create_project: Callable | None = None,
-                 on_import_project: Callable | None = None, **kwargs):
+    def __init__(self, parent, on_create_project: Callable[..., Any] | None = None,
+                 on_import_project: Callable[..., Any] | None = None, **kwargs):
         super().__init__(
             parent,
             icon="📁",
@@ -135,8 +136,8 @@ class EmptyProjects(EmptyState):
 class EmptySequences(EmptyState):
     """Sequences empty state with import instructions."""
     
-    def __init__(self, parent, on_import_fasta: Callable | None = None,
-                 on_create_sequence: Callable | None = None, **kwargs):
+    def __init__(self, parent, on_import_fasta: Callable[..., Any] | None = None,
+                 on_create_sequence: Callable[..., Any] | None = None, **kwargs):
         super().__init__(
             parent,
             icon="🧬",
@@ -153,8 +154,8 @@ class EmptySequences(EmptyState):
 class EmptyAnalyses(EmptyState):
     """Analyses empty state with analysis suggestions."""
     
-    def __init__(self, parent, on_run_analysis: Callable | None = None,
-                 on_view_templates: Callable | None = None, **kwargs):
+    def __init__(self, parent, on_run_analysis: Callable[..., Any] | None = None,
+                 on_view_templates: Callable[..., Any] | None = None, **kwargs):
         super().__init__(
             parent,
             icon="🔬",
@@ -171,7 +172,7 @@ class EmptyAnalyses(EmptyState):
 class EmptyResults(EmptyState):
     """Analysis results empty state."""
     
-    def __init__(self, parent, on_run_analysis: Callable | None = None, **kwargs):
+    def __init__(self, parent, on_run_analysis: Callable[..., Any] | None = None, **kwargs):
         super().__init__(
             parent,
             icon="📊",
@@ -186,8 +187,8 @@ class EmptyResults(EmptyState):
 class EmptyReports(EmptyState):
     """Reports empty state."""
     
-    def __init__(self, parent, on_generate_report: Callable | None = None,
-                 on_view_templates: Callable | None = None, **kwargs):
+    def __init__(self, parent, on_generate_report: Callable[..., Any] | None = None,
+                 on_view_templates: Callable[..., Any] | None = None, **kwargs):
         super().__init__(
             parent,
             icon="📋",
@@ -204,8 +205,8 @@ class EmptyReports(EmptyState):
 class EmptySearch(EmptyState):
     """Search results empty state."""
     
-    def __init__(self, parent, search_term: str = "", on_clear_search: Callable | None = None,
-                 on_modify_search: Callable | None = None, **kwargs):
+    def __init__(self, parent, search_term: str = "", on_clear_search: Callable[..., Any] | None = None,
+                 on_modify_search: Callable[..., Any] | None = None, **kwargs):
         message = f"No results found for '{search_term}'" if search_term else "No search results"
         suggestion = "Try different keywords or check your spelling." if search_term else "Enter a search term to find items."
         
@@ -225,8 +226,8 @@ class EmptySearch(EmptyState):
 class EmptyWorkspace(EmptyState):
     """Workspace empty state."""
     
-    def __init__(self, parent, on_open_file: Callable | None = None,
-                 on_create_file: Callable | None = None, **kwargs):
+    def __init__(self, parent, on_open_file: Callable[..., Any] | None = None,
+                 on_create_file: Callable[..., Any] | None = None, **kwargs):
         super().__init__(
             parent,
             icon="📝",
@@ -243,8 +244,8 @@ class EmptyWorkspace(EmptyState):
 class EmptyVisualization(EmptyState):
     """Visualization empty state."""
     
-    def __init__(self, parent, on_load_data: Callable | None = None,
-                 on_select_visualization: Callable | None = None, **kwargs):
+    def __init__(self, parent, on_load_data: Callable[..., Any] | None = None,
+                 on_select_visualization: Callable[..., Any] | None = None, **kwargs):
         super().__init__(
             parent,
             icon="📈",
@@ -261,7 +262,7 @@ class EmptyVisualization(EmptyState):
 class EmptyActivity(EmptyState):
     """Activity feed empty state."""
     
-    def __init__(self, parent, on_start_working: Callable | None = None, **kwargs):
+    def __init__(self, parent, on_start_working: Callable[..., Any] | None = None, **kwargs):
         super().__init__(
             parent,
             icon="📝",
@@ -277,7 +278,7 @@ class EmptySettings(EmptyState):
     """Settings empty state (for specific setting categories)."""
     
     def __init__(self, parent, category: str = "settings", 
-                 on_reset_defaults: Callable | None = None, **kwargs):
+                 on_reset_defaults: Callable[..., Any] | None = None, **kwargs):
         super().__init__(
             parent,
             icon="⚙️",
@@ -293,8 +294,8 @@ class EmptyError(EmptyState):
     """Error state for when data loading fails."""
     
     def __init__(self, parent, error_message: str = "Failed to load data",
-                 on_retry: Callable | None = None,
-                 on_report_issue: Callable | None = None, **kwargs):
+                 on_retry: Callable[..., Any] | None = None,
+                 on_report_issue: Callable[..., Any] | None = None, **kwargs):
         super().__init__(
             parent,
             icon="⚠️",

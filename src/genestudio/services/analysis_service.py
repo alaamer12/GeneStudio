@@ -82,7 +82,7 @@ class AnalysisService(BaseService[Analysis, AnalysisId]):
         except Exception as e:
             return self.handle_unexpected_error(e, "execute_analysis")
     
-    def run_analysis(self, analysis_type_id: str, sequences: list, parameters: dict) -> tuple[bool, Any]:
+    def run_analysis(self, analysis_type_id: str, sequences: list[Any], parameters: dict[str, Any]) -> tuple[bool, Any]:
         """Run an ad-hoc analysis over in-memory sequences (UI quick-run path).
 
         Unlike create_analysis/execute_analysis this does not persist an

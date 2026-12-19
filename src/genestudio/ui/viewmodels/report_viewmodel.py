@@ -51,7 +51,7 @@ class ReportViewModel(BaseViewModel):
     # -- commands -----------------------------------------------------------
 
     def generate(self, template: str, fmt: str | None = None,
-                 project_id: int | None = None) -> dict | None:
+                 project_id: int | None = None) -> dict[str, Any] | None:
         fmt = fmt or self.state.get("selected_format", "html")
         if fmt not in REPORT_FORMATS:
             self.set_error(f"unsupported format {fmt!r}", "generate")

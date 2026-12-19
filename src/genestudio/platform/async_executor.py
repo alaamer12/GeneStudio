@@ -387,7 +387,7 @@ class AsyncExecutor:
             
             return cancelled
     
-    def get_active_tasks(self) -> dict:
+    def get_active_tasks(self) -> dict[str, Any]:
         """Get information about active tasks."""
         with self._tasks_lock:
             active_info = {}

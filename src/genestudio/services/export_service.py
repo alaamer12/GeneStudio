@@ -10,6 +10,7 @@ import csv
 import io
 import json
 from pathlib import Path
+from typing import Any
 
 from genestudio.persistence.repositories.analysis_repository import AnalysisRepository
 from genestudio.persistence.repositories.export_repository import ExportRepository
@@ -51,7 +52,7 @@ class ExportService:
 
     # -- data collection ----------------------------------------------------
 
-    def _collect(self, kind: str, source_id: ProjectId | SequenceId | None) -> tuple[list[dict], str]:
+    def _collect(self, kind: str, source_id: ProjectId | SequenceId | None) -> tuple[list[dict[str, Any]], str]:
         """Return (rows, suggested_basename)."""
         _exp, project_repo, seq_repo, analysis_repo = self._repos()
         if kind == "sequences":
@@ -110,7 +111,7 @@ class ExportService:
     # -- writers ------------------------------------------------------------
 
     @staticmethod
-    def _write_fasta(rows: list[dict], meta: bool) -> bytes:
+    def _write_fasta(rows: list[dict[str, Any]], meta: bool) -> bytes:
         out = io.StringIO()
         for r in rows:
             header = r.get("header") or f"sequence_{r.get('id', '')}"
@@ -125,7 +126,7 @@ class ExportService:
         return out.getvalue().encode("utf-8")
 
     @staticmethod
-    def _write_csv(rows: list[dict]) -> bytes:
+    def _write_csv(rows: list[dict[str, Any]]) -> bytes:
         if not rows:
             return b""
         buf = io.StringIO()
@@ -139,11 +140,11 @@ class ExportService:
         return buf.getvalue().encode("utf-8")
 
     @staticmethod
-    def _write_json(rows: list[dict]) -> bytes:
+    def _write_json(rows: list[dict[str, Any]]) -> bytes:
         return json.dumps(rows, indent=2, default=str).encode("utf-8")
 
     @staticmethod
-    def _write_xlsx(rows: list[dict]) -> bytes:
+    def _write_xlsx(rows: list[dict[str, Any]]) -> bytes:
         from openpyxl import Workbook
 
         wb = Workbook()
@@ -166,7 +167,7 @@ class ExportService:
     def export(self, kind: str, fmt: str = "fasta",
                source_id: ProjectId | SequenceId | None = None,
                include_metadata: bool = True,
-               output_dir: str | Path | None = None) -> dict:
+               output_dir: str | Path | None = None) -> dict[str, Any]:
         """Run an export; returns {path, kind, format, rows}."""
         if kind not in EXPORT_KINDS:
             raise ValueError(f"unsupported export kind {kind!r}")
@@ -213,9 +214,9 @@ class ExportService:
         return {"id": row["id"], "path": str(path), "kind": kind,
                 "format": fmt, "rows": len(rows)}
 
-    def list_exports(self, limit: int = 50) -> list[dict]:
+    def list_exports(self, limit: int = 50) -> list[dict[str, Any]]:
         repo, *_ = self._repos()
-        rows: list[dict] = repo.list({"limit": limit})
+        rows: list[dict[str, Any]] = repo.list({"limit": limit})
         return rows
 
     def open_export(self, export_id: int) -> bool:

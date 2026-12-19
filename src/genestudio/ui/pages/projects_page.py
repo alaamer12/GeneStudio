@@ -256,7 +256,7 @@ class ProjectsPage(ctk.CTkFrame):
             on_import_project=self._handle_import_project
         ).pack(fill="both", expand=True)
     
-    def _show_projects_grid(self, projects: list):
+    def _show_projects_grid(self, projects: list[Any]):
         """Show projects in a grid layout."""
         # Clear content
         for widget in self.content_frame.winfo_children():
@@ -451,7 +451,7 @@ class ProjectsPage(ctk.CTkFrame):
         elif key == 'show_edit_dialog' and value:
             self._show_edit_project_dialog()
     
-    def _update_projects_display(self, projects: list):
+    def _update_projects_display(self, projects: list[Any]):
         """Update the projects display."""
         from genestudio.ui.components import set_footer_info
         set_footer_info(f"{len(projects)} project(s)" if projects else "No project loaded")
@@ -478,7 +478,7 @@ class ProjectsPage(ctk.CTkFrame):
             on_confirm=lambda: self.viewmodel.delete_project(project.id, confirmed=True)
         )
     
-    def _show_bulk_deletion_confirmation(self, projects: list):
+    def _show_bulk_deletion_confirmation(self, projects: list[Any]):
         """Show bulk deletion confirmation."""
         project_names = [p.name for p in projects[:3]]  # Show first 3 names
         if len(projects) > 3:
@@ -573,7 +573,7 @@ class ProjectsPage(ctk.CTkFrame):
         """Toggle project selection."""
         self.viewmodel.toggle_project_selection(project_id)
     
-    def handle_navigation_context(self, context: dict) -> None:
+    def handle_navigation_context(self, context: dict[str, Any]) -> None:
         """Deep-link entry point (search results, notifications)."""
         if context.get("action") == "open_project" and context.get("id"):
             self.viewmodel.select_project(context["id"])

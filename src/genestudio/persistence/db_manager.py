@@ -63,7 +63,7 @@ class DatabaseManager:
             
             return self._connection_pool[thread_id]
     
-    def execute_query(self, query: str, params: tuple = ()) -> list[dict[str, Any]]:
+    def execute_query(self, query: str, params: tuple[Any, ...] = ()) -> list[dict[str, Any]]:
         """Execute a query and return results as list of dictionaries."""
         context = ErrorContext(
             operation="database_query",
@@ -94,7 +94,7 @@ class DatabaseManager:
             get_error_handler().handle_error(db_error, context, suppress=False)
             raise db_error from e
     
-    def execute_transaction(self, operations: list[Callable]) -> bool:
+    def execute_transaction(self, operations: list[Callable[..., Any]]) -> bool:
         """Execute multiple operations in a transaction."""
         conn = self.get_connection()
         try:

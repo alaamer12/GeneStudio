@@ -171,7 +171,7 @@ class AuthRepository(BaseRepository[Account, AccountId]):
             (next_id, account_id, action, detail[:500], 1 if success else 0),
         )
 
-    def get_auth_events(self, account_id: AccountId | None = None, limit: int = 100) -> builtins.list[dict]:
+    def get_auth_events(self, account_id: AccountId | None = None, limit: int = 100) -> builtins.list[dict[str, Any]]:
         if account_id is None:
             rows = self._execute_query(
                 "SELECT * FROM auth_audit_log ORDER BY timestamp DESC LIMIT ?",

@@ -145,11 +145,11 @@ class InteractivePlotCanvas(ctk.CTkFrame):
         self.ax.grid(self.plot_config['grid'], alpha=0.3)
         self.canvas.draw()
     
-    def set_update_callback(self, callback: Callable):
+    def set_update_callback(self, callback: Callable[..., Any]):
         """Set callback for real-time updates."""
         self.update_callback = callback
     
-    def set_selection_callback(self, callback: Callable):
+    def set_selection_callback(self, callback: Callable[..., Any]):
         """Set callback for point selection."""
         self.selection_callback = callback
     

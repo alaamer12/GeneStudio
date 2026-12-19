@@ -9,6 +9,7 @@ from typing import Any
 
 import numpy as np
 
+from genestudio.domain.sequence_model_enhanced import Sequence
 from genestudio.persistence.repositories.analysis_repository import AnalysisRepository
 from genestudio.persistence.repositories.sequence_repository import SequenceRepository
 from genestudio.platform.logger import get_logger
@@ -16,7 +17,7 @@ from genestudio.services.base_service import BaseService, ServiceError, Validati
 from genestudio.types.brands import AccountId, AnalysisId, ProjectId, SequenceId
 
 
-class VisualizationService(BaseService):
+class VisualizationService(BaseService[Sequence, SequenceId]):
     """Service for visualization data binding and plot management."""
     
     def __init__(self, account_id: AccountId | None = None):
@@ -80,7 +81,7 @@ class VisualizationService(BaseService):
         
         return self.execute_with_logging(operation, "create_plot_configuration")
     
-    def bind_real_time_data(self, plot_id: str, update_callback: Callable) -> tuple[bool, str]:
+    def bind_real_time_data(self, plot_id: str, update_callback: Callable[..., Any]) -> tuple[bool, str]:
         """Bind real-time data updates to a plot."""
         try:
             if plot_id not in self._data_bindings:
@@ -541,7 +542,7 @@ class VisualizationService(BaseService):
         else:
             raise ValidationError(f"Unknown data generator: {data_generator}")
     
-    def _process_line_data(self, source_data: list[dict], config: dict) -> dict[str, Any]:
+    def _process_line_data(self, source_data: list[dict[str, Any]], config: dict[str, Any]) -> dict[str, Any]:
         """Process data for line/area plots."""
         if not source_data:
             raise ValidationError("No data sources provided")
@@ -569,7 +570,7 @@ class VisualizationService(BaseService):
         
         return result
     
-    def _process_bar_data(self, source_data: list[dict], config: dict) -> dict[str, Any]:
+    def _process_bar_data(self, source_data: list[dict[str, Any]], config: dict[str, Any]) -> dict[str, Any]:
         """Process data for bar charts."""
         if not source_data:
             raise ValidationError("No data sources provided")
@@ -584,7 +585,7 @@ class VisualizationService(BaseService):
             'ylabel': primary_data.get('ylabel', 'Value')
         }
     
-    def _process_scatter_data(self, source_data: list[dict], config: dict) -> dict[str, Any]:
+    def _process_scatter_data(self, source_data: list[dict[str, Any]], config: dict[str, Any]) -> dict[str, Any]:
         """Process data for scatter plots."""
         if not source_data:
             raise ValidationError("No data sources provided")
@@ -599,7 +600,7 @@ class VisualizationService(BaseService):
             'ylabel': primary_data.get('ylabel', 'Y')
         }
     
-    def _process_heatmap_data(self, source_data: list[dict], config: dict) -> dict[str, Any]:
+    def _process_heatmap_data(self, source_data: list[dict[str, Any]], config: dict[str, Any]) -> dict[str, Any]:
         """Process data for heatmaps."""
         if not source_data:
             raise ValidationError("No data sources provided")
@@ -627,7 +628,7 @@ class VisualizationService(BaseService):
             'title': primary_data.get('title', 'Heatmap')
         }
     
-    def _process_pie_data(self, source_data: list[dict], config: dict) -> dict[str, Any]:
+    def _process_pie_data(self, source_data: list[dict[str, Any]], config: dict[str, Any]) -> dict[str, Any]:
         """Process data for pie/donut charts."""
         if not source_data:
             raise ValidationError("No data sources provided")
@@ -640,7 +641,7 @@ class VisualizationService(BaseService):
             'title': primary_data.get('title', 'Pie Chart')
         }
     
-    def _process_3d_data(self, source_data: list[dict], config: dict) -> dict[str, Any]:
+    def _process_3d_data(self, source_data: list[dict[str, Any]], config: dict[str, Any]) -> dict[str, Any]:
         """Process data for 3D plots."""
         if not source_data:
             raise ValidationError("No data sources provided")
@@ -700,7 +701,7 @@ class VisualizationService(BaseService):
         
         return stats
     
-    def _export_plot_image(self, plot_config: dict, plot_data: dict, 
+    def _export_plot_image(self, plot_config: dict[str, Any], plot_data: dict[str, Any], 
                           output_file: Path, format_type: str, 
                           resolution: tuple[int, int], dpi: int) -> str:
         """Export plot as image file."""

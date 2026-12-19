@@ -148,7 +148,7 @@ def cleanup_temp_files(user_profile: str | None = None, max_age_days: int = 7) -
                         file_path.unlink()
 
 
-def get_directory_info(user_profile: str | None = None) -> dict:
+def get_directory_info(user_profile: str | None = None) -> dict[str, Any]:
     """
     Get information about all application directories.
     

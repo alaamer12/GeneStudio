@@ -95,7 +95,7 @@ class Setting:
         # Validate the new value
         self._validate_value()
     
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         """Convert setting to dictionary."""
         return {
             'key': self.key,
@@ -106,7 +106,7 @@ class Setting:
         }
     
     @classmethod
-    def from_dict(cls, data: dict) -> 'Setting':
+    def from_dict(cls, data: dict[str, Any]) -> 'Setting':
         """Create setting from dictionary."""
         return cls(**data)
     

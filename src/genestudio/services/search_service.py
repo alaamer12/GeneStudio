@@ -21,7 +21,7 @@ from genestudio.types.brands import (
 )
 
 
-class SearchService(BaseService):
+class SearchService(BaseService[Any, Any]):
     """Service for search operations with query processing and result ranking."""
     
     def __init__(self, account_id: AccountId | None = None):

@@ -11,10 +11,10 @@ from genestudio.persistence.repositories.base_repository import (
 )
 
 
-class ExportRepository(BaseRepository[dict, int]):
+class ExportRepository(BaseRepository[dict[str, Any], int]):
     """Row access for ``exports``; rows scoped by ``account_id``."""
 
-    def _account_scope(self, alias: str = "") -> tuple[str, tuple]:
+    def _account_scope(self, alias: str = "") -> tuple[str, tuple[Any, ...]]:
         prefix = f"{alias}." if alias else ""
         if self.account_id is None:
             return f"{prefix}account_id IS NULL", ()
@@ -23,7 +23,7 @@ class ExportRepository(BaseRepository[dict, int]):
             (self.account_id,),
         )
 
-    def create(self, entity: dict) -> dict:
+    def create(self, entity: dict[str, Any]) -> dict[str, Any]:
         try:
             conn = self.db_manager.get_connection()
             next_id = (conn.execute(
@@ -47,7 +47,7 @@ class ExportRepository(BaseRepository[dict, int]):
             self.logger.error(f"Failed to create export record: {e}")
             raise RepositoryError(f"Failed to create export record: {e}") from e
 
-    def get_by_id(self, entity_id: int) -> dict | None:
+    def get_by_id(self, entity_id: int) -> dict[str, Any] | None:
         frag, params = self._account_scope()
         rows = self._execute_query(
             f"SELECT * FROM exports WHERE id = ?{(' AND ' + frag) if frag else ''}",
@@ -55,7 +55,7 @@ class ExportRepository(BaseRepository[dict, int]):
         )
         return rows[0] if rows else None
 
-    def update(self, entity: dict) -> bool:
+    def update(self, entity: dict[str, Any]) -> bool:
         raise NotImplementedError("Export records are immutable")
 
     def delete(self, entity_id: int) -> bool:
@@ -66,7 +66,7 @@ class ExportRepository(BaseRepository[dict, int]):
         )
         return True
 
-    def list(self, filters: dict[str, Any] | None = None) -> builtins.list[dict]:
+    def list(self, filters: dict[str, Any] | None = None) -> builtins.list[dict[str, Any]]:
         filters = dict(filters or {})
         limit = filters.pop("limit", 50)
 

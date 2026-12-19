@@ -459,7 +459,7 @@ def handle_error(error: Exception, context: ErrorContext | None = None,
 def with_error_handling(operation: str | None = None, component: str | None = None,
                        suppress: bool = False, reraise: bool = True):
     """Decorator for automatic error handling."""
-    def decorator(func: Callable) -> Callable:
+    def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
         @functools.wraps(func)
         def wrapper(*args, **kwargs):
             context = ErrorContext(
@@ -479,7 +479,7 @@ def with_error_handling(operation: str | None = None, component: str | None = No
     return decorator
 
 
-def safe_execute(func: Callable, *args, default=None, 
+def safe_execute(func: Callable[..., Any], *args, default=None, 
                 context: ErrorContext | None = None, **kwargs) -> tuple[bool, Any]:
     """Safely execute a function with error handling."""
     try:
@@ -546,7 +546,7 @@ def validate_memory_usage(current_usage: int, max_usage: int,
         )
 
 
-def handle_network_error_silently(func: Callable, *args, **kwargs) -> Any | None:
+def handle_network_error_silently(func: Callable[..., Any], *args, **kwargs) -> Any | None:
     """Handle network errors silently for non-critical operations."""
     try:
         return func(*args, **kwargs)

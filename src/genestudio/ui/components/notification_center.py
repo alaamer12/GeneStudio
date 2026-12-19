@@ -1,5 +1,7 @@
 """Notification center dropdown anchored to the header bell."""
 
+from typing import Any
+
 import customtkinter as ctk
 
 from genestudio.services.notification_service import NotificationService
@@ -106,7 +108,7 @@ class NotificationCenter:
         for item in items:
             self._notification_row(scroll, item)
 
-    def _notification_row(self, parent, item: dict) -> None:
+    def _notification_row(self, parent, item: dict[str, Any]) -> None:
         row = ctk.CTkFrame(parent, fg_color="transparent")
         row.pack(fill="x", pady=2)
 
@@ -134,7 +136,7 @@ class NotificationCenter:
                 command=lambda i=item: self._mark_one(i),
             ).pack(side="right", padx=2)
 
-    def _mark_one(self, item: dict) -> None:
+    def _mark_one(self, item: dict[str, Any]) -> None:
         try:
             self.service.mark_read(item["id"])
         finally:

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from genestudio.persistence.repositories.notification_repository import (
     NotificationRepository,
 )
@@ -31,7 +33,7 @@ class NotificationService:
         """Repos are cheap; resolve scope lazily so sign-in retargets them."""
         return NotificationRepository(self._scope_id)
 
-    def notify(self, title: str, body: str = "", kind: str = "info") -> dict:
+    def notify(self, title: str, body: str = "", kind: str = "info") -> dict[str, Any]:
         if kind not in self.KINDS:
             kind = "info"
         return self._effective_repo().create(
@@ -40,7 +42,7 @@ class NotificationService:
         )
 
     def list_notifications(self, limit: int = 50,
-                           unread_only: bool = False) -> list[dict]:
+                           unread_only: bool = False) -> list[dict[str, Any]]:
         return self._effective_repo().list(
             {"limit": limit, "unread_only": unread_only}
         )

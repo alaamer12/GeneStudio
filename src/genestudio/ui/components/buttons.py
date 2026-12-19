@@ -1,5 +1,7 @@
 """Custom button components."""
 
+from typing import Any
+
 import customtkinter as ctk
 
 
@@ -71,7 +73,7 @@ class IconButton(ctk.CTkButton):
 class ButtonGroup(ctk.CTkFrame):
     """Group of related buttons."""
     
-    def __init__(self, parent, buttons: list, **kwargs):
+    def __init__(self, parent, buttons: list[Any], **kwargs):
         super().__init__(parent, fg_color="transparent", **kwargs)
         
         for _i, btn_config in enumerate(buttons):

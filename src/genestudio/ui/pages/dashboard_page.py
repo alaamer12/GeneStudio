@@ -218,7 +218,7 @@ class DashboardPage(ctk.CTkFrame):
         elif key == 'error_load_dashboard' and value:
             self._show_error_state(value)
     
-    def _update_statistics(self, stats: dict):
+    def _update_statistics(self, stats: dict[str, Any]):
         """Update statistics cards with real data."""
         if not stats:
             return
@@ -298,7 +298,7 @@ class DashboardPage(ctk.CTkFrame):
                 lambda cfg=config, val=value: f"{cfg['title']}: {val}\n\n{cfg['tooltip']}"
             )
     
-    def _update_activity(self, activity: list):
+    def _update_activity(self, activity: list[Any]):
         """Update recent activity section."""
         # Clear activity frame content (keep header)
         for widget in self.activity_frame.winfo_children():
@@ -321,7 +321,7 @@ class DashboardPage(ctk.CTkFrame):
             for item in activity[:5]:  # Show top 5 items
                 self._create_activity_item(activity_list, item)
     
-    def _create_activity_item(self, parent, item: dict):
+    def _create_activity_item(self, parent, item: dict[str, Any]):
         """Create an activity item widget."""
         item_frame = ctk.CTkFrame(parent)
         item_frame.pack(fill="x", pady=5)
@@ -453,7 +453,7 @@ class DashboardPage(ctk.CTkFrame):
                 tooltip_text = action_tooltips.get(action_id, action.get('description', ''))
                 create_tooltip(action_card, tooltip_text)
     
-    def _handle_quick_action(self, action: dict):
+    def _handle_quick_action(self, action: dict[str, Any]):
         """Handle quick action button clicks."""
         action_id = action.get('id')
         if action_id:

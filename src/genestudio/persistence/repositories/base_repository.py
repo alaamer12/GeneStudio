@@ -33,7 +33,7 @@ class BaseRepository(ABC, Generic[T, IdT]):
         self.account_id = account_id
         self.logger = logging.getLogger(self.__class__.__name__)
     
-    def _account_scope(self, alias: str = "") -> tuple[str, tuple]:
+    def _account_scope(self, alias: str = "") -> tuple[str, tuple[Any, ...]]:
         """Return SQL fragment + params scoping rows to this account.
 
         Includes legacy NULL-owner rows so pre-auth data stays reachable
@@ -47,7 +47,7 @@ class BaseRepository(ABC, Generic[T, IdT]):
             (self.account_id,),
         )
 
-    def _scope_and(self, alias: str = "") -> tuple[str, tuple]:
+    def _scope_and(self, alias: str = "") -> tuple[str, tuple[Any, ...]]:
         """`` AND (<scope>)`` fragment + params for appending to a WHERE clause.
 
         Returns ``("", ())`` when the repository is unscoped (legacy mode).
@@ -58,8 +58,8 @@ class BaseRepository(ABC, Generic[T, IdT]):
         return f" AND ({fragment})", params
 
     def _merge_scope(
-        self, where_clause: str, params: tuple
-    ) -> tuple[str, tuple]:
+        self, where_clause: str, params: tuple[Any, ...]
+    ) -> tuple[str, tuple[Any, ...]]:
         """Merge the account scope into an existing WHERE clause + params.
 
         ``where_clause`` is either ``""`` or starts with ``" WHERE "``
@@ -116,7 +116,7 @@ class BaseRepository(ABC, Generic[T, IdT]):
             self.logger.error(f"Error counting entities: {e}")
             return 0
     
-    def _execute_query(self, query: str, params: tuple = ()) -> builtins.list[dict[str, Any]]:
+    def _execute_query(self, query: str, params: tuple[Any, ...] = ()) -> builtins.list[dict[str, Any]]:
         """Execute a database query safely."""
         try:
             return self.db_manager.execute_query(query, params)
@@ -127,7 +127,7 @@ class BaseRepository(ABC, Generic[T, IdT]):
             self.logger.error(f"Unexpected error in query: {query}, params: {params}, error: {e}")
             raise RepositoryError(f"Unexpected database error: {e}") from e
     
-    def _execute_transaction(self, operations: builtins.list[Callable]) -> bool:
+    def _execute_transaction(self, operations: builtins.list[Callable[..., Any]]) -> bool:
         """Execute multiple operations in a transaction."""
         try:
             return self.db_manager.execute_transaction(operations)
@@ -138,7 +138,7 @@ class BaseRepository(ABC, Generic[T, IdT]):
             self.logger.error(f"Unexpected error in transaction: {e}")
             raise RepositoryError(f"Unexpected transaction error: {e}") from e
     
-    def _build_where_clause(self, filters: dict[str, Any] | None) -> tuple[str, tuple]:
+    def _build_where_clause(self, filters: dict[str, Any] | None) -> tuple[str, tuple[Any, ...]]:
         """Build WHERE clause from filters."""
         if not filters:
             return "", ()

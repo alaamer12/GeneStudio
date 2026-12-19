@@ -1,6 +1,7 @@
 """Reports page - template-driven report generation and history."""
 
 import contextlib
+from typing import Any
 
 import customtkinter as ctk
 
@@ -23,7 +24,7 @@ class ReportsPage(ctk.CTkFrame):
         super().__init__(parent, fg_color="transparent")
         self.viewmodel = ReportViewModel()
         self.viewmodel.add_observer(self._on_viewmodel_update)
-        self._report_rows: dict[int, dict] = {}
+        self._report_rows: dict[int, dict[str, Any]] = {}
 
         self._create_header()
         self._create_templates()

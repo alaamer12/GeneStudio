@@ -168,11 +168,11 @@ class Enhanced3DVisualization(ctk.CTkFrame):
         """Configure interactive features."""
         self.interaction_config.update(config)
     
-    def set_selection_callback(self, callback: Callable):
+    def set_selection_callback(self, callback: Callable[..., Any]):
         """Set callback for element selection."""
         self.selection_callback = callback
     
-    def set_update_callback(self, callback: Callable):
+    def set_update_callback(self, callback: Callable[..., Any]):
         """Set callback for updates."""
         self.update_callback = callback
     

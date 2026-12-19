@@ -13,7 +13,7 @@ class BaseViewModel:
     def __init__(self):
         """Initialize base ViewModel."""
         self.logger = get_logger(self.__class__.__name__)
-        self._observers: list[Callable] = []
+        self._observers: list[Callable[..., Any]] = []
         self._state: dict[str, Any] = {}
         self._loading_states: dict[str, bool] = {}
         
@@ -101,9 +101,9 @@ class BaseViewModel:
             return bool(self.get_state(f'error_{operation}'))
         return bool(self.get_state('error'))
     
-    def execute_async_operation(self, operation_name: str, operation_func: Callable,
-                               on_success: Callable | None = None,
-                               on_error: Callable | None = None) -> None:
+    def execute_async_operation(self, operation_name: str, operation_func: Callable[..., Any],
+                               on_success: Callable[..., Any] | None = None,
+                               on_error: Callable[..., Any] | None = None) -> None:
         """Execute an async operation with loading and error handling."""
         from genestudio.platform.async_executor import AsyncExecutor
         
@@ -121,13 +121,13 @@ class BaseViewModel:
         
         AsyncExecutor.run_async(operation_func, success_handler, error_handler)
     
-    def _handle_success(self, operation_name: str, result: Any, on_success: Callable | None):
+    def _handle_success(self, operation_name: str, result: Any, on_success: Callable[..., Any] | None):
         """Handle successful operation completion on main thread."""
         self.set_loading(operation_name, False)
         if on_success:
             on_success(result)
     
-    def _handle_error(self, operation_name: str, error: Exception, on_error: Callable | None):
+    def _handle_error(self, operation_name: str, error: Exception, on_error: Callable[..., Any] | None):
         """Handle operation error on main thread."""
         self.set_loading(operation_name, False)
         error_message = str(error)
@@ -136,7 +136,7 @@ class BaseViewModel:
         if on_error:
             on_error(error)
     
-    def _schedule_ui_update(self, callback: Callable):
+    def _schedule_ui_update(self, callback: Callable[..., Any]):
         """Schedule a callback to run on the main UI thread."""
         try:
             # Try to find the main window and use its after method
@@ -154,7 +154,7 @@ class BaseViewModel:
             # Fallback to direct call
             callback()
     
-    def validate_input(self, data: dict[str, Any], rules: dict[str, Callable]) -> tuple[bool, dict[str, str]]:
+    def validate_input(self, data: dict[str, Any], rules: dict[str, Callable[..., Any]]) -> tuple[bool, dict[str, str]]:
         """Validate input data against rules."""
         errors = {}
         

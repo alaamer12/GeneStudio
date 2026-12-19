@@ -14,13 +14,13 @@ class DataTable(ctk.CTkFrame):
     selection and double-click callbacks receive positional row indices.
     """
     
-    def __init__(self, parent, columns: list, column_widths: list[int] | None = None,
+    def __init__(self, parent, columns: list[Any], column_widths: list[int] | None = None,
                  show_scrollbar: bool = True, **kwargs):
         super().__init__(parent, **kwargs)
         
         self._row_data: dict[str, dict[str, Any]] = {}
-        self._selection_callbacks: list = []
-        self._double_click_callbacks: list = []
+        self._selection_callbacks: list[Any] = []
+        self._double_click_callbacks: list[Any] = []
         
         # Create treeview
         self.tree = ttk.Treeview(
@@ -56,7 +56,7 @@ class DataTable(ctk.CTkFrame):
         self.tree.bind("<<TreeviewSelect>>", self._on_tree_select)
         self.tree.bind("<Double-1>", self._on_tree_double_click)
         
-    def add_row(self, values: list, data: dict[str, Any] | None = None):
+    def add_row(self, values: list[Any], data: dict[str, Any] | None = None):
         """Add a row to the table. ``data`` is retrievable via get_row_data."""
         item = self.tree.insert("", "end", values=values)
         if data is not None:

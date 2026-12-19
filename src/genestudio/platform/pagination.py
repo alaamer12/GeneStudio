@@ -378,7 +378,7 @@ class DebounceManager:
     
     def debounce(self, 
                 key: str, 
-                func: Callable, 
+                func: Callable[..., Any], 
                 delay: float = 0.3,
                 *args, **kwargs):
         """
@@ -426,7 +426,7 @@ class DebounceManager:
 _debounce_manager = DebounceManager()
 
 
-def debounce_call(key: str, func: Callable, delay: float = 0.3, *args, **kwargs):
+def debounce_call(key: str, func: Callable[..., Any], delay: float = 0.3, *args, **kwargs):
     """Convenience function for debouncing calls."""
     _debounce_manager.debounce(key, func, delay, *args, **kwargs)
 

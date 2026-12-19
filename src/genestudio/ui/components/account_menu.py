@@ -1,5 +1,7 @@
 """Account dropdown menu anchored to the header profile button."""
 
+from typing import Any
+
 import customtkinter as ctk
 
 from genestudio.ui.components.auth_dialog import (
@@ -145,7 +147,7 @@ class AccountMenu:
         self._close()
         RecoveryResetDialog(self.parent.winfo_toplevel(), self.viewmodel)
 
-    def _switch_account(self, account: dict) -> None:
+    def _switch_account(self, account: dict[str, Any]) -> None:
         self._close()
         SwitchAccountDialog(
             self.parent.winfo_toplevel(), self.viewmodel,

@@ -1,6 +1,7 @@
 """Enterprise main window with multi-page navigation."""
 
 import contextlib
+from typing import Any
 
 import customtkinter as ctk
 
@@ -199,7 +200,7 @@ class MainWindowPro(ctk.CTk):
         # Save last active page
         self.window_state_manager.save_last_page(page_id)
     
-    def _on_search_result(self, navigation_info: dict):
+    def _on_search_result(self, navigation_info: dict[str, Any]):
         """Handle search result selection."""
         page = navigation_info.get('page')
         action = navigation_info.get('action')

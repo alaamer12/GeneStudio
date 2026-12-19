@@ -16,9 +16,9 @@ from genestudio.ui.viewmodels.search_viewmodel import SearchViewModel
 class Header(ctk.CTkFrame):
     """Professional header bar with breadcrumbs and actions."""
     
-    def __init__(self, parent, on_search_result: Callable | None = None,
+    def __init__(self, parent, on_search_result: Callable[..., Any] | None = None,
                  account_viewmodel: AccountViewModel | None = None,
-                 on_account_changed: Callable | None = None):
+                 on_account_changed: Callable[..., Any] | None = None):
         """Initialize header."""
         super().__init__(parent, height=60, corner_radius=0)
         

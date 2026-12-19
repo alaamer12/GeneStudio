@@ -147,7 +147,7 @@ class AnalysisPage(ctk.CTkFrame):
                 value.name if value else "No project loaded"
             )
     
-    def _update_analysis_types(self, analysis_types: list[dict]):
+    def _update_analysis_types(self, analysis_types: list[dict[str, Any]]):
         """Update sidebar with available analysis types."""
         # Clear current buttons
         for widget in self.analysis_buttons_frame.winfo_children():
@@ -206,11 +206,11 @@ class AnalysisPage(ctk.CTkFrame):
             tooltip_text = analysis_tooltips.get(analysis_id, analysis_type.get('description', 'Click to select this analysis type'))
             create_tooltip(button, tooltip_text)
     
-    def _select_analysis_type(self, analysis_type: dict):
+    def _select_analysis_type(self, analysis_type: dict[str, Any]):
         """Select an analysis type."""
         self.viewmodel.select_analysis_type(analysis_type['id'])
     
-    def _update_selected_analysis(self, analysis_type: dict | None):
+    def _update_selected_analysis(self, analysis_type: dict[str, Any] | None):
         """Update main area with selected analysis configuration."""
         if analysis_type is None:
             self._show_empty_analysis_state()
@@ -223,7 +223,7 @@ class AnalysisPage(ctk.CTkFrame):
         # Create analysis configuration interface
         self._create_analysis_interface(analysis_type)
     
-    def _create_analysis_interface(self, analysis_type: dict):
+    def _create_analysis_interface(self, analysis_type: dict[str, Any]):
         """Create interface for configuring and running analysis."""
         # Header
         header_frame = ctk.CTkFrame(self.main_area, fg_color="transparent")
@@ -336,7 +336,7 @@ class AnalysisPage(ctk.CTkFrame):
                     f"Click to include this sequence in the analysis."
                 )
     
-    def _create_parameter_configuration(self, analysis_type: dict):
+    def _create_parameter_configuration(self, analysis_type: dict[str, Any]):
         """Create parameter configuration interface."""
         params_frame = ctk.CTkFrame(self.main_area)
         params_frame.pack(fill="x", padx=20, pady=(0, 20))
@@ -376,7 +376,7 @@ class AnalysisPage(ctk.CTkFrame):
         for param in parameters:
             self._create_parameter_widget(params_frame, param)
     
-    def _create_parameter_widget(self, parent, param: dict):
+    def _create_parameter_widget(self, parent, param: dict[str, Any]):
         """Create a widget for a single parameter."""
         param_frame = ctk.CTkFrame(parent, fg_color="transparent")
         param_frame.pack(fill="x", padx=20, pady=5)
@@ -617,7 +617,7 @@ class AnalysisPage(ctk.CTkFrame):
             
             show_error("Parameter errors:\n" + "\n".join(error_messages))
     
-    def _update_running_analyses(self, running_analyses: list):
+    def _update_running_analyses(self, running_analyses: list[Any]):
         """Update display of running analyses."""
         progress_bar = self.progress_bar
         if progress_bar is None:
@@ -639,7 +639,7 @@ class AnalysisPage(ctk.CTkFrame):
             if hasattr(self, 'run_button'):
                 self.run_button.configure(text="▶️ Run Analysis", state="normal")
     
-    def _update_results_display(self, results: dict | None):
+    def _update_results_display(self, results: dict[str, Any] | None):
         """Update results display."""
         if results is None:
             self._update_results_text("Results will appear here after running analysis...")
@@ -655,7 +655,7 @@ class AnalysisPage(ctk.CTkFrame):
         self.results_text.insert("1.0", text)
         self.results_text.configure(state="disabled")
     
-    def _format_results(self, results: dict) -> str:
+    def _format_results(self, results: dict[str, Any]) -> str:
         """Format analysis results for display."""
         formatted = "Analysis Results\n"
         formatted += "=" * 50 + "\n\n"
@@ -762,7 +762,7 @@ class AnalysisPage(ctk.CTkFrame):
         """Set the current project for analysis operations."""
         self.viewmodel.set_current_project(project_id)
     
-    def handle_navigation_context(self, context: dict) -> None:
+    def handle_navigation_context(self, context: dict[str, Any]) -> None:
         """Deep-link entry point (search results, notifications)."""
         if context.get("project_id"):
             self.viewmodel.set_current_project(context["project_id"])

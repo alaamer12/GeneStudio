@@ -2,6 +2,7 @@
 
 
 import contextlib
+from typing import Any
 
 import customtkinter as ctk
 
@@ -16,7 +17,7 @@ class SkeletonBase(ctk.CTkFrame):
         self.shimmer_active = True
         self.shimmer_position = 0.0
         self.shimmer_direction = 1
-        self.animation_id = None
+        self.animation_id: str | None = None
         
         # Colors for shimmer effect
         self.base_color = "#2b2b2b"
@@ -79,12 +80,12 @@ class SkeletonBase(ctk.CTkFrame):
         # Animation completely disabled to prevent widget destruction errors
         return
     
-    def _hex_to_rgb(self, hex_color: str) -> tuple:
+    def _hex_to_rgb(self, hex_color: str) -> tuple[Any, ...]:
         """Convert hex color to RGB tuple."""
         hex_color = hex_color.lstrip('#')
         return tuple(int(hex_color[i:i+2], 16) for i in (0, 2, 4))
     
-    def _rgb_to_hex(self, rgb: tuple) -> str:
+    def _rgb_to_hex(self, rgb: tuple[Any, ...]) -> str:
         """Convert RGB tuple to hex color."""
         return f"#{rgb[0]:02x}{rgb[1]:02x}{rgb[2]:02x}"
 

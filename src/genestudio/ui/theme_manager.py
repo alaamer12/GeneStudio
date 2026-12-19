@@ -144,7 +144,7 @@ class ThemeManager:
         
         self._initialized = True
         self._config = ThemeConfig()
-        self._observers: list[Callable] = []
+        self._observers: list[Callable[..., Any]] = []
         self._font_cache: dict[str, tuple[str, int, str]] = {}
         self._color_cache: dict[str, tuple[str, str]] = {}
         self._settings_service = None
@@ -206,12 +206,12 @@ class ThemeManager:
         self._font_cache.clear()
         self._color_cache.clear()
     
-    def add_observer(self, callback: Callable):
+    def add_observer(self, callback: Callable[..., Any]):
         """Add observer for theme changes."""
         if callback not in self._observers:
             self._observers.append(callback)
     
-    def remove_observer(self, callback: Callable):
+    def remove_observer(self, callback: Callable[..., Any]):
         """Remove observer for theme changes."""
         if callback in self._observers:
             self._observers.remove(callback)

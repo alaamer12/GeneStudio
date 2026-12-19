@@ -1,6 +1,7 @@
 """Confirmation dialogs for destructive actions."""
 
 from collections.abc import Callable
+from typing import Any
 
 import customtkinter as ctk
 
@@ -13,8 +14,8 @@ class ConfirmDialog(ctk.CTkToplevel):
     def __init__(self, parent, title: str = "Confirm Action", 
                  message: str = "Are you sure you want to continue?",
                  confirm_text: str = "Confirm", cancel_text: str = "Cancel",
-                 on_confirm: Callable | None = None, 
-                 on_cancel: Callable | None = None,
+                 on_confirm: Callable[..., Any] | None = None, 
+                 on_cancel: Callable[..., Any] | None = None,
                  destructive: bool = False, **kwargs):
         super().__init__(parent, **kwargs)
         
@@ -164,7 +165,7 @@ class DestructiveActionDialog(ConfirmDialog):
                  message: str = "This action cannot be undone.",
                  item_name: str | None = None,
                  confirm_text: str = "Delete", 
-                 on_confirm: Callable | None = None, **kwargs):
+                 on_confirm: Callable[..., Any] | None = None, **kwargs):
         
         # Customize message if item name provided
         if item_name:
@@ -186,9 +187,9 @@ class SaveChangesDialog(ConfirmDialog):
     """Dialog for unsaved changes confirmation."""
     
     def __init__(self, parent, filename: str | None = None,
-                 on_save: Callable | None = None,
-                 on_dont_save: Callable | None = None,
-                 on_cancel: Callable | None = None, **kwargs):
+                 on_save: Callable[..., Any] | None = None,
+                 on_dont_save: Callable[..., Any] | None = None,
+                 on_cancel: Callable[..., Any] | None = None, **kwargs):
         
         # Customize message based on filename
         if filename:
@@ -251,7 +252,7 @@ class InputDialog(ctk.CTkToplevel):
                  placeholder: str = "",
                  validator: Callable[[str], tuple[bool, str]] | None = None,
                  on_confirm: Callable[[str], None] | None = None,
-                 on_cancel: Callable | None = None, **kwargs):
+                 on_cancel: Callable[..., Any] | None = None, **kwargs):
         super().__init__(parent, **kwargs)
         
         self.title(title)
