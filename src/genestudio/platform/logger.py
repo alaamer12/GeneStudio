@@ -12,7 +12,7 @@ from typing import Any
 class StructuredFormatter(logging.Formatter):
     """Custom formatter for structured logging."""
     
-    def format(self, record):
+    def format(self, record: Any) -> Any:
         """Format log record with structured data."""
         log_data = {
             'timestamp': datetime.fromtimestamp(record.created).isoformat(),
@@ -53,7 +53,7 @@ class LoggerManager:
         backup_count: int = 5,
         console_output: bool = True,
         structured_format: bool = False
-    ):
+    ) -> None:
         """
         Set up application logging.
         
@@ -138,8 +138,8 @@ class LoggerManager:
         logger: logging.Logger,
         operation: str,
         duration: float | None = None,
-        **kwargs
-    ):
+        **kwargs: Any
+    ) -> None:
         """Log an operation with structured data."""
         extra: dict[str, Any] = {'operation': operation}
         if duration is not None:
@@ -153,8 +153,8 @@ class LoggerManager:
         logger: logging.Logger,
         error: Exception,
         operation: str | None = None,
-        **kwargs
-    ):
+        **kwargs: Any
+    ) -> None:
         """Log an error with structured data."""
         extra = {}
         if operation:
@@ -171,18 +171,18 @@ def get_logger(name: str) -> logging.Logger:
     return LoggerManager.get_logger(name)
 
 
-def setup_logging(**kwargs):
+def setup_logging(**kwargs: Any) -> None:
     """Set up logging with default configuration."""
     LoggerManager.setup_logging(**kwargs)
 
 
-def log_operation(operation: str, duration: float | None = None, **kwargs):
+def log_operation(operation: str, duration: float | None = None, **kwargs: Any) -> None:
     """Log an operation."""
     logger = logging.getLogger('genestudio.operations')
     LoggerManager.log_operation(logger, operation, duration, **kwargs)
 
 
-def log_error(error: Exception, operation: str | None = None, **kwargs):
+def log_error(error: Exception, operation: str | None = None, **kwargs: Any) -> None:
     """Log an error."""
     logger = logging.getLogger('genestudio.errors')
     LoggerManager.log_error(logger, error, operation, **kwargs)

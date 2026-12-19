@@ -19,7 +19,7 @@ from genestudio.types.brands import (
 class AnalysisRepository(BaseRepository[Analysis, AnalysisId]):
     """Repository for analysis data access operations."""
     
-    def __init__(self, account_id: AccountId | None = None):
+    def __init__(self, account_id: AccountId | None = None) -> None:
         """Initialize analysis repository scoped to ``account_id``."""
         super().__init__(account_id)
         self.results_dir = Path("data/analyses")
@@ -371,7 +371,7 @@ class AnalysisRepository(BaseRepository[Analysis, AnalysisId]):
             self.logger.error(f"Failed to load results file {file_path}: {e}")
             raise RepositoryError(f"Failed to load results file: {e}") from e
     
-    def _delete_results_file(self, file_path: str):
+    def _delete_results_file(self, file_path: str) -> None:
         """Delete results file."""
         try:
             path = Path(file_path)
@@ -381,7 +381,7 @@ class AnalysisRepository(BaseRepository[Analysis, AnalysisId]):
         except Exception as e:
             self.logger.warning(f"Failed to delete results file {file_path}: {e}")
     
-    def _log_activity(self, action: str, entity_type: str, entity_id: int, description: str):
+    def _log_activity(self, action: str, entity_type: str, entity_id: int, description: str) -> None:
         """Log activity for audit trail."""
         try:
             # Get next ID for activity log

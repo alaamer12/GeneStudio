@@ -19,7 +19,7 @@ from genestudio.ui.viewmodels.base_viewmodel import BaseViewModel
 class WorkspaceViewModel(BaseViewModel):
     """ViewModel for workspace page with file operations and sequence editing."""
     
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize workspace ViewModel."""
         super().__init__()
         self._account_id = get_session().account_id
@@ -31,7 +31,7 @@ class WorkspaceViewModel(BaseViewModel):
         # Initialize workspace state
         self._initialize_workspace_state()
     
-    def _initialize_workspace_state(self):
+    def _initialize_workspace_state(self) -> None:
         """Initialize workspace-specific state."""
         self.update_state('current_project', None, notify=False)
         self.update_state('sequences', [], notify=False)
@@ -54,7 +54,7 @@ class WorkspaceViewModel(BaseViewModel):
         
         pid = make_project_id(project_id)
 
-        def load_project_operation():
+        def load_project_operation() -> Any:
             # Get project
             success, project = self.project_service.get_project(pid)
             if not success:
@@ -67,7 +67,7 @@ class WorkspaceViewModel(BaseViewModel):
 
             return project, sequences
         
-        def on_success(result):
+        def on_success(result: Any) -> None:
             project, sequences = result
             self.update_state('current_project', project)
             self.update_state('sequences', sequences)
@@ -79,7 +79,7 @@ class WorkspaceViewModel(BaseViewModel):
                 self.update_state('sequence_content', '')
                 self.update_state('sequence_header', '')
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             try:
                 from genestudio.ui.components.toast_notifications import show_error
                 show_error(f"Failed to load project: {error}")
@@ -95,7 +95,7 @@ class WorkspaceViewModel(BaseViewModel):
         
         self.log_action("browse_files", {'path': path})
         
-        def browse_operation():
+        def browse_operation() -> Any:
             try:
                 path_obj = Path(path)
                 if not path_obj.exists():
@@ -140,12 +140,12 @@ class WorkspaceViewModel(BaseViewModel):
             except Exception as e:
                 raise Exception(f"Failed to browse directory: {e}") from e
         
-        def on_success(result):
+        def on_success(result: Any) -> None:
             current_path, files = result
             self.update_state('file_browser_path', current_path)
             self.update_state('file_browser_files', files)
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             try:
                 from genestudio.ui.components.toast_notifications import show_error
                 show_error(str(error))
@@ -187,7 +187,7 @@ class WorkspaceViewModel(BaseViewModel):
 
         self.log_action("import_fasta_files", {'count': len(file_paths), 'project_id': project_id})
         
-        def import_operation():
+        def import_operation() -> Any:
             imported_sequences: list[Sequence] = []
             total_files = len(file_paths)
             pid = make_project_id(project_id)
@@ -213,7 +213,7 @@ class WorkspaceViewModel(BaseViewModel):
             
             return imported_sequences
         
-        def on_success(imported_sequences):
+        def on_success(imported_sequences: Any) -> None:
             # Update sequences list
             current_sequences = self.get_state('sequences', [])
             current_sequences.extend(imported_sequences)
@@ -231,7 +231,7 @@ class WorkspaceViewModel(BaseViewModel):
             except ImportError:
                 pass
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             self.update_state('import_progress', 0)
             self.update_state('show_import_dialog', False)
             
@@ -247,7 +247,7 @@ class WorkspaceViewModel(BaseViewModel):
         """Load a sequence for viewing/editing."""
         self.log_action("load_sequence", {'sequence_id': sequence_id})
         
-        def load_operation():
+        def load_operation() -> Any:
             sid = make_sequence_id(sequence_id)
             success, sequence = self.sequence_service.get_sequence(sid)
             if not success or not isinstance(sequence, Sequence):
@@ -256,7 +256,7 @@ class WorkspaceViewModel(BaseViewModel):
             # Sequence content lives on the model itself
             return sequence, sequence.sequence
         
-        def on_success(result):
+        def on_success(result: Any) -> None:
             sequence, content = result
             self.update_state('current_sequence', sequence)
             self.update_state('sequence_content', content)
@@ -264,7 +264,7 @@ class WorkspaceViewModel(BaseViewModel):
             self.update_state('editor_mode', 'view')
             self.update_state('has_unsaved_changes', False)
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             try:
                 from genestudio.ui.components.toast_notifications import show_error
                 show_error(f"Failed to load sequence: {error}")
@@ -342,7 +342,7 @@ class WorkspaceViewModel(BaseViewModel):
             'content_length': len(content)
         })
         
-        def save_operation():
+        def save_operation() -> Any:
             # Update sequence data
             current_sequence.header = header.strip()
             current_sequence.sequence = content.strip()
@@ -373,7 +373,7 @@ class WorkspaceViewModel(BaseViewModel):
                 
                 return updated_sequence, 'updated'
         
-        def on_success(result):
+        def on_success(result: Any) -> None:
             saved_sequence, action = result
             
             # Update state
@@ -402,7 +402,7 @@ class WorkspaceViewModel(BaseViewModel):
             except ImportError:
                 pass
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             try:
                 from genestudio.ui.components.toast_notifications import show_error
                 show_error(f"Failed to save sequence: {error}")
@@ -462,13 +462,13 @@ class WorkspaceViewModel(BaseViewModel):
             self.update_state('pending_sequence_deletion', sequence)
             return
         
-        def delete_operation():
+        def delete_operation() -> Any:
             success, result = self.sequence_service.delete_sequence(make_sequence_id(sequence_id))
             if not success:
                 raise Exception(result)
             return result
         
-        def on_success(result):
+        def on_success(result: Any) -> None:
             # Remove from sequences list
             current_sequences = self.get_state('sequences', [])
             current_sequences = [s for s in current_sequences if s.id != sequence_id]
@@ -491,7 +491,7 @@ class WorkspaceViewModel(BaseViewModel):
             except ImportError:
                 pass
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             self.update_state('pending_sequence_deletion', None)
             
             try:
@@ -510,7 +510,7 @@ class WorkspaceViewModel(BaseViewModel):
         
         self.log_action("export_sequence", {'sequence_id': sequence_id, 'path': file_path})
         
-        def export_operation():
+        def export_operation() -> Any:
             success, result = self.sequence_service.export_sequences_to_fasta(
                 [make_sequence_id(sequence_id)], file_path
             )
@@ -518,14 +518,14 @@ class WorkspaceViewModel(BaseViewModel):
                 raise Exception(result)
             return result
         
-        def on_success(result):
+        def on_success(result: Any) -> None:
             try:
                 from genestudio.ui.components.toast_notifications import show_success
                 show_success(f"Sequence exported to {file_path}")
             except ImportError:
                 pass
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             try:
                 from genestudio.ui.components.toast_notifications import show_error
                 show_error(f"Export failed: {error}")

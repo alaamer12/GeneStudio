@@ -15,7 +15,7 @@ class SettingsRepository(BaseRepository[Setting, int]):
     ``0`` = global/app-level, otherwise the owning account id (SRS FR-7.6).
     """
 
-    def __init__(self, account_id: AccountId | None = None):
+    def __init__(self, account_id: AccountId | None = None) -> None:
         super().__init__(account_id)
         # settings.account_id column: 0 = global scope, else the account id
         self._scope = int(account_id) if account_id is not None else 0
@@ -310,7 +310,7 @@ class SettingsRepository(BaseRepository[Setting, int]):
             self.logger.error(f"Failed to import settings: {e}")
             raise RepositoryError(f"Failed to import settings: {e}") from e
     
-    def _log_activity(self, action: str, entity_type: str, entity_id: int | None, description: str):
+    def _log_activity(self, action: str, entity_type: str, entity_id: int | None, description: str) -> None:
         """Log activity for audit trail."""
         try:
             # Get next ID for activity log

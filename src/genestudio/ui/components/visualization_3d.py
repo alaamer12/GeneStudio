@@ -14,7 +14,7 @@ from genestudio.ui.theme_manager import get_font
 class Enhanced3DVisualization(ctk.CTkFrame):
     """Enhanced 3D visualization component with interactive controls."""
     
-    def __init__(self, parent, **kwargs):
+    def __init__(self, parent: Any, **kwargs: Any) -> None:
         super().__init__(parent, **kwargs)
         
         # Configuration
@@ -26,12 +26,12 @@ class Enhanced3DVisualization(ctk.CTkFrame):
         }
         
         # Data storage
-        self.plot_data = {}
-        self.selected_elements = []
+        self.plot_data: dict[str, Any] = {}
+        self.selected_elements: list[Any] = []
         
         # Callbacks
-        self.selection_callback = None
-        self.update_callback = None
+        self.selection_callback: Callable[..., Any] | None = None
+        self.update_callback: Callable[..., Any] | None = None
         
         # Figure/canvas/animation lifecycle owned by the chart engine
         # (decision 0001); aliases keep the legacy attribute API.
@@ -52,14 +52,14 @@ class Enhanced3DVisualization(ctk.CTkFrame):
         self.animation_active = False
         self._rot_anim_id: str | None = None
 
-    def destroy(self):
+    def destroy(self) -> None:
         """Stop rotation tween and tear down the engine-owned figure."""
         chart = getattr(self, "chart", None)
         if chart is not None:
             chart.close()
         super().destroy()
     
-    def _create_control_buttons(self):
+    def _create_control_buttons(self) -> None:
         """Create 3D control buttons."""
         # Rotation controls
         ctk.CTkLabel(
@@ -159,24 +159,24 @@ class Enhanced3DVisualization(ctk.CTkFrame):
         )
         self.export_btn.pack(side="right", padx=2)
     
-    def _connect_events(self):
+    def _connect_events(self) -> None:
         """Connect matplotlib events."""
         self.canvas.mpl_connect('button_press_event', self._on_click)
         self.canvas.mpl_connect('motion_notify_event', self._on_hover)
     
-    def configure_interactions(self, config: dict[str, Any]):
+    def configure_interactions(self, config: dict[str, Any]) -> None:
         """Configure interactive features."""
         self.interaction_config.update(config)
     
-    def set_selection_callback(self, callback: Callable[..., Any]):
+    def set_selection_callback(self, callback: Callable[..., Any]) -> None:
         """Set callback for element selection."""
         self.selection_callback = callback
     
-    def set_update_callback(self, callback: Callable[..., Any]):
+    def set_update_callback(self, callback: Callable[..., Any]) -> None:
         """Set callback for updates."""
         self.update_callback = callback
     
-    def plot_3d_scatter(self, x_data, y_data, z_data, title="", **kwargs):
+    def plot_3d_scatter(self, x_data: Any, y_data: Any, z_data: Any, title: Any = "", **kwargs: Any) -> Any:
         """Create enhanced 3D scatter plot."""
         self.ax.clear()
         
@@ -203,7 +203,7 @@ class Enhanced3DVisualization(ctk.CTkFrame):
         
         return scatter
     
-    def plot_3d_surface(self, x_data, y_data, z_data, title="", **kwargs):
+    def plot_3d_surface(self, x_data: Any, y_data: Any, z_data: Any, title: Any = "", **kwargs: Any) -> Any:
         """Create enhanced 3D surface plot."""
         self.ax.clear()
         
@@ -237,7 +237,7 @@ class Enhanced3DVisualization(ctk.CTkFrame):
         
         return surface
     
-    def plot_graph_3d(self, nodes, edges, title="Graph Visualization", **kwargs):
+    def plot_graph_3d(self, nodes: Any, edges: Any, title: Any = "Graph Visualization", **kwargs: Any) -> Any:
         """Plot enhanced 3D graph visualization."""
         self.ax.clear()
         
@@ -296,7 +296,7 @@ class Enhanced3DVisualization(ctk.CTkFrame):
         
         return node_scatter, edge_lines
     
-    def plot_3d_wireframe(self, x_data, y_data, z_data, title="", **kwargs):
+    def plot_3d_wireframe(self, x_data: Any, y_data: Any, z_data: Any, title: Any = "", **kwargs: Any) -> Any:
         """Create 3D wireframe plot."""
         self.ax.clear()
         
@@ -322,7 +322,7 @@ class Enhanced3DVisualization(ctk.CTkFrame):
         
         return wireframe
     
-    def update_3d_data(self, new_data: dict[str, Any]):
+    def update_3d_data(self, new_data: dict[str, Any]) -> None:
         """Update 3D plot with new data (for real-time updates)."""
         plot_type = new_data.get('type', self.plot_data.get('type', '3d_scatter'))
         
@@ -351,7 +351,7 @@ class Enhanced3DVisualization(ctk.CTkFrame):
         if self.update_callback:
             self.update_callback(new_data)
     
-    def _apply_3d_styling(self, title: str):
+    def _apply_3d_styling(self, title: str) -> None:
         """Apply consistent 3D styling."""
         self.ax.set_title(title, fontsize=14, fontweight='bold', pad=20)
         self.ax.set_xlabel('X', fontsize=12)
@@ -371,7 +371,7 @@ class Enhanced3DVisualization(ctk.CTkFrame):
         self.ax.yaxis.pane.set_alpha(0.1)
         self.ax.zaxis.pane.set_alpha(0.1)
     
-    def _rotate_view(self, axis: str, angle: float):
+    def _rotate_view(self, axis: str, angle: float) -> None:
         """Rotate the 3D view around specified axis."""
         current_elev = self.ax.elev
         current_azim = self.ax.azim
@@ -386,7 +386,7 @@ class Enhanced3DVisualization(ctk.CTkFrame):
         
         self.canvas.draw()
     
-    def _set_view_preset(self, preset: str):
+    def _set_view_preset(self, preset: str) -> None:
         """Set predefined view angles."""
         if preset == 'top':
             self.ax.view_init(elev=90, azim=0)
@@ -399,7 +399,7 @@ class Enhanced3DVisualization(ctk.CTkFrame):
         
         self.canvas.draw()
     
-    def _toggle_animation(self):
+    def _toggle_animation(self) -> None:
         """Toggle automatic rotation animation."""
         self.animation_active = not self.animation_active
 
@@ -414,7 +414,7 @@ class Enhanced3DVisualization(ctk.CTkFrame):
                 self.chart.scheduler.cancel(self._rot_anim_id, "user-stop")
                 self._rot_anim_id = None
 
-    def _start_animation(self):
+    def _start_animation(self) -> None:
         """Start rotation animation via the engine tween scheduler."""
         if not self.animation_active:
             return
@@ -431,12 +431,12 @@ class Enhanced3DVisualization(ctk.CTkFrame):
             on_done=next_revolution, chart_name="3d-rotation",
         )
     
-    def _reset_view(self):
+    def _reset_view(self) -> None:
         """Reset view to default."""
         self.ax.view_init(elev=30, azim=45)
         self.canvas.draw()
     
-    def _export_3d_plot(self):
+    def _export_3d_plot(self) -> None:
         """Export 3D plot to file."""
         from tkinter import filedialog
         
@@ -453,7 +453,7 @@ class Enhanced3DVisualization(ctk.CTkFrame):
         if filename:
             self.figure.savefig(filename, dpi=300, bbox_inches='tight')
     
-    def _on_click(self, event):
+    def _on_click(self, event: Any) -> None:
         """Handle mouse click events for 3D selection."""
         if not self.interaction_config['selection_enabled'] or event.inaxes != self.ax:
             return
@@ -479,7 +479,7 @@ class Enhanced3DVisualization(ctk.CTkFrame):
                     if selected_node and self.selection_callback:
                         self.selection_callback(selected_node)
     
-    def _on_hover(self, event):
+    def _on_hover(self, event: Any) -> None:
         """Handle mouse hover events - annotate the nearest graph node."""
         annot = getattr(self, '_hover_annot', None)
         if annot is not None:
@@ -516,7 +516,7 @@ class Enhanced3DVisualization(ctk.CTkFrame):
         )
         self.canvas.draw_idle()
     
-    def clear(self):
+    def clear(self) -> None:
         """Clear the 3D plot."""
         self.ax.clear()
         self.plot_data = {}

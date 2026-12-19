@@ -15,7 +15,7 @@ class Setting:
     category: str = "general"  # appearance, preferences, advanced
     account_id: int = 0  # 0 = global/app-level scope
     
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         """Validate setting data after initialization."""
         self.validate()
     

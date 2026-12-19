@@ -11,13 +11,13 @@ from __future__ import annotations
 import os
 import sys
 from pathlib import Path
-from typing import BinaryIO
+from typing import Any, BinaryIO
 
 
 class SingleInstanceLock:
     """Holds an OS file lock for the process lifetime."""
 
-    def __init__(self, lock_path: Path):
+    def __init__(self, lock_path: Path) -> None:
         self._lock_path = lock_path
         self._handle: BinaryIO | None = None
 
@@ -71,7 +71,7 @@ class SingleInstanceLock:
             raise RuntimeError("Another instance holds the lock")
         return self
 
-    def __exit__(self, *exc) -> None:
+    def __exit__(self, *exc: Any) -> None:
         self.release()
 
 

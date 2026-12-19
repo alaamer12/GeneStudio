@@ -5,6 +5,8 @@ All chart classes delegate figure/canvas/animation lifecycle to
 initial draw-in via the engine's tween scheduler.
 """
 
+from typing import Any
+
 import customtkinter as ctk
 import numpy as np
 from matplotlib.patches import Wedge
@@ -19,7 +21,7 @@ def _text_color(dark: bool) -> str:
     return "#dddddd" if dark else "#333333"
 
 
-def _fractions(values) -> np.ndarray | None:
+def _fractions(values: Any) -> np.ndarray | None:
     arr: np.ndarray = np.asarray(values, dtype=float)
     total: float = float(arr.sum())
     if arr.size == 0 or total <= 0:
@@ -30,7 +32,7 @@ def _fractions(values) -> np.ndarray | None:
 class _BaseChart(ctk.CTkFrame):
     """Shared plumbing: owns a ChartCanvas and redraw entry point."""
 
-    def __init__(self, parent, figsize=(6, 6), **kwargs):
+    def __init__(self, parent: Any, figsize: Any = (6, 6), **kwargs: Any) -> None:
         super().__init__(parent, **kwargs)
         self.chart = ChartCanvas(self, figsize=figsize, toolbar=True)
         self.chart.pack(fill="both", expand=True)
@@ -39,17 +41,17 @@ class _BaseChart(ctk.CTkFrame):
         self.ax = self.chart.ax
         self.canvas = self.chart.canvas
 
-    def redraw(self):
+    def redraw(self) -> None:
         self.chart.redraw()
 
 
 class PieChart(_BaseChart):
     """Pie chart component with draw-in animation."""
 
-    def __init__(self, parent, **kwargs):
+    def __init__(self, parent: Any, **kwargs: Any) -> None:
         super().__init__(parent, figsize=(6, 6), **kwargs)
 
-    def plot(self, labels, values, title=""):
+    def plot(self, labels: Any, values: Any, title: Any = "") -> None:
         """Create pie chart animated wedge-by-wedge."""
         fractions = _fractions(values)
         if fractions is None:
@@ -86,10 +88,10 @@ class PieChart(_BaseChart):
 class DonutChart(_BaseChart):
     """Donut chart component with draw-in animation."""
 
-    def __init__(self, parent, **kwargs):
+    def __init__(self, parent: Any, **kwargs: Any) -> None:
         super().__init__(parent, figsize=(6, 6), **kwargs)
 
-    def plot(self, labels, values, title=""):
+    def plot(self, labels: Any, values: Any, title: Any = "") -> None:
         """Create donut chart animated sweep."""
         fractions = _fractions(values)
         if fractions is None:
@@ -126,10 +128,10 @@ class DonutChart(_BaseChart):
 class AreaChart(_BaseChart):
     """Area chart component with left-to-right draw-in + hover."""
 
-    def __init__(self, parent, **kwargs):
+    def __init__(self, parent: Any, **kwargs: Any) -> None:
         super().__init__(parent, figsize=(8, 6), **kwargs)
 
-    def plot(self, x_data, y_data, title="", xlabel="", ylabel=""):
+    def plot(self, x_data: Any, y_data: Any, title: Any = "", xlabel: Any = "", ylabel: Any = "") -> None:
         """Create area chart animated left-to-right."""
         x = np.asarray(x_data, dtype=float)
         y = np.asarray(y_data, dtype=float)

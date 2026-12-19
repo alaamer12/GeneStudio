@@ -10,7 +10,11 @@ from typing import Any
 
 import duckdb
 
-from genestudio.domain.error_handling import DatabaseError, ErrorContext, get_error_handler
+from genestudio.domain.error_handling import DatabaseError as DatabaseError
+from genestudio.domain.error_handling import (
+    ErrorContext,
+    get_error_handler,
+)
 
 
 class DatabaseManager:
@@ -19,7 +23,7 @@ class DatabaseManager:
     _instance = None
     _lock = threading.Lock()
     
-    def __new__(cls):
+    def __new__(cls) -> Any:
         """Singleton pattern for database manager."""
         if cls._instance is None:
             with cls._lock:
@@ -27,7 +31,7 @@ class DatabaseManager:
                     cls._instance = super().__new__(cls)
         return cls._instance
     
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize database manager."""
         if hasattr(self, '_initialized'):
             return
@@ -191,7 +195,7 @@ class DatabaseManager:
             self.logger.error(f"Database backup failed: {e}")
             return False
     
-    def close_all_connections(self):
+    def close_all_connections(self) -> None:
         """Close all connections in the pool."""
         with self._pool_lock:
             for thread_id, conn in self._connection_pool.items():

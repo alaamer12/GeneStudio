@@ -16,7 +16,7 @@ from genestudio.platform.single_instance import acquire_single_instance
 from genestudio.ui.shell.main_window import MainWindowPro
 
 
-def main():
+def main() -> None:
     """Main entry point for GeneStudio Pro application."""
     # Single-instance guard: DuckDB is single-writer; a second instance must
     # not open the same database file.

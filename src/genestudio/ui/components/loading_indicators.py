@@ -14,7 +14,7 @@ from genestudio.ui.theme_manager import get_font
 class LinearProgress(ctk.CTkProgressBar):
     """Enhanced progress bar for determinate and indeterminate operations."""
     
-    def __init__(self, parent, mode: str = "determinate", **kwargs):
+    def __init__(self, parent: Any, mode: str = "determinate", **kwargs: Any) -> None:
         super().__init__(parent, **kwargs)
         
         self.mode = mode
@@ -32,7 +32,7 @@ class LinearProgress(ctk.CTkProgressBar):
         if mode == "indeterminate":
             self.start_indeterminate()
     
-    def set_mode(self, mode: str):
+    def set_mode(self, mode: str) -> None:
         """Change the progress bar mode."""
         if self.mode == "indeterminate" and mode == "determinate":
             self.stop_indeterminate()
@@ -41,19 +41,19 @@ class LinearProgress(ctk.CTkProgressBar):
         
         self.mode = mode
     
-    def start_indeterminate(self):
+    def start_indeterminate(self) -> None:
         """Start indeterminate animation."""
         if not self.indeterminate_active:
             self.indeterminate_active = True
             self.animation_thread = threading.Thread(target=self._animate_indeterminate, daemon=True)
             self.animation_thread.start()
     
-    def stop_indeterminate(self):
+    def stop_indeterminate(self) -> None:
         """Stop indeterminate animation."""
         self.indeterminate_active = False
         self.set(0)
     
-    def _animate_indeterminate(self):
+    def _animate_indeterminate(self) -> None:
         """Animate indeterminate progress."""
         while self.indeterminate_active:
             try:
@@ -74,12 +74,12 @@ class LinearProgress(ctk.CTkProgressBar):
             except Exception:
                 break
     
-    def set_progress(self, value: float, text: str | None = None):
+    def set_progress(self, value: float, text: str | None = None) -> None:
         """Set progress value with optional text update."""
         if self.mode == "determinate":
             self.set(max(0.0, min(1.0, value)))
     
-    def destroy(self):
+    def destroy(self) -> None:
         """Clean up animation when destroying."""
         self.stop_indeterminate()
         super().destroy()
@@ -88,7 +88,7 @@ class LinearProgress(ctk.CTkProgressBar):
 class CircularProgress(ctk.CTkFrame):
     """Circular progress indicator."""
     
-    def __init__(self, parent, size: int = 40, **kwargs):
+    def __init__(self, parent: Any, size: int = 40, **kwargs: Any) -> None:
         super().__init__(parent, width=size, height=size, fg_color="transparent", **kwargs)
         
         self.size = size
@@ -116,23 +116,23 @@ class CircularProgress(ctk.CTkFrame):
         else:
             return "#f0f0f0"
     
-    def _on_configure(self, event):
+    def _on_configure(self, event: Any) -> None:
         """Handle configuration changes."""
         self.canvas.configure(bg=self._get_appearance_mode_color())
     
-    def start(self):
+    def start(self) -> None:
         """Start the circular animation."""
         if not self.active:
             self.active = True
             self.animation_thread = threading.Thread(target=self._animate, daemon=True)
             self.animation_thread.start()
     
-    def stop(self):
+    def stop(self) -> None:
         """Stop the circular animation."""
         self.active = False
         self.canvas.delete("all")
     
-    def _animate(self):
+    def _animate(self) -> None:
         """Animate the circular progress."""
         while self.active:
             try:
@@ -148,7 +148,7 @@ class CircularProgress(ctk.CTkFrame):
             except Exception:
                 break
     
-    def _draw_spinner(self):
+    def _draw_spinner(self) -> None:
         """Draw the spinning indicator."""
         self.canvas.delete("all")
         
@@ -171,7 +171,7 @@ class CircularProgress(ctk.CTkFrame):
                 style="arc"
             )
     
-    def destroy(self):
+    def destroy(self) -> None:
         """Clean up animation when destroying."""
         self.stop()
         super().destroy()
@@ -180,8 +180,8 @@ class CircularProgress(ctk.CTkFrame):
 class LoadingOverlay(ctk.CTkFrame):
     """Full-page loading overlay with cancellation support."""
     
-    def __init__(self, parent, message: str = "Loading...", 
-                 cancellable: bool = False, on_cancel: Callable[..., Any] | None = None, **kwargs):
+    def __init__(self, parent: Any, message: str = "Loading...", 
+                 cancellable: bool = False, on_cancel: Callable[..., Any] | None = None, **kwargs: Any) -> None:
         super().__init__(parent, fg_color=("gray90", "gray10"), **kwargs)
         
         self.message = message
@@ -198,7 +198,7 @@ class LoadingOverlay(ctk.CTkFrame):
         self.grab_set()
         self.focus_set()
     
-    def _create_content(self):
+    def _create_content(self) -> None:
         """Create overlay content."""
         # Center container
         container = ctk.CTkFrame(self, fg_color="transparent")
@@ -228,24 +228,24 @@ class LoadingOverlay(ctk.CTkFrame):
             )
             self.cancel_button.pack()
     
-    def _handle_cancel(self):
+    def _handle_cancel(self) -> None:
         """Handle cancel button click."""
         if self.on_cancel:
             self.on_cancel()
         self.close()
     
-    def update_message(self, message: str):
+    def update_message(self, message: str) -> None:
         """Update the loading message."""
         self.message = message
         self.message_label.configure(text=message)
     
-    def close(self):
+    def close(self) -> None:
         """Close the loading overlay."""
         self.spinner.stop()
         self.grab_release()
         self.destroy()
     
-    def destroy(self):
+    def destroy(self) -> None:
         """Clean up when destroying."""
         if hasattr(self, 'spinner'):
             self.spinner.stop()
@@ -255,8 +255,8 @@ class LoadingOverlay(ctk.CTkFrame):
 class ProgressDialog(ctk.CTkToplevel):
     """Progress dialog for long-running operations."""
     
-    def __init__(self, parent, title: str = "Progress", message: str = "Processing...",
-                 cancellable: bool = False, on_cancel: Callable[..., Any] | None = None):
+    def __init__(self, parent: Any, title: str = "Progress", message: str = "Processing...",
+                 cancellable: bool = False, on_cancel: Callable[..., Any] | None = None) -> None:
         super().__init__(parent)
         
         self.title(title)
@@ -278,7 +278,7 @@ class ProgressDialog(ctk.CTkToplevel):
         # Create content
         self._create_content()
     
-    def _center_dialog(self):
+    def _center_dialog(self) -> None:
         """Center dialog on parent window."""
         self.update_idletasks()
         
@@ -298,7 +298,7 @@ class ProgressDialog(ctk.CTkToplevel):
         
         self.geometry(f"{dialog_width}x{dialog_height}+{x}+{y}")
     
-    def _create_content(self):
+    def _create_content(self) -> None:
         """Create dialog content."""
         # Main container
         main_frame = ctk.CTkFrame(self, fg_color="transparent")
@@ -332,14 +332,14 @@ class ProgressDialog(ctk.CTkToplevel):
             )
             self.cancel_button.pack(side="right")
     
-    def _handle_cancel(self):
+    def _handle_cancel(self) -> None:
         """Handle cancel button click."""
         self.cancelled = True
         if self.on_cancel:
             self.on_cancel()
         self.close()
     
-    def update_progress(self, value: float, message: str | None = None):
+    def update_progress(self, value: float, message: str | None = None) -> None:
         """Update progress value and optional message."""
         self.progress_bar.set_mode("determinate")
         self.progress_bar.set_progress(value)
@@ -347,19 +347,19 @@ class ProgressDialog(ctk.CTkToplevel):
         if message:
             self.update_message(message)
     
-    def update_message(self, message: str):
+    def update_message(self, message: str) -> None:
         """Update the progress message."""
         self.message = message
         self.message_label.configure(text=message)
     
-    def set_indeterminate(self, message: str | None = None):
+    def set_indeterminate(self, message: str | None = None) -> None:
         """Set progress to indeterminate mode."""
         self.progress_bar.set_mode("indeterminate")
         
         if message:
             self.update_message(message)
     
-    def close(self):
+    def close(self) -> None:
         """Close the progress dialog."""
         self.grab_release()
         self.destroy()

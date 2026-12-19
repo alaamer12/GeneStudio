@@ -13,7 +13,7 @@ from genestudio.types.brands import AccountId
 class SettingsService(BaseService[Setting, int]):
     """Service for settings management and configuration."""
     
-    def __init__(self, account_id: AccountId | None = None):
+    def __init__(self, account_id: AccountId | None = None) -> None:
         """Initialize settings service."""
         repo = SettingsRepository(account_id)
         super().__init__(repo)
@@ -23,7 +23,7 @@ class SettingsService(BaseService[Setting, int]):
     
     def initialize_settings(self) -> tuple[bool, str]:
         """Initialize default application settings."""
-        def operation():
+        def operation() -> Any:
             self.settings_repository.initialize_default_settings()
             self._invalidate_cache()
             return "Default settings initialized successfully"
@@ -51,7 +51,7 @@ class SettingsService(BaseService[Setting, int]):
     def set_setting(self, key: str, value: Any, value_type: str = "string", 
                    category: str = "general") -> tuple[bool, Setting | str]:
         """Set a setting value."""
-        def operation():
+        def operation() -> Any:
             setting = self.settings_repository.set_setting(key, value, value_type, category)
             
             # Update cache
@@ -63,7 +63,7 @@ class SettingsService(BaseService[Setting, int]):
     
     def delete_setting(self, key: str) -> tuple[bool, bool | str]:
         """Delete a setting."""
-        def operation():
+        def operation() -> Any:
             success = self.settings_repository.delete_by_key(key)
             
             # Remove from cache
@@ -75,21 +75,21 @@ class SettingsService(BaseService[Setting, int]):
     
     def get_settings_by_category(self, category: str) -> tuple[bool, list[Setting] | str]:
         """Get all settings in a category."""
-        def operation():
+        def operation() -> Any:
             return self.settings_repository.get_by_category(category)
         
         return self.execute_with_logging(operation, "get_settings_by_category")
     
     def get_all_categories(self) -> tuple[bool, list[str] | str]:
         """Get all setting categories."""
-        def operation():
+        def operation() -> Any:
             return self.settings_repository.get_all_categories()
         
         return self.execute_with_logging(operation, "get_all_categories")
     
     def list_all_settings(self) -> tuple[bool, list[Setting] | str]:
         """List all settings."""
-        def operation():
+        def operation() -> Any:
             return self.settings_repository.list()
         
         return self.execute_with_logging(operation, "list_all_settings")
@@ -231,7 +231,7 @@ class SettingsService(BaseService[Setting, int]):
     
     def export_settings(self, filepath: str) -> tuple[bool, str]:
         """Export settings to a file."""
-        def operation():
+        def operation() -> Any:
             settings_data = self.settings_repository.export_settings()
             
             export_path = Path(filepath)
@@ -246,7 +246,7 @@ class SettingsService(BaseService[Setting, int]):
     
     def import_settings(self, filepath: str) -> tuple[bool, str]:
         """Import settings from a file."""
-        def operation():
+        def operation() -> Any:
             import_path = Path(filepath)
             if not import_path.exists():
                 raise ValidationError(f"Settings file not found: {filepath}")
@@ -266,7 +266,7 @@ class SettingsService(BaseService[Setting, int]):
     
     def reset_settings_to_default(self, category: str | None = None) -> tuple[bool, str]:
         """Reset settings to default values."""
-        def operation():
+        def operation() -> Any:
             if category:
                 # Reset specific category
                 settings = self.settings_repository.get_by_category(category)
@@ -291,7 +291,7 @@ class SettingsService(BaseService[Setting, int]):
     
     def get_settings_summary(self) -> tuple[bool, dict[str, Any] | str]:
         """Get a summary of settings information."""
-        def operation():
+        def operation() -> Any:
             all_settings = self.settings_repository.list()
             categories = self.settings_repository.get_all_categories()
             
@@ -337,12 +337,12 @@ class SettingsService(BaseService[Setting, int]):
         except Exception as e:
             return False, str(e)
     
-    def _invalidate_cache(self):
+    def _invalidate_cache(self) -> None:
         """Invalidate the settings cache."""
         self._settings_cache.clear()
         self._cache_dirty = True
     
-    def _refresh_cache(self):
+    def _refresh_cache(self) -> None:
         """Refresh the settings cache."""
         try:
             all_settings = self.settings_repository.list()

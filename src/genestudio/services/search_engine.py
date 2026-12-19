@@ -35,7 +35,7 @@ class SearchResult:
 class SearchIndex:
     """Full-text search index for a specific data type."""
     
-    def __init__(self, data_type: str, index_dir: str = "data/search_indices"):
+    def __init__(self, data_type: str, index_dir: str = "data/search_indices") -> None:
         self.data_type = data_type
         self.index_dir = Path(index_dir)
         self.index_dir.mkdir(parents=True, exist_ok=True)
@@ -45,7 +45,7 @@ class SearchIndex:
         
         self._init_database()
     
-    def _init_database(self):
+    def _init_database(self) -> None:
         """Initialize SQLite FTS database."""
         with sqlite3.connect(self.db_path) as conn:
             # Create FTS5 table for full-text search
@@ -75,7 +75,7 @@ class SearchIndex:
             conn.commit()
     
     @staticmethod
-    def _json_safe(value):
+    def _json_safe(value: Any) -> Any:
         """Recursively convert non-JSON-serializable values (e.g. datetime)."""
         if isinstance(value, dict):
             return {k: SearchIndex._json_safe(v) for k, v in value.items()}
@@ -90,7 +90,7 @@ class SearchIndex:
             return str(value)
 
     def add_document(self, doc_id: str, title: str, content: str, 
-                    metadata: dict[str, Any] | None = None, created_date: datetime | None = None):
+                    metadata: dict[str, Any] | None = None, created_date: datetime | None = None) -> None:
         """Add or update a document in the index."""
         metadata = metadata or {}
         created_date = created_date or datetime.now()
@@ -146,7 +146,7 @@ class SearchIndex:
             """, meta_rows)
             conn.commit()
 
-    def remove_document(self, doc_id: str):
+    def remove_document(self, doc_id: str) -> None:
         """Remove a document from the index."""
         with sqlite3.connect(self.db_path) as conn:
             conn.execute(f"DELETE FROM {self.data_type}_fts WHERE id = ?", (doc_id,))
@@ -344,7 +344,7 @@ class SearchIndex:
 class SearchEngine:
     """Advanced search engine with indexing and fuzzy matching."""
     
-    def __init__(self, index_dir: str = "data/search_indices"):
+    def __init__(self, index_dir: str = "data/search_indices") -> None:
         self.index_dir = Path(index_dir)
         self.index_dir.mkdir(parents=True, exist_ok=True)
         
@@ -366,7 +366,7 @@ class SearchEngine:
                 self.indices[data_type] = SearchIndex(data_type, str(self.index_dir))
             return self.indices[data_type]
     
-    def build_index(self, data_type: str, items: list[dict[str, Any]]):
+    def build_index(self, data_type: str, items: list[dict[str, Any]]) -> None:
         """Build search index for specific data type."""
         index = self.get_index(data_type)
         
@@ -531,7 +531,7 @@ class SearchEngine:
         
         return suggestions
     
-    def _add_to_history(self, query: str):
+    def _add_to_history(self, query: str) -> None:
         """Add query to search history."""
         query = query.strip()
         if not query:
@@ -562,7 +562,7 @@ class SearchEngine:
 
         return item_id, title, content, metadata, created_date
 
-    def update_index(self, data_type: str, item_id: str, item_data: dict[str, Any]):
+    def update_index(self, data_type: str, item_id: str, item_data: dict[str, Any]) -> None:
         """Update index when data changes."""
         index = self.get_index(data_type)
 
@@ -583,7 +583,7 @@ class SearchEngine:
         except Exception as e:
             self.logger.error(f"Failed to bulk-update index for {data_type}: {e}")
     
-    def remove_from_index(self, data_type: str, item_id: str):
+    def remove_from_index(self, data_type: str, item_id: str) -> None:
         """Remove item from index."""
         if data_type in self.indices:
             try:
@@ -630,15 +630,15 @@ class SearchEngine:
         """Return recent search history entries (newest first)."""
         return list(self.search_history[:limit])
     
-    def clear_history(self):
+    def clear_history(self) -> None:
         """Clear search history."""
         self.search_history.clear()
     
-    def clear_search_history(self):
+    def clear_search_history(self) -> None:
         """Clear search history (alias used by SearchService)."""
         self.clear_history()
     
-    def rebuild_all_indices(self):
+    def rebuild_all_indices(self) -> None:
         """Rebuild all indices (useful for maintenance)."""
         self.logger.info("Rebuilding all search indices")
         

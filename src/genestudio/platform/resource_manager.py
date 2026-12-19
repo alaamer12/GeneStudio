@@ -55,7 +55,7 @@ class ResourceMonitor:
     
     def __init__(self, 
                  thresholds: ResourceThresholds | None = None,
-                 monitoring_interval: float = 5.0):
+                 monitoring_interval: float = 5.0) -> None:
         """
         Initialize resource monitor.
         
@@ -83,7 +83,7 @@ class ResourceMonitor:
         self.peak_cpu_percent = 0.0
         self.peak_thread_count = 0
     
-    def start_monitoring(self):
+    def start_monitoring(self) -> None:
         """Start continuous resource monitoring."""
         with self._lock:
             if self._monitoring:
@@ -99,7 +99,7 @@ class ResourceMonitor:
             
             self.logger.info("Resource monitoring started")
     
-    def stop_monitoring(self):
+    def stop_monitoring(self) -> None:
         """Stop resource monitoring."""
         with self._lock:
             if not self._monitoring:
@@ -157,7 +157,7 @@ class ResourceMonitor:
                 disk_usage_percent=0, thread_count=0, file_descriptors=0
             )
     
-    def _monitor_loop(self):
+    def _monitor_loop(self) -> None:
         """Main monitoring loop."""
         while self._monitoring:
             try:
@@ -205,7 +205,7 @@ class ResourceMonitor:
         """Public probe for callers (e.g. BaseService) - no logging/callbacks."""
         return self._violations(self.get_current_snapshot())
 
-    def _check_thresholds(self, snapshot: ResourceSnapshot):
+    def _check_thresholds(self, snapshot: ResourceSnapshot) -> None:
         """Check if any thresholds are exceeded."""
         warnings = self._violations(snapshot)
 
@@ -218,11 +218,11 @@ class ResourceMonitor:
                 except Exception as e:
                     self.logger.error(f"Error in warning callback: {e}")
     
-    def add_warning_callback(self, callback: Callable[[str, ResourceSnapshot], None]):
+    def add_warning_callback(self, callback: Callable[[str, ResourceSnapshot], None]) -> None:
         """Add callback for resource warnings."""
         self._warning_callbacks.append(callback)
     
-    def remove_warning_callback(self, callback: Callable[[str, ResourceSnapshot], None]):
+    def remove_warning_callback(self, callback: Callable[[str, ResourceSnapshot], None]) -> None:
         """Remove warning callback."""
         if callback in self._warning_callbacks:
             self._warning_callbacks.remove(callback)
@@ -275,7 +275,7 @@ class ResourceMonitor:
         
         return False
     
-    def cleanup(self):
+    def cleanup(self) -> None:
         """Cleanup resources."""
         self.stop_monitoring()
         self._warning_callbacks.clear()
@@ -285,7 +285,7 @@ class ResourceMonitor:
 class MemoryManager:
     """Manages memory usage and garbage collection."""
     
-    def __init__(self, resource_monitor: ResourceMonitor | None = None):
+    def __init__(self, resource_monitor: ResourceMonitor | None = None) -> None:
         self.resource_monitor = resource_monitor
         self.logger = get_logger(self.__class__.__name__)
         
@@ -297,7 +297,7 @@ class MemoryManager:
             'objects_collected': 0
         }
     
-    def register_large_object(self, obj: Any):
+    def register_large_object(self, obj: Any) -> None:
         """Register a large object for tracking."""
         self._large_objects.add(obj)
     
@@ -329,7 +329,7 @@ class MemoryManager:
         self.logger.info(f"Garbage collection completed: {stats}")
         return stats
     
-    def auto_manage_memory(self):
+    def auto_manage_memory(self) -> None:
         """Automatically manage memory based on usage."""
         if self.resource_monitor and self.resource_monitor.should_trigger_gc():
             self.force_garbage_collection()
@@ -362,7 +362,7 @@ class MemoryManager:
             self.logger.error(f"Failed to get memory info: {e}")
             return {}
     
-    def optimize_gc_thresholds(self):
+    def optimize_gc_thresholds(self) -> None:
         """Optimize garbage collection thresholds based on usage patterns."""
         current_thresholds = gc.get_threshold()
         
@@ -396,7 +396,7 @@ class StreamingProcessor:
     
     def __init__(self, 
                  chunk_size: int = 1000,
-                 memory_manager: MemoryManager | None = None):
+                 memory_manager: MemoryManager | None = None) -> None:
         self.chunk_size = chunk_size
         self.memory_manager = memory_manager
         self.logger = get_logger(self.__class__.__name__)
@@ -404,7 +404,7 @@ class StreamingProcessor:
     def process_file_stream(self, 
                            file_path: str,
                            processor: Callable[[str], Any],
-                           progress_callback: Callable[[float], None] | None = None):
+                           progress_callback: Callable[[float], None] | None = None) -> Any:
         """Process a large file line by line."""
         try:
             import os
@@ -444,7 +444,7 @@ class StreamingProcessor:
                            data_source: Callable[[int, int], list[Any]],
                            processor: Callable[[list[Any]], Any],
                            total_count: int,
-                           progress_callback: Callable[[float], None] | None = None):
+                           progress_callback: Callable[[float], None] | None = None) -> Any:
         """Process data in chunks to manage memory usage."""
         processed_count = 0
         
@@ -518,25 +518,25 @@ def get_memory_manager() -> MemoryManager:
     return _global_memory_manager
 
 
-def get_resource_manager():
+def get_resource_manager() -> Any:
     """Get the global memory manager instance (alias for compatibility)."""
     return get_memory_manager()
 
 
-def managed_operation(operation_name: str, description: str = ""):
+def managed_operation(operation_name: str, description: str = "") -> Any:
     """Context manager for resource-managed operations."""
     class ManagedOperationContext:
-        def __init__(self, name: str, desc: str):
+        def __init__(self, name: str, desc: str) -> None:
             self.name = name
             self.description = desc
             self.memory_manager = get_memory_manager()
             self.start_time: float | None = None
         
-        def __enter__(self):
+        def __enter__(self) -> Any:
             self.start_time = time.time()
             return self
         
-        def __exit__(self, exc_type, exc_val, exc_tb):
+        def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
             # Auto manage memory after operation
             self.memory_manager.auto_manage_memory()
             
@@ -565,7 +565,7 @@ def with_resource_management(
     return decorator
 
 
-def cleanup_global_resources():
+def cleanup_global_resources() -> None:
     """Cleanup global resource managers."""
     global _global_resource_monitor, _global_memory_manager
     

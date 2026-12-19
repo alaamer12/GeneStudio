@@ -1,5 +1,7 @@
 """Auth dialogs: sign in/up, change password, recovery reset."""
 
+from typing import Any
+
 import customtkinter as ctk
 
 from genestudio.ui.components.modals import Modal
@@ -13,7 +15,7 @@ class _AuthForm(Modal):
     WIDTH = 420
     HEIGHT = 340
 
-    def __init__(self, parent, title: str, viewmodel: AccountViewModel):
+    def __init__(self, parent: Any, title: str, viewmodel: AccountViewModel) -> None:
         super().__init__(parent, title, self.WIDTH, self.HEIGHT)
         self.viewmodel = viewmodel
         self.result_label = ctk.CTkLabel(
@@ -34,7 +36,7 @@ class _AuthForm(Modal):
         entry.pack(pady=6)
         return entry
 
-    def _button_row(self, primary_text: str, primary_cmd) -> None:
+    def _button_row(self, primary_text: str, primary_cmd: Any) -> None:
         frame = ctk.CTkFrame(self.content_frame, fg_color="transparent")
         frame.pack(pady=12)
         ctk.CTkButton(frame, text="Cancel", fg_color="gray",
@@ -46,8 +48,8 @@ class _AuthForm(Modal):
 class SignInDialog(_AuthForm):
     """Username + password sign-in."""
 
-    def __init__(self, parent, viewmodel: AccountViewModel,
-                 on_success=None, allow_switch: bool = False):
+    def __init__(self, parent: Any, viewmodel: AccountViewModel,
+                 on_success: Any = None, allow_switch: bool = False) -> None:
         super().__init__(parent, "Sign In", viewmodel)
         self.on_success = on_success
 
@@ -84,7 +86,7 @@ class SignInDialog(_AuthForm):
 class SignUpDialog(_AuthForm):
     """Create a new local account."""
 
-    def __init__(self, parent, viewmodel: AccountViewModel, on_success=None):
+    def __init__(self, parent: Any, viewmodel: AccountViewModel, on_success: Any = None) -> None:
         super().__init__(parent, "Create Account", viewmodel)
         self.on_success = on_success
 
@@ -116,8 +118,8 @@ class SignUpDialog(_AuthForm):
 class SwitchAccountDialog(_AuthForm):
     """Re-authenticate as another local account (fast switcher, FR-7.3)."""
 
-    def __init__(self, parent, viewmodel: AccountViewModel, username: str,
-                 on_success=None):
+    def __init__(self, parent: Any, viewmodel: AccountViewModel, username: str,
+                 on_success: Any = None) -> None:
         super().__init__(parent, f"Switch to {username}", viewmodel)
         self.username = username
         self.on_success = on_success
@@ -144,7 +146,7 @@ class ChangePasswordDialog(_AuthForm):
 
     HEIGHT = 320
 
-    def __init__(self, parent, viewmodel: AccountViewModel):
+    def __init__(self, parent: Any, viewmodel: AccountViewModel) -> None:
         super().__init__(parent, "Change Password", viewmodel)
         self.current_entry = self._entry("Current password", show="•")
         self.new_entry = self._entry("New password (min 8 chars)", show="•")
@@ -170,7 +172,7 @@ class ChangePasswordDialog(_AuthForm):
 class RecoveryCodesDialog(Modal):
     """Issue fresh recovery codes and display them once."""
 
-    def __init__(self, parent, viewmodel: AccountViewModel):
+    def __init__(self, parent: Any, viewmodel: AccountViewModel) -> None:
         super().__init__(parent, "Recovery Codes", 460, 380)
         ok, result = viewmodel.generate_recovery_codes()
         if not ok:
@@ -195,7 +197,7 @@ class RecoveryCodesDialog(Modal):
 class RecoveryResetDialog(_AuthForm):
     """Reset a forgotten password using a recovery code."""
 
-    def __init__(self, parent, viewmodel: AccountViewModel):
+    def __init__(self, parent: Any, viewmodel: AccountViewModel) -> None:
         super().__init__(parent, "Reset Password", viewmodel)
         self.username_entry = self._entry("Username")
         self.code_entry = self._entry("Recovery code")

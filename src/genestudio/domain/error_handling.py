@@ -43,7 +43,7 @@ class ErrorContext:
     timestamp: datetime | None = None
     additional_data: dict[str, Any] | None = None
     
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if self.timestamp is None:
             self.timestamp = datetime.now()
         if self.additional_data is None:
@@ -65,7 +65,7 @@ class GeneStudioError(Exception):
                  context: ErrorContext | None = None,
                  cause: Exception | None = None,
                  user_message: str | None = None,
-                 recovery_suggestions: list[str] | None = None):
+                 recovery_suggestions: list[str] | None = None) -> None:
         super().__init__(message)
         self.message = message
         self.category = category
@@ -121,7 +121,7 @@ class ValidationError(GeneStudioError):
     """Error for validation failures."""
     
     def __init__(self, message: str, field: str | None = None, 
-                 value: Any | None = None, **kwargs):
+                 value: Any | None = None, **kwargs: Any) -> None:
         self.field = field
         self.value = value
         
@@ -143,7 +143,7 @@ class DatabaseError(GeneStudioError):
     """Error for database operations."""
     
     def __init__(self, message: str, query: str | None = None, 
-                 table: str | None = None, **kwargs):
+                 table: str | None = None, **kwargs: Any) -> None:
         self.query = query
         self.table = table
         
@@ -172,7 +172,7 @@ class FileSystemError(GeneStudioError):
     """Error for file system operations."""
     
     def __init__(self, message: str, filepath: str | None = None, 
-                 operation: str | None = None, **kwargs):
+                 operation: str | None = None, **kwargs: Any) -> None:
         self.filepath = filepath
         self.operation = operation
         
@@ -201,7 +201,7 @@ class NetworkError(GeneStudioError):
     """Error for network operations."""
     
     def __init__(self, message: str, url: str | None = None, 
-                 status_code: int | None = None, **kwargs):
+                 status_code: int | None = None, **kwargs: Any) -> None:
         self.url = url
         self.status_code = status_code
         
@@ -230,7 +230,7 @@ class AlgorithmError(GeneStudioError):
     """Error for algorithm execution."""
     
     def __init__(self, message: str, algorithm: str | None = None, 
-                 parameters: dict[str, Any] | None = None, **kwargs):
+                 parameters: dict[str, Any] | None = None, **kwargs: Any) -> None:
         self.algorithm = algorithm
         self.parameters = parameters
         
@@ -259,7 +259,7 @@ class MemoryError(GeneStudioError):
     """Error for memory-related issues."""
     
     def __init__(self, message: str, memory_usage: int | None = None, 
-                 dataset_size: int | None = None, **kwargs):
+                 dataset_size: int | None = None, **kwargs: Any) -> None:
         self.memory_usage = memory_usage
         self.dataset_size = dataset_size
         
@@ -288,7 +288,7 @@ class PermissionError(GeneStudioError):
     """Error for permission-related issues."""
     
     def __init__(self, message: str, resource: str | None = None, 
-                 required_permission: str | None = None, **kwargs):
+                 required_permission: str | None = None, **kwargs: Any) -> None:
         self.resource = resource
         self.required_permission = required_permission
         
@@ -317,7 +317,7 @@ class ConfigurationError(GeneStudioError):
     """Error for configuration issues."""
     
     def __init__(self, message: str, config_key: str | None = None, 
-                 config_value: Any | None = None, **kwargs):
+                 config_value: Any | None = None, **kwargs: Any) -> None:
         self.config_key = config_key
         self.config_value = config_value
         
@@ -344,18 +344,18 @@ class ConfigurationError(GeneStudioError):
 class ErrorHandler:
     """Centralized error handler with logging and recovery."""
     
-    def __init__(self):
+    def __init__(self) -> None:
         self.logger = logging.getLogger(__name__)
-        self.error_counts = {}
-        self.recovery_strategies = {}
-        self.notification_callbacks = []
+        self.error_counts: dict[str, int] = {}
+        self.recovery_strategies: dict[type[GeneStudioError], Callable[[GeneStudioError], bool]] = {}
+        self.notification_callbacks: list[Callable[[GeneStudioError], None]] = []
     
     def register_recovery_strategy(self, error_type: type[GeneStudioError], 
-                                 strategy: Callable[[GeneStudioError], bool]):
+                                 strategy: Callable[[GeneStudioError], bool]) -> None:
         """Register a recovery strategy for an error type."""
         self.recovery_strategies[error_type] = strategy
     
-    def add_notification_callback(self, callback: Callable[[GeneStudioError], None]):
+    def add_notification_callback(self, callback: Callable[[GeneStudioError], None]) -> None:
         """Add a callback for error notifications."""
         self.notification_callbacks.append(callback)
     
@@ -395,7 +395,7 @@ class ErrorHandler:
         
         return gs_error
     
-    def _log_error(self, error: GeneStudioError):
+    def _log_error(self, error: GeneStudioError) -> None:
         """Log error with appropriate level."""
         error_dict = error.to_dict()
         
@@ -436,7 +436,7 @@ class ErrorHandler:
             )[:10]
         }
     
-    def clear_statistics(self):
+    def clear_statistics(self) -> None:
         """Clear error statistics."""
         self.error_counts.clear()
 
@@ -457,11 +457,11 @@ def handle_error(error: Exception, context: ErrorContext | None = None,
 
 
 def with_error_handling(operation: str | None = None, component: str | None = None,
-                       suppress: bool = False, reraise: bool = True):
+                       suppress: bool = False, reraise: bool = True) -> Any:
     """Decorator for automatic error handling."""
     def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
         @functools.wraps(func)
-        def wrapper(*args, **kwargs):
+        def wrapper(*args: Any, **kwargs: Any) -> Any:
             context = ErrorContext(
                 operation=operation or func.__name__,
                 component=component or func.__module__
@@ -479,8 +479,8 @@ def with_error_handling(operation: str | None = None, component: str | None = No
     return decorator
 
 
-def safe_execute(func: Callable[..., Any], *args, default=None, 
-                context: ErrorContext | None = None, **kwargs) -> tuple[bool, Any]:
+def safe_execute(func: Callable[..., Any], *args: Any, default: Any = None, 
+                context: ErrorContext | None = None, **kwargs: Any) -> tuple[bool, Any]:
     """Safely execute a function with error handling."""
     try:
         result = func(*args, **kwargs)
@@ -490,7 +490,7 @@ def safe_execute(func: Callable[..., Any], *args, default=None,
         return False, default
 
 
-def create_error_context(operation: str, component: str, **kwargs) -> ErrorContext:
+def create_error_context(operation: str, component: str, **kwargs: Any) -> ErrorContext:
     """Create an error context with additional data."""
     return ErrorContext(
         operation=operation,
@@ -500,7 +500,7 @@ def create_error_context(operation: str, component: str, **kwargs) -> ErrorConte
 
 
 # Error handling utilities for common patterns
-def validate_not_none(value: Any, field_name: str, context: ErrorContext | None = None):
+def validate_not_none(value: Any, field_name: str, context: ErrorContext | None = None) -> None:
     """Validate that a value is not None."""
     if value is None:
         raise ValidationError(
@@ -511,7 +511,7 @@ def validate_not_none(value: Any, field_name: str, context: ErrorContext | None 
         )
 
 
-def validate_not_empty(value: str, field_name: str, context: ErrorContext | None = None):
+def validate_not_empty(value: str, field_name: str, context: ErrorContext | None = None) -> None:
     """Validate that a string is not empty."""
     if not value or not value.strip():
         raise ValidationError(
@@ -522,7 +522,7 @@ def validate_not_empty(value: str, field_name: str, context: ErrorContext | None
         )
 
 
-def validate_file_exists(filepath: str, context: ErrorContext | None = None):
+def validate_file_exists(filepath: str, context: ErrorContext | None = None) -> None:
     """Validate that a file exists."""
     from pathlib import Path
     
@@ -536,7 +536,7 @@ def validate_file_exists(filepath: str, context: ErrorContext | None = None):
 
 
 def validate_memory_usage(current_usage: int, max_usage: int, 
-                         context: ErrorContext | None = None):
+                         context: ErrorContext | None = None) -> None:
     """Validate memory usage is within limits."""
     if current_usage > max_usage:
         raise MemoryError(
@@ -546,7 +546,7 @@ def validate_memory_usage(current_usage: int, max_usage: int,
         )
 
 
-def handle_network_error_silently(func: Callable[..., Any], *args, **kwargs) -> Any | None:
+def handle_network_error_silently(func: Callable[..., Any], *args: Any, **kwargs: Any) -> Any | None:
     """Handle network errors silently for non-critical operations."""
     try:
         return func(*args, **kwargs)

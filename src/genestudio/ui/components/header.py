@@ -16,9 +16,9 @@ from genestudio.ui.viewmodels.search_viewmodel import SearchViewModel
 class Header(ctk.CTkFrame):
     """Professional header bar with breadcrumbs and actions."""
     
-    def __init__(self, parent, on_search_result: Callable[..., Any] | None = None,
+    def __init__(self, parent: Any, on_search_result: Callable[..., Any] | None = None,
                  account_viewmodel: AccountViewModel | None = None,
-                 on_account_changed: Callable[..., Any] | None = None):
+                 on_account_changed: Callable[..., Any] | None = None) -> None:
         """Initialize header."""
         super().__init__(parent, height=60, corner_radius=0)
         
@@ -111,31 +111,31 @@ class Header(ctk.CTkFrame):
 
         self._refresh_notif_badge()
 
-    def update_breadcrumb(self, page_name: str):
+    def update_breadcrumb(self, page_name: str) -> None:
         """Update breadcrumb text."""
         self.breadcrumb_label.configure(text=page_name)
     
-    def _on_search_input(self, event):
+    def _on_search_input(self, event: Any) -> None:
         """Handle search input with debouncing."""
         query = self.search_entry.get()
         self.search_viewmodel.set_search_query(query)
     
-    def _on_search_focus(self, event):
+    def _on_search_focus(self, event: Any) -> None:
         """Handle search entry focus."""
         query = self.search_entry.get()
         if query.strip():
             self.search_viewmodel.show_search_dropdown(True)
     
-    def _on_search_blur(self, event):
+    def _on_search_blur(self, event: Any) -> None:
         """Handle search entry blur."""
         # Delay hiding dropdown to allow for clicks
         self.after(200, lambda: self.search_viewmodel.show_search_dropdown(False))
     
-    def _on_search_enter(self, event):
+    def _on_search_enter(self, event: Any) -> None:
         """Handle Enter key in search."""
         self.search_viewmodel.perform_immediate_search()
     
-    def _on_category_changed(self, category: str):
+    def _on_category_changed(self, category: str) -> None:
         """Handle category filter change."""
         category_mapping = {
             "All": "all",
@@ -145,7 +145,7 @@ class Header(ctk.CTkFrame):
         }
         self.search_viewmodel.set_search_category(category_mapping.get(category, "all"))
     
-    def _on_search_state_changed(self, state_key: str, state_value):
+    def _on_search_state_changed(self, state_key: str, state_value: Any) -> None:
         """Handle search state changes."""
         if state_key == "show_search_dropdown":
             self._update_search_dropdown(state_value)
@@ -156,14 +156,14 @@ class Header(ctk.CTkFrame):
         elif state_key == "is_searching":
             self._update_search_loading(state_value)
     
-    def _update_search_dropdown(self, show: bool):
+    def _update_search_dropdown(self, show: bool) -> None:
         """Update search dropdown visibility."""
         if show and not self.search_dropdown:
             self._create_search_dropdown()
         elif not show and self.search_dropdown:
             self._hide_search_dropdown()
     
-    def _create_search_dropdown(self):
+    def _create_search_dropdown(self) -> None:
         """Create search results dropdown."""
         if self.search_dropdown:
             return
@@ -195,13 +195,13 @@ class Header(ctk.CTkFrame):
         suggestions = self.search_viewmodel.get_state("search_suggestions", [])
         self._populate_dropdown(results, suggestions)
     
-    def _hide_search_dropdown(self):
+    def _hide_search_dropdown(self) -> None:
         """Hide search dropdown."""
         if self.search_dropdown:
             self.search_dropdown.destroy()
             self.search_dropdown = None
     
-    def _populate_dropdown(self, results, suggestions):
+    def _populate_dropdown(self, results: Any, suggestions: Any) -> None:
         """Populate dropdown with results and suggestions."""
         if not self.search_dropdown:
             return
@@ -274,14 +274,14 @@ class Header(ctk.CTkFrame):
                     )
                     score_label.pack(side="right", padx=(5, 0))
     
-    def _select_suggestion(self, suggestion: str):
+    def _select_suggestion(self, suggestion: str) -> None:
         """Select a search suggestion."""
         self.search_entry.delete(0, "end")
         self.search_entry.insert(0, suggestion)
         self.search_viewmodel.select_suggestion(suggestion)
         self._hide_search_dropdown()
     
-    def _select_result(self, result):
+    def _select_result(self, result: Any) -> None:
         """Select a search result."""
         navigation_info = self.search_viewmodel.select_search_result(result)
         self._hide_search_dropdown()
@@ -290,26 +290,26 @@ class Header(ctk.CTkFrame):
         if self.on_search_result:
             self.on_search_result(navigation_info)
     
-    def _update_search_results(self, results):
+    def _update_search_results(self, results: Any) -> None:
         """Update search results in dropdown."""
         if self.search_dropdown:
             suggestions = self.search_viewmodel.get_state("search_suggestions", [])
             self._populate_dropdown(results, suggestions)
     
-    def _update_search_suggestions(self, suggestions):
+    def _update_search_suggestions(self, suggestions: Any) -> None:
         """Update search suggestions in dropdown."""
         if self.search_dropdown:
             results = self.search_viewmodel.get_state("search_results", [])
             self._populate_dropdown(results, suggestions)
     
-    def _update_search_loading(self, is_loading: bool):
+    def _update_search_loading(self, is_loading: bool) -> None:
         """Update search loading state."""
         if is_loading:
             self.search_entry.configure(placeholder_text="🔍 Searching...")
         else:
             self.search_entry.configure(placeholder_text="🔍 Search sequences, projects, analyses...")
         
-    def _on_account_state_changed(self, key: str, value) -> None:
+    def _on_account_state_changed(self, key: str, value: Any) -> None:
         """Refresh the profile button label on sign-in/out/switch."""
         if key in ("display_name", "signed_in", "account"):
             name = self.account_viewmodel.get_state("display_name", "User")
@@ -325,7 +325,7 @@ class Header(ctk.CTkFrame):
             text=f"🔔 {count}" if count else "🔔"
         )
 
-    def _show_notifications(self):
+    def _show_notifications(self) -> None:
         """Toggle the notification center under the bell."""
         x = self.notif_btn.winfo_rootx() - self.winfo_rootx()
         y = self.notif_btn.winfo_rooty() - self.winfo_rooty() + self.notif_btn.winfo_height() + 4
@@ -334,7 +334,7 @@ class Header(ctk.CTkFrame):
         x = min(x, self.winfo_width() - self.notification_center.WIDTH - 8)
         self.notification_center.toggle(x, y)
         
-    def _show_profile_menu(self):
+    def _show_profile_menu(self) -> None:
         """Show the account menu anchored under the profile button."""
         x = self.profile_btn.winfo_rootx() - self.winfo_rootx()
         y = self.profile_btn.winfo_rooty() - self.winfo_rooty() + self.profile_btn.winfo_height() + 4

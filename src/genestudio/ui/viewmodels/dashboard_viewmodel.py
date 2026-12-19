@@ -13,7 +13,7 @@ from genestudio.ui.viewmodels.base_viewmodel import BaseViewModel
 class DashboardViewModel(BaseViewModel):
     """ViewModel for dashboard page with statistics and activity management."""
     
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize dashboard ViewModel."""
         super().__init__()
         self._account_id = get_session().account_id
@@ -26,7 +26,7 @@ class DashboardViewModel(BaseViewModel):
         # Initialize dashboard state
         self._initialize_dashboard_state()
     
-    def _initialize_dashboard_state(self):
+    def _initialize_dashboard_state(self) -> None:
         """Initialize dashboard-specific state."""
         self.update_state('statistics', {
             'total_projects': 0,
@@ -78,7 +78,7 @@ class DashboardViewModel(BaseViewModel):
         """Load all dashboard data asynchronously."""
         self.log_action("load_dashboard_data")
         
-        def load_operation():
+        def load_operation() -> Any:
             # Load statistics
             stats_success, statistics = self._load_statistics()
             if not stats_success:
@@ -94,7 +94,7 @@ class DashboardViewModel(BaseViewModel):
                 'recent_activity': activity
             }
         
-        def on_success(data):
+        def on_success(data: Any) -> None:
             self.update_state('statistics', data['statistics'])
             self.update_state('recent_activity', data['recent_activity'])
             self.update_state('last_updated', datetime.now())
@@ -106,7 +106,7 @@ class DashboardViewModel(BaseViewModel):
             except ImportError:
                 pass
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             try:
                 from genestudio.ui.components.toast_notifications import show_error
                 show_error(f"Failed to load dashboard data: {error}")
@@ -266,10 +266,10 @@ class DashboardViewModel(BaseViewModel):
         """Refresh dashboard statistics."""
         self.log_action("refresh_statistics")
         
-        def refresh_operation():
+        def refresh_operation() -> Any:
             return self._load_statistics()
         
-        def on_success(result):
+        def on_success(result: Any) -> None:
             success, statistics = result
             if success:
                 self.update_state('statistics', statistics)
@@ -281,10 +281,10 @@ class DashboardViewModel(BaseViewModel):
         """Refresh recent activity."""
         self.log_action("refresh_activity")
         
-        def refresh_operation():
+        def refresh_operation() -> Any:
             return self._load_recent_activity()
         
-        def on_success(result):
+        def on_success(result: Any) -> None:
             success, activity = result
             if success:
                 self.update_state('recent_activity', activity)

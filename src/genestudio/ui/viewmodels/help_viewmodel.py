@@ -66,7 +66,7 @@ class HelpViewModel(BaseViewModel):
         ("R / G / C", "Reset view / toggle grid / crosshair (plots)"),
     ]
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__()
         self._initialize_state()
 

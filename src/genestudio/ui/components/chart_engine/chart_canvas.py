@@ -128,7 +128,7 @@ class ChartCanvas(ctk.CTkFrame):
             return
         self.canvas.draw_idle()
 
-    def blit_setup(self):
+    def blit_setup(self) -> Any:
         """Cache static background; returns (bg_cache, animated_artists).
 
         Usage::
@@ -140,7 +140,7 @@ class ChartCanvas(ctk.CTkFrame):
         bg = self.canvas.copy_from_bbox(self.ax.bbox)
         return bg, []
 
-    def blit_update(self, bg, artists: list[Any] | None = None) -> None:
+    def blit_update(self, bg: Any, artists: list[Any] | None = None) -> None:
         if self._destroyed:
             return
         self.canvas.restore_region(bg)
@@ -221,7 +221,7 @@ class ChartCanvas(ctk.CTkFrame):
             self._tooltip.lift()
         return self._tooltip
 
-    def _on_motion(self, event) -> None:
+    def _on_motion(self, event: Any) -> None:
         # Middle-button drag pans the axes
         if event.button == 2 and self._pan_anchor is not None and event.inaxes == self.ax:
             if event.xdata is not None and event.ydata is not None:
@@ -259,7 +259,7 @@ class ChartCanvas(ctk.CTkFrame):
             tip.place(x=x, y=y)
         self.canvas.blit(self.ax.bbox) if self._crosshair_v is not None else self.canvas.draw_idle()
 
-    def _on_click(self, event) -> None:
+    def _on_click(self, event: Any) -> None:
         if event.button == 2 and event.inaxes == self.ax:
             self._pan_anchor = (event.xdata, event.ydata)
             return
@@ -269,7 +269,7 @@ class ChartCanvas(ctk.CTkFrame):
             except Exception as e:
                 self._logger.warning("chart click callback error: %s", e)
 
-    def _on_scroll(self, event) -> None:
+    def _on_scroll(self, event: Any) -> None:
         if event.inaxes != self.ax:
             return
         self._zoom_at(event.xdata, event.ydata, 1 / _ZOOM_FACTOR if event.button == "up" else _ZOOM_FACTOR)
@@ -283,7 +283,7 @@ class ChartCanvas(ctk.CTkFrame):
         self.ax.set_ylim(cy + (y0 - cy) * factor, cy + (y1 - cy) * factor)
         self.redraw()
 
-    def _on_legend_pick(self, event) -> None:
+    def _on_legend_pick(self, event: Any) -> None:
         """Click a legend entry toggles its artist's visibility."""
         if event is None or event.artist is None:
             return
@@ -308,7 +308,7 @@ class ChartCanvas(ctk.CTkFrame):
         ]
         self.canvas_widget.bind("<Destroy>", self._on_widget_destroy, add="+")
 
-    def _on_widget_destroy(self, _event=None) -> None:
+    def _on_widget_destroy(self, _event: Any = None) -> None:
         if _event is not None and _event.widget is not self.canvas_widget:
             return
         self.close()
@@ -319,7 +319,7 @@ class ChartCanvas(ctk.CTkFrame):
         bar = ctk.CTkFrame(self, height=34, fg_color="transparent")
         bar.pack(fill="x", padx=4, pady=(2, 0), side="bottom")
 
-        def btn(text, cmd):
+        def btn(text: Any, cmd: Any) -> None:
             b = ctk.CTkButton(bar, text=text, width=64, height=24,
                               font=get_font("default", size=10), command=cmd)
             b.pack(side="left", padx=2)

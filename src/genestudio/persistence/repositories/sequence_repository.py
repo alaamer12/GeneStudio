@@ -19,7 +19,7 @@ from genestudio.types.brands import (
 class SequenceRepository(BaseRepository[Sequence, SequenceId]):
     """Repository for sequence data access operations."""
     
-    def __init__(self, account_id: AccountId | None = None):
+    def __init__(self, account_id: AccountId | None = None) -> None:
         """Initialize sequence repository scoped to ``account_id``."""
         super().__init__(account_id)
         self.data_dir = Path("data/sequences")
@@ -111,7 +111,7 @@ class SequenceRepository(BaseRepository[Sequence, SequenceId]):
                     self.account_id
                 ))
 
-            def _insert_all(c):
+            def _insert_all(c: Any) -> None:
                 c.executemany(insert_query, params_list)
 
             self.db_manager.execute_transaction([_insert_all])
@@ -466,7 +466,7 @@ class SequenceRepository(BaseRepository[Sequence, SequenceId]):
             self.logger.error(f"Failed to load sequence file {file_path}: {e}")
             raise RepositoryError(f"Failed to load sequence file: {e}") from e
     
-    def _delete_sequence_file(self, file_path: str):
+    def _delete_sequence_file(self, file_path: str) -> None:
         """Delete sequence file."""
         try:
             path = Path(file_path)
@@ -476,7 +476,7 @@ class SequenceRepository(BaseRepository[Sequence, SequenceId]):
         except Exception as e:
             self.logger.warning(f"Failed to delete sequence file {file_path}: {e}")
     
-    def _log_activity(self, action: str, entity_type: str, entity_id: int, description: str):
+    def _log_activity(self, action: str, entity_type: str, entity_id: int, description: str) -> None:
         """Log activity for audit trail."""
         try:
             # Get next ID for activity log

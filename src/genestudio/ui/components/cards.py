@@ -1,5 +1,7 @@
 """Card components for displaying information."""
 
+from typing import Any
+
 import customtkinter as ctk
 
 from genestudio.ui.theme_manager import get_font
@@ -8,7 +10,7 @@ from genestudio.ui.theme_manager import get_font
 class StatCard(ctk.CTkFrame):
     """Card displaying a statistic with icon and value."""
     
-    def __init__(self, parent, title: str, value: str, icon: str = "📊", **kwargs):
+    def __init__(self, parent: Any, title: str, value: str, icon: str = "📊", **kwargs: Any) -> None:
         super().__init__(parent, **kwargs)
         
         # Icon
@@ -36,7 +38,7 @@ class StatCard(ctk.CTkFrame):
         )
         title_label.pack(pady=(5, 15))
         
-    def update_value(self, value: str):
+    def update_value(self, value: str) -> None:
         """Update the displayed value."""
         for widget in self.winfo_children():
             if isinstance(widget, ctk.CTkLabel) and widget.cget("font")[1] == 24:
@@ -47,7 +49,7 @@ class StatCard(ctk.CTkFrame):
 class InfoCard(ctk.CTkFrame):
     """Card for displaying information with title and content."""
     
-    def __init__(self, parent, title: str, content: str = "", **kwargs):
+    def __init__(self, parent: Any, title: str, content: str = "", **kwargs: Any) -> None:
         super().__init__(parent, **kwargs)
         
         # Title
@@ -69,7 +71,7 @@ class InfoCard(ctk.CTkFrame):
         )
         self.content_label.pack(fill="both", expand=True, padx=15, pady=(5, 15))
         
-    def update_content(self, content: str):
+    def update_content(self, content: str) -> None:
         """Update card content."""
         self.content_label.configure(text=content)
 
@@ -77,8 +79,8 @@ class InfoCard(ctk.CTkFrame):
 class ActionCard(ctk.CTkFrame):
     """Card with action button."""
     
-    def __init__(self, parent, title: str, description: str, 
-                 button_text: str, command=None, **kwargs):
+    def __init__(self, parent: Any, title: str, description: str, 
+                 button_text: str, command: Any = None, **kwargs: Any) -> None:
         super().__init__(parent, **kwargs)
         
         # Title

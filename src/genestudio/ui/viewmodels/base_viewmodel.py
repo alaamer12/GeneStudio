@@ -10,7 +10,7 @@ from genestudio.platform.logger import get_logger
 class BaseViewModel:
     """Abstract base class for all ViewModels with observer pattern."""
     
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize base ViewModel."""
         self.logger = get_logger(self.__class__.__name__)
         self._observers: list[Callable[..., Any]] = []
@@ -20,7 +20,7 @@ class BaseViewModel:
         # Initialize default state
         self._initialize_state()
     
-    def _initialize_state(self):
+    def _initialize_state(self) -> None:
         """Initialize default state. Override in subclasses."""
         self._state = {
             'initialized': True,
@@ -111,23 +111,23 @@ class BaseViewModel:
         self.set_loading(operation_name, True)
         self.clear_error(operation_name)
         
-        def success_handler(result):
+        def success_handler(result: Any) -> None:
             # Schedule UI updates on main thread
             self._schedule_ui_update(lambda: self._handle_success(operation_name, result, on_success))
         
-        def error_handler(error):
+        def error_handler(error: Any) -> None:
             # Schedule UI updates on main thread
             self._schedule_ui_update(lambda: self._handle_error(operation_name, error, on_error))
         
         AsyncExecutor.run_async(operation_func, success_handler, error_handler)
     
-    def _handle_success(self, operation_name: str, result: Any, on_success: Callable[..., Any] | None):
+    def _handle_success(self, operation_name: str, result: Any, on_success: Callable[..., Any] | None) -> None:
         """Handle successful operation completion on main thread."""
         self.set_loading(operation_name, False)
         if on_success:
             on_success(result)
     
-    def _handle_error(self, operation_name: str, error: Exception, on_error: Callable[..., Any] | None):
+    def _handle_error(self, operation_name: str, error: Exception, on_error: Callable[..., Any] | None) -> None:
         """Handle operation error on main thread."""
         self.set_loading(operation_name, False)
         error_message = str(error)
@@ -136,7 +136,7 @@ class BaseViewModel:
         if on_error:
             on_error(error)
     
-    def _schedule_ui_update(self, callback: Callable[..., Any]):
+    def _schedule_ui_update(self, callback: Callable[..., Any]) -> None:
         """Schedule a callback to run on the main UI thread."""
         try:
             # Try to find the main window and use its after method
@@ -183,7 +183,7 @@ class BaseViewModel:
         self._loading_states.clear()
         self.logger.debug("ViewModel cleaned up")
     
-    def __del__(self):
+    def __del__(self) -> None:
         """Destructor to ensure cleanup."""
         with suppress(Exception):  # Ignore errors during cleanup
             self.cleanup()

@@ -1,6 +1,8 @@
 """Pattern matching page."""
 
 
+from typing import Any
+
 import customtkinter as ctk
 
 from genestudio.ui.components import DataTable, PrimaryButton
@@ -20,31 +22,32 @@ from genestudio.ui.viewmodels.pattern_matching_viewmodel import PatternMatchingV
 class PatternMatchingPage(ctk.CTkFrame):
     """Pattern matching analysis page."""
     
-    def __init__(self, parent):
+    def __init__(self, parent: Any) -> None:
         super().__init__(parent, fg_color="transparent")
         
         # Initialize ViewModel
         self.viewmodel = PatternMatchingViewModel()
         self.viewmodel.add_observer(self._on_viewmodel_state_changed)
         
-        # UI References
-        self.pattern_entry = None
-        self.algorithm_menu = None
-        self.case_sensitive_cb = None
-        self.highlight_matches_cb = None
-        self.show_statistics_cb = None
-        self.search_button = None
-        self.progress_bar = None
-        self.results_table = None
-        self.sequence_listbox = None
-        self.project_menu = None
+        # UI References - customtkinter widgets are dynamically typed (Any);
+        # app components carry their real types.
+        self.pattern_entry: Any = None
+        self.algorithm_menu: Any = None
+        self.case_sensitive_cb: Any = None
+        self.highlight_matches_cb: Any = None
+        self.show_statistics_cb: Any = None
+        self.search_button: PrimaryButton | None = None
+        self.progress_bar: LinearProgress | None = None
+        self.results_table: DataTable | None = None
+        self.sequence_listbox: Any = None
+        self.project_menu: Any = None
         
         self._create_ui()
         
         # Load initial data
         self._load_initial_data()
     
-    def _create_ui(self):
+    def _create_ui(self) -> None:
         """Create the user interface."""
         # Header
         header = ctk.CTkFrame(self, fg_color="transparent")
@@ -379,7 +382,7 @@ class PatternMatchingPage(ctk.CTkFrame):
             )
             export_btn.pack(side="left", padx=5)
     
-    def _load_initial_data(self):
+    def _load_initial_data(self) -> None:
         """Load initial data for the page."""
         # Load available algorithms
         algorithms = self.viewmodel.get_state('available_algorithms', [])
@@ -390,7 +393,7 @@ class PatternMatchingPage(ctk.CTkFrame):
         # Load real projects from the account-scoped project service
         self.viewmodel.load_projects()
     
-    def _on_viewmodel_state_changed(self, state_key: str, state_value):
+    def _on_viewmodel_state_changed(self, state_key: str, state_value: Any) -> None:
         """Handle ViewModel state changes."""
         if state_key == "selected_algorithm":
             self._update_algorithm_selection(state_value)
@@ -409,7 +412,7 @@ class PatternMatchingPage(ctk.CTkFrame):
         elif state_key == "performance_comparison":
             self._update_performance_display(state_value)
     
-    def _on_project_selected(self, project_name: str):
+    def _on_project_selected(self, project_name: str) -> None:
         """Handle project selection - map name back to its real id."""
         if project_name == "Select Project...":
             return
@@ -419,7 +422,7 @@ class PatternMatchingPage(ctk.CTkFrame):
                 return
         show_error(f"Unknown project: {project_name}")
     
-    def _on_algorithm_selected(self, algorithm_name: str):
+    def _on_algorithm_selected(self, algorithm_name: str) -> None:
         """Handle algorithm selection."""
         algorithms = self.viewmodel.get_state('available_algorithms', [])
         for algo in algorithms:
@@ -427,17 +430,17 @@ class PatternMatchingPage(ctk.CTkFrame):
                 self.viewmodel.select_algorithm(algo['id'])
                 break
     
-    def _on_pattern_changed(self, event):
+    def _on_pattern_changed(self, event: Any) -> None:
         """Handle pattern input changes."""
         if self.pattern_entry is None:
             return
         pattern = self.pattern_entry.get()
         self.viewmodel.set_search_pattern(pattern)
     
-    def _on_option_changed(self):
+    def _on_option_changed(self) -> None:
         """Handle option checkbox changes."""
         # Update ViewModel parameters based on checkboxes
-        params = {}
+        params: dict[str, Any] = {}
         if self.case_sensitive_cb is not None:
             params['case_sensitive'] = self.case_sensitive_cb.get()
         
@@ -445,7 +448,7 @@ class PatternMatchingPage(ctk.CTkFrame):
         for param_name, value in params.items():
             self.viewmodel.set_algorithm_parameter(param_name, value)
     
-    def _execute_search(self):
+    def _execute_search(self) -> None:
         """Execute pattern search."""
         # Get selected sequences
         selected_sequences = self._get_selected_sequences()
@@ -454,7 +457,7 @@ class PatternMatchingPage(ctk.CTkFrame):
         
         self.viewmodel.execute_pattern_search(compare_algorithms=False)
     
-    def _compare_algorithms(self):
+    def _compare_algorithms(self) -> None:
         """Execute algorithm comparison."""
         # Get selected sequences
         selected_sequences = self._get_selected_sequences()
@@ -463,23 +466,23 @@ class PatternMatchingPage(ctk.CTkFrame):
         
         self.viewmodel.execute_pattern_search(compare_algorithms=True)
     
-    def _export_results(self, format_type: str):
+    def _export_results(self, format_type: str) -> None:
         """Export results in specified format."""
         include_performance = self.show_statistics_cb.get() if self.show_statistics_cb is not None else False
         self.viewmodel.export_results(format_type, include_performance)
     
-    def _get_selected_sequences(self):
+    def _get_selected_sequences(self) -> Any:
         """Get list of selected sequence IDs."""
         # For demo purposes, return [1, 2]
         # In real implementation, would get from sequence selection UI
         return [1, 2]
     
-    def _update_algorithm_selection(self, algorithm):
+    def _update_algorithm_selection(self, algorithm: Any) -> None:
         """Update UI based on algorithm selection."""
         if algorithm and self.algorithm_menu is not None:
             self.algorithm_menu.set(algorithm['name'])
     
-    def _update_sequence_list(self, sequences):
+    def _update_sequence_list(self, sequences: Any) -> None:
         """Update sequence selection list."""
         if self.sequence_listbox is None:
             return
@@ -495,7 +498,7 @@ class PatternMatchingPage(ctk.CTkFrame):
             )
             cb.pack(anchor="w", pady=2)
     
-    def _update_results_table(self, results):
+    def _update_results_table(self, results: Any) -> None:
         """Update results table with search results."""
         if self.results_table is None:
             return
@@ -513,7 +516,7 @@ class PatternMatchingPage(ctk.CTkFrame):
                     f"{match.get('score', 0):.1f}%"
                 ])
     
-    def _update_search_state(self, is_searching: bool):
+    def _update_search_state(self, is_searching: bool) -> None:
         """Update UI based on search state."""
         if self.search_button is None or self.compare_button is None or self.progress_bar is None:
             return
@@ -528,16 +531,16 @@ class PatternMatchingPage(ctk.CTkFrame):
             self.progress_bar.stop()
             self.progress_bar.pack_forget()
     
-    def _update_progress(self, progress: float):
+    def _update_progress(self, progress: float) -> None:
         """Update search progress."""
         # Progress bar is indeterminate for now
         pass
     
-    def _update_performance_display(self, performance_data):
+    def _update_performance_display(self, performance_data: Any) -> None:
         """Update performance comparison display."""
         if performance_data:
             show_info(f"Algorithm comparison completed: {len(performance_data)} algorithms tested")
     
-    def _cancel_search(self):
+    def _cancel_search(self) -> None:
         """Cancel running search."""
         self.viewmodel.cancel_pattern_search()

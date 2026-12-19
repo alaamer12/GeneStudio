@@ -44,7 +44,7 @@ class Analysis:
     created_date: datetime = field(default_factory=datetime.now)
     owner_account_id: AccountId | None = None
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         """Validate analysis data after initialization."""
         self.validate()
 
@@ -107,19 +107,19 @@ class Analysis:
 
         return cls(**data)
     
-    def start_execution(self):
+    def start_execution(self) -> None:
         """Mark analysis as running."""
         self.status = "running"
         self.error_message = None
     
-    def complete_execution(self, results: JsonObject, execution_time: float):
+    def complete_execution(self, results: JsonObject, execution_time: float) -> None:
         """Mark analysis as completed with results."""
         self.status = "completed"
         self.results = results
         self.execution_time = parse_execution_seconds(execution_time)
         self.error_message = None
 
-    def fail_execution(self, error_message: str, execution_time: float = 0.0):
+    def fail_execution(self, error_message: str, execution_time: float = 0.0) -> None:
         """Mark analysis as failed with error message."""
         self.status = "failed"
         self.error_message = parse_error_message(error_message)

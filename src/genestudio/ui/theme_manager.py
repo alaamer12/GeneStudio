@@ -5,6 +5,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
+from genestudio.services.settings_service import SettingsService
+
 
 @dataclass
 class ThemeConfig:
@@ -129,7 +131,7 @@ class ThemeManager:
     _instance = None
     _lock = threading.Lock()
     
-    def __new__(cls):
+    def __new__(cls) -> Any:
         """Singleton pattern for theme manager."""
         if cls._instance is None:
             with cls._lock:
@@ -137,7 +139,7 @@ class ThemeManager:
                     cls._instance = super().__new__(cls)
         return cls._instance
     
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize theme manager."""
         if hasattr(self, '_initialized'):
             return
@@ -147,17 +149,17 @@ class ThemeManager:
         self._observers: list[Callable[..., Any]] = []
         self._font_cache: dict[str, tuple[str, int, str]] = {}
         self._color_cache: dict[str, tuple[str, str]] = {}
-        self._settings_service = None
+        self._settings_service: SettingsService | None = None
         
         # Load theme from settings
         self._load_theme_from_settings()
     
-    def set_settings_service(self, settings_service):
+    def set_settings_service(self, settings_service: SettingsService | None) -> None:
         """Set the settings service for persistence."""
         self._settings_service = settings_service
         self._load_theme_from_settings()
     
-    def _load_theme_from_settings(self):
+    def _load_theme_from_settings(self) -> None:
         """Load theme configuration from settings service."""
         if not self._settings_service:
             return
@@ -201,22 +203,22 @@ class ThemeManager:
         
         return default
     
-    def _clear_caches(self):
+    def _clear_caches(self) -> None:
         """Clear all caches when theme changes."""
         self._font_cache.clear()
         self._color_cache.clear()
     
-    def add_observer(self, callback: Callable[..., Any]):
+    def add_observer(self, callback: Callable[..., Any]) -> None:
         """Add observer for theme changes."""
         if callback not in self._observers:
             self._observers.append(callback)
     
-    def remove_observer(self, callback: Callable[..., Any]):
+    def remove_observer(self, callback: Callable[..., Any]) -> None:
         """Remove observer for theme changes."""
         if callback in self._observers:
             self._observers.remove(callback)
     
-    def _notify_observers(self):
+    def _notify_observers(self) -> None:
         """Notify all observers of theme changes."""
         for callback in self._observers:
             try:
@@ -224,7 +226,7 @@ class ThemeManager:
             except Exception as e:
                 print(f"Error notifying theme observer: {e}")
     
-    def update_theme(self, **kwargs):
+    def update_theme(self, **kwargs: Any) -> None:
         """Update theme configuration and notify observers."""
         # Update config
         for key, value in kwargs.items():
@@ -240,7 +242,7 @@ class ThemeManager:
         # Notify observers
         self._notify_observers()
     
-    def _save_theme_to_settings(self):
+    def _save_theme_to_settings(self) -> None:
         """Save theme configuration to settings service."""
         if not self._settings_service:
             return

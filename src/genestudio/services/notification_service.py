@@ -17,7 +17,7 @@ class NotificationService:
     KINDS = ("info", "success", "warning", "error")
 
     def __init__(self, account_id: AccountId | None = None,
-                 repository: NotificationRepository | None = None):
+                 repository: NotificationRepository | None = None) -> None:
         # account_id None = follow the live session so pre-sign-in events
         # still land somewhere sensible (global scope).
         self._account_id = account_id

@@ -34,7 +34,7 @@ class PatternMatchResult:
 class PatternMatchingViewModel(BaseViewModel):
     """ViewModel for pattern matching algorithms with performance comparison."""
     
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize pattern matching ViewModel."""
         super().__init__()
         self._account_id = get_session().account_id
@@ -48,7 +48,7 @@ class PatternMatchingViewModel(BaseViewModel):
         # Initialize pattern matching state
         self._initialize_pattern_matching_state()
     
-    def _initialize_pattern_matching_state(self):
+    def _initialize_pattern_matching_state(self) -> None:
         """Initialize pattern matching specific state."""
         self.update_state('available_algorithms', self._get_available_algorithms(), notify=False)
         self.update_state('selected_algorithm', None, notify=False)
@@ -71,13 +71,13 @@ class PatternMatchingViewModel(BaseViewModel):
 
     def load_projects(self) -> None:
         """Populate ``available_projects`` for the project picker."""
-        def operation():
+        def operation() -> Any:
             success, projects = self.project_service.list_projects()
             if not success or not isinstance(projects, list):
                 raise Exception(projects)
             return [{"id": p.id, "name": p.name} for p in projects]
 
-        def on_success(projects):
+        def on_success(projects: Any) -> None:
             self.update_state('available_projects', projects)
 
         self.execute_async_operation("load_projects", operation, on_success, None)
@@ -219,7 +219,7 @@ class PatternMatchingViewModel(BaseViewModel):
             }
         ]
     
-    def select_algorithm(self, algorithm_id: str):
+    def select_algorithm(self, algorithm_id: str) -> None:
         """Select pattern matching algorithm and load parameters."""
         algorithms = self.get_state('available_algorithms', [])
         selected_algorithm = None
@@ -243,7 +243,7 @@ class PatternMatchingViewModel(BaseViewModel):
             
             self.log_action("select_algorithm", {'algorithm_id': algorithm_id})
     
-    def set_algorithm_parameter(self, param_name: str, value: Any):
+    def set_algorithm_parameter(self, param_name: str, value: Any) -> None:
         """Set algorithm parameter value."""
         parameters = self.get_state('algorithm_parameters', {}).copy()
         parameters[param_name] = value
@@ -252,7 +252,7 @@ class PatternMatchingViewModel(BaseViewModel):
         # Validate parameter
         self._validate_parameter(param_name, value)
     
-    def set_search_pattern(self, pattern: str):
+    def set_search_pattern(self, pattern: str) -> None:
         """Set the search pattern."""
         self.update_state('search_pattern', pattern)
         
@@ -261,13 +261,13 @@ class PatternMatchingViewModel(BaseViewModel):
             self.update_state('search_results', [])
             self.update_state('performance_comparison', {})
     
-    def set_current_project(self, project_id: int):
+    def set_current_project(self, project_id: int) -> Any:
         """Set current project and load available sequences."""
         self.log_action("set_current_project", {'project_id': project_id})
         
         pid = make_project_id(project_id)
 
-        def load_project_operation():
+        def load_project_operation() -> Any:
             # Get project
             success, project = self.project_service.get_project(pid)
             if not success:
@@ -280,14 +280,14 @@ class PatternMatchingViewModel(BaseViewModel):
             
             return project, sequences
         
-        def on_success(result):
+        def on_success(result: Any) -> None:
             project, sequences = result
             self.update_state('current_project', project)
             self.update_state('available_sequences', sequences)
             # Clear selected sequences when project changes
             self.update_state('selected_sequences', [])
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             try:
                 from genestudio.ui.components.toast_notifications import show_error
                 show_error(f"Failed to load project: {error}")
@@ -296,13 +296,13 @@ class PatternMatchingViewModel(BaseViewModel):
         
         self.execute_async_operation("load_project", load_project_operation, on_success, on_error)
     
-    def select_sequences(self, sequence_ids: list[int]):
+    def select_sequences(self, sequence_ids: list[int]) -> None:
         """Select sequences for pattern matching."""
         available_sequences = self.get_state('available_sequences', [])
         selected_sequences = [seq for seq in available_sequences if seq.id in sequence_ids]
         self.update_state('selected_sequences', selected_sequences)
     
-    def execute_pattern_search(self, compare_algorithms: bool = False):
+    def execute_pattern_search(self, compare_algorithms: bool = False) -> None:
         """Execute pattern matching with progress tracking and cancellation support."""
         pattern = self.get_state('search_pattern', '').strip()
         selected_algorithm = self.get_state('selected_algorithm')
@@ -350,7 +350,7 @@ class PatternMatchingViewModel(BaseViewModel):
         else:
             self._execute_single_algorithm(pattern, selected_algorithm, selected_sequences, parameters)
     
-    def cancel_pattern_search(self):
+    def cancel_pattern_search(self) -> None:
         """Cancel running pattern search."""
         running_analyses = self.get_state('running_analyses', {})
         
@@ -369,7 +369,7 @@ class PatternMatchingViewModel(BaseViewModel):
         except ImportError:
             pass
     
-    def export_results(self, format_type: str, include_performance: bool = True):
+    def export_results(self, format_type: str, include_performance: bool = True) -> Any:
         """Export pattern matching results in specified format."""
         results = self.get_state('search_results', [])
         performance_data = self.get_state('performance_comparison', {})
@@ -388,10 +388,10 @@ class PatternMatchingViewModel(BaseViewModel):
             'include_performance': include_performance
         })
         
-        def export_operation():
+        def export_operation() -> Any:
             return self._generate_export_data(results, performance_data, format_type, include_performance)
         
-        def on_success(export_data):
+        def on_success(export_data: Any) -> None:
             # Save export data to file
             filename = self._save_export_file(export_data, format_type)
             
@@ -401,7 +401,7 @@ class PatternMatchingViewModel(BaseViewModel):
             except ImportError:
                 pass
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             try:
                 from genestudio.ui.components.toast_notifications import show_error
                 show_error(f"Export failed: {error}")
@@ -467,9 +467,9 @@ class PatternMatchingViewModel(BaseViewModel):
         }
     
     def _execute_single_algorithm(self, pattern: str, algorithm: dict[str, Any], 
-                                 sequences: list[Any], parameters: dict[str, Any]):
+                                 sequences: list[Any], parameters: dict[str, Any]) -> Any:
         """Execute pattern matching with a single algorithm."""
-        def search_operation():
+        def search_operation() -> Any:
             results = []
             start_time = time.time()
             
@@ -516,7 +516,7 @@ class PatternMatchingViewModel(BaseViewModel):
                 'parameters': parameters
             }
         
-        def on_success(result):
+        def on_success(result: Any) -> None:
             self.update_state('search_results', result['results'])
             self.update_state('is_searching', False)
             self.update_state('search_progress', 100.0)
@@ -538,7 +538,7 @@ class PatternMatchingViewModel(BaseViewModel):
             except ImportError:
                 pass
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             self.update_state('is_searching', False)
             self.update_state('search_progress', 0.0)
             try:
@@ -554,11 +554,11 @@ class PatternMatchingViewModel(BaseViewModel):
         # Execute search
         self.execute_async_operation("pattern_search", search_operation, on_success, on_error)
     
-    def _execute_algorithm_comparison(self, pattern: str, sequences: list[Any], parameters: dict[str, Any]):
+    def _execute_algorithm_comparison(self, pattern: str, sequences: list[Any], parameters: dict[str, Any]) -> Any:
         """Execute pattern matching with multiple algorithms for comparison."""
         algorithms = self.get_state('available_algorithms', [])
         
-        def comparison_operation():
+        def comparison_operation() -> Any:
             comparison_results = {}
             
             for algorithm in algorithms:
@@ -612,7 +612,7 @@ class PatternMatchingViewModel(BaseViewModel):
             
             return comparison_results
         
-        def on_success(comparison_results):
+        def on_success(comparison_results: Any) -> None:
             self.update_state('performance_comparison', comparison_results)
             self.update_state('is_searching', False)
             self.update_state('search_progress', 100.0)
@@ -628,7 +628,7 @@ class PatternMatchingViewModel(BaseViewModel):
             except ImportError:
                 pass
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             self.update_state('is_searching', False)
             self.update_state('search_progress', 0.0)
             try:
@@ -644,7 +644,7 @@ class PatternMatchingViewModel(BaseViewModel):
         # Execute comparison
         self.execute_async_operation("algorithm_comparison", comparison_operation, on_success, on_error)
     
-    def _validate_parameter(self, param_name: str, value: Any):
+    def _validate_parameter(self, param_name: str, value: Any) -> None:
         """Validate a single parameter."""
         selected_algorithm = self.get_state('selected_algorithm')
         if not selected_algorithm:

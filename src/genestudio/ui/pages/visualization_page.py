@@ -20,7 +20,7 @@ from genestudio.ui.viewmodels.visualization_viewmodel import VisualizationViewMo
 class VisualizationPage(ctk.CTkFrame):
     """Enhanced visualization hub with interactive plots and real-time capabilities."""
     
-    def __init__(self, parent):
+    def __init__(self, parent: Any) -> None:
         super().__init__(parent, fg_color="transparent")
         
         # Initialize ViewModel
@@ -28,7 +28,7 @@ class VisualizationPage(ctk.CTkFrame):
         self.viewmodel.add_observer(self._on_viewmodel_update)
         
         # Current state
-        self.current_plot_id = None
+        self.current_plot_id: str | None = None
         self.current_plot_type = "line"
         
         # Configure grid
@@ -43,7 +43,7 @@ class VisualizationPage(ctk.CTkFrame):
         # Load initial data
         self._load_initial_data()
     
-    def _create_header(self):
+    def _create_header(self) -> None:
         """Create the header section."""
         header = ctk.CTkFrame(self, fg_color="transparent", height=60)
         header.grid(row=0, column=0, columnspan=2, sticky="ew", padx=20, pady=20)
@@ -92,7 +92,7 @@ class VisualizationPage(ctk.CTkFrame):
         )
         self.create_btn.pack(side="right", padx=5)
     
-    def _create_sidebar(self):
+    def _create_sidebar(self) -> None:
         """Create the sidebar with controls."""
         sidebar = ctk.CTkFrame(self, width=280)
         sidebar.grid(row=1, column=0, sticky="nsew", padx=(10, 5), pady=(0, 10))
@@ -224,7 +224,7 @@ class VisualizationPage(ctk.CTkFrame):
         )
         self.realtime_checkbox.pack(anchor="w", pady=2)
     
-    def _create_plot_area(self):
+    def _create_plot_area(self) -> None:
         """Create the main plot area."""
         plot_frame = ctk.CTkFrame(self)
         plot_frame.grid(row=1, column=1, sticky="nsew", padx=(5, 10), pady=(0, 10))
@@ -257,7 +257,7 @@ class VisualizationPage(ctk.CTkFrame):
         )
         self.welcome_label.pack(expand=True)
     
-    def _load_initial_data(self):
+    def _load_initial_data(self) -> None:
         """Load initial data and populate UI."""
         # Load available data sources
         self.viewmodel.load_available_data_sources()
@@ -266,7 +266,7 @@ class VisualizationPage(ctk.CTkFrame):
         self.source_type_selector.set("Sequence Data")
         self._on_source_type_changed("Sequence Data")
     
-    def _hide_all_plots(self):
+    def _hide_all_plots(self) -> None:
         """Hide all plot components."""
         self.plot_canvas_2d.pack_forget()
         self.pie_chart.pack_forget()
@@ -277,7 +277,7 @@ class VisualizationPage(ctk.CTkFrame):
         if hasattr(self, 'welcome_label'):
             self.welcome_label.pack_forget()
     
-    def _select_plot_type(self, plot_type: str):
+    def _select_plot_type(self, plot_type: str) -> None:
         """Select a plot type for creation."""
         # Reset button colors
         for btn in self.plot_type_buttons.values():
@@ -289,7 +289,7 @@ class VisualizationPage(ctk.CTkFrame):
         
         self.current_plot_type = plot_type
     
-    def _on_source_type_changed(self, source_type: str):
+    def _on_source_type_changed(self, source_type: str) -> None:
         """Handle data source type change."""
         # Update available items based on source type
         if source_type == "Sequence Data":
@@ -307,7 +307,7 @@ class VisualizationPage(ctk.CTkFrame):
         if items and items[0] != "No items available":
             self.source_item_selector.set(items[0])
     
-    def _create_new_plot(self):
+    def _create_new_plot(self) -> None:
         """Create a new plot with current configuration."""
         try:
             # Get configuration
@@ -350,12 +350,12 @@ class VisualizationPage(ctk.CTkFrame):
         else:
             return 'continuous'
     
-    def _show_plot(self, plot_id: str):
+    def _show_plot(self, plot_id: str) -> None:
         """Show a specific plot."""
         self.current_plot_id = plot_id
         self.viewmodel.select_plot(plot_id)
     
-    def _update_active_plots_display(self):
+    def _update_active_plots_display(self) -> None:
         """Update the active plots list."""
         # Clear existing widgets
         for widget in self.plots_frame.winfo_children():
@@ -401,16 +401,16 @@ class VisualizationPage(ctk.CTkFrame):
             )
             remove_btn.pack(side="right", padx=(5, 0))
     
-    def _remove_plot(self, plot_id: str):
+    def _remove_plot(self, plot_id: str) -> None:
         """Remove a plot."""
         self.viewmodel.remove_plot(plot_id)
     
-    def _toggle_real_time(self):
+    def _toggle_real_time(self) -> None:
         """Toggle real-time updates for current plot."""
         if self.current_plot_id:
             self.viewmodel.enable_real_time_updates(self.current_plot_id)
     
-    def _export_plot(self):
+    def _export_plot(self) -> None:
         """Export the current plot."""
         if not self.current_plot_id:
             self._show_status("No plot selected for export", "error")
@@ -436,7 +436,7 @@ class VisualizationPage(ctk.CTkFrame):
         except Exception as e:
             self._show_status(f"Export error: {e}", "error")
     
-    def _show_status(self, message: str, status_type: str = "info"):
+    def _show_status(self, message: str, status_type: str = "info") -> None:
         """Show status message."""
         colors = {
             "info": "gray",
@@ -454,22 +454,22 @@ class VisualizationPage(ctk.CTkFrame):
         if status_type != "error":
             self.after(5000, lambda: self.status_label.configure(text="Ready", text_color="gray"))
     
-    def _on_plot_selection(self, selection_info: dict[str, Any]):
+    def _on_plot_selection(self, selection_info: dict[str, Any]) -> None:
         """Handle plot element selection."""
         # Could show selection details in a panel
         pass
     
-    def _on_plot_update(self, plot_data: dict[str, Any]):
+    def _on_plot_update(self, plot_data: dict[str, Any]) -> None:
         """Handle plot data updates."""
         # Could trigger additional processing
         pass
     
-    def _on_3d_selection(self, selection_info: dict[str, Any]):
+    def _on_3d_selection(self, selection_info: dict[str, Any]) -> None:
         """Handle 3D plot element selection."""
         # Could show 3D selection details
         pass
     
-    def _on_viewmodel_update(self, key: str, value: Any):
+    def _on_viewmodel_update(self, key: str, value: Any) -> None:
         """Handle ViewModel state updates."""
         if key == 'active_plots':
             self._update_active_plots_display()
@@ -485,7 +485,7 @@ class VisualizationPage(ctk.CTkFrame):
         elif key == 'loading' and value:
             self._show_status("Loading...", "info")
     
-    def _update_current_plot_display(self, plot_id: str | None):
+    def _update_current_plot_display(self, plot_id: str | None) -> None:
         """Update the display for the current plot."""
         if not plot_id:
             self._hide_all_plots()
@@ -528,13 +528,13 @@ class VisualizationPage(ctk.CTkFrame):
         
         self.export_btn.configure(state="normal")
     
-    def _handle_plot_data_update(self, update_info: dict[str, Any]):
+    def _handle_plot_data_update(self, update_info: dict[str, Any]) -> None:
         """Handle real-time plot data updates."""
         plot_id = update_info.get('plot_id')
         if plot_id == self.current_plot_id:
             self._update_current_plot_display(plot_id)
     
-    def _update_data_sources_display(self, data_sources: list[dict[str, Any]]):
+    def _update_data_sources_display(self, data_sources: list[dict[str, Any]]) -> None:
         """Update available data sources."""
         # This could populate the data source selectors with real data
         pass

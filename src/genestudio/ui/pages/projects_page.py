@@ -30,7 +30,7 @@ from genestudio.ui.viewmodels.project_viewmodel import ProjectViewModel
 class ProjectsPage(ctk.CTkFrame):
     """Projects management page with real data binding."""
     
-    def __init__(self, parent):
+    def __init__(self, parent: Any) -> None:
         super().__init__(parent, fg_color="transparent")
         
         # Initialize ViewModel
@@ -49,7 +49,7 @@ class ProjectsPage(ctk.CTkFrame):
         # Load initial data
         self.after(100, self._load_projects)
     
-    def _create_header(self):
+    def _create_header(self) -> None:
         """Create page header with title and actions."""
         header_frame = ctk.CTkFrame(self, fg_color="transparent")
         header_frame.grid(row=0, column=0, sticky="ew", padx=20, pady=20)
@@ -116,7 +116,7 @@ class ProjectsPage(ctk.CTkFrame):
             "Import existing project data from backup files or other GeneStudio installations"
         )
     
-    def _create_toolbar(self):
+    def _create_toolbar(self) -> None:
         """Create toolbar with search and filters."""
         toolbar_frame = ctk.CTkFrame(self)
         toolbar_frame.grid(row=1, column=0, sticky="ew", padx=20, pady=(0, 20))
@@ -217,7 +217,7 @@ class ProjectsPage(ctk.CTkFrame):
             "Archived projects can be restored later."
         )
     
-    def _create_content_area(self):
+    def _create_content_area(self) -> None:
         """Create main content area."""
         self.content_frame = ctk.CTkFrame(self)
         self.content_frame.grid(row=2, column=0, sticky="nsew", padx=20, pady=(0, 20))
@@ -225,7 +225,7 @@ class ProjectsPage(ctk.CTkFrame):
         # Initially show loading state
         self._show_loading_state()
     
-    def _show_loading_state(self):
+    def _show_loading_state(self) -> None:
         """Show loading skeleton cards."""
         # Clear content
         for widget in self.content_frame.winfo_children():
@@ -243,7 +243,7 @@ class ProjectsPage(ctk.CTkFrame):
         for i in range(3):
             self.content_frame.grid_columnconfigure(i, weight=1)
     
-    def _show_empty_state(self):
+    def _show_empty_state(self) -> None:
         """Show empty state when no projects exist."""
         # Clear content
         for widget in self.content_frame.winfo_children():
@@ -256,7 +256,7 @@ class ProjectsPage(ctk.CTkFrame):
             on_import_project=self._handle_import_project
         ).pack(fill="both", expand=True)
     
-    def _show_projects_grid(self, projects: list[Any]):
+    def _show_projects_grid(self, projects: list[Any]) -> None:
         """Show projects in a grid layout."""
         # Clear content
         for widget in self.content_frame.winfo_children():
@@ -282,7 +282,7 @@ class ProjectsPage(ctk.CTkFrame):
             project_card = self._create_project_card(scroll_frame, project)
             project_card.grid(row=row, column=col, padx=10, pady=10, sticky="nsew")
     
-    def _create_project_card(self, parent, project):
+    def _create_project_card(self, parent: Any, project: Any) -> Any:
         """Create a project card widget."""
         card = ctk.CTkFrame(parent, corner_radius=8)
         
@@ -410,7 +410,7 @@ class ProjectsPage(ctk.CTkFrame):
         )
         
         # Make card clickable for selection
-        def on_card_click(event, proj=project):
+        def on_card_click(event: Any, proj: Any = project) -> None:
             self._toggle_project_selection(proj.id)
         
         card.bind("<Button-1>", on_card_click)
@@ -422,11 +422,11 @@ class ProjectsPage(ctk.CTkFrame):
         
         return card
     
-    def _load_projects(self):
+    def _load_projects(self) -> None:
         """Load projects through ViewModel."""
         self.viewmodel.load_projects()
     
-    def _on_state_changed(self, key: str | None, value: Any):
+    def _on_state_changed(self, key: str | None, value: Any) -> None:
         """Handle ViewModel state changes."""
         if key == 'projects':
             self._update_projects_display(value)
@@ -451,7 +451,7 @@ class ProjectsPage(ctk.CTkFrame):
         elif key == 'show_edit_dialog' and value:
             self._show_edit_project_dialog()
     
-    def _update_projects_display(self, projects: list[Any]):
+    def _update_projects_display(self, projects: list[Any]) -> None:
         """Update the projects display."""
         from genestudio.ui.components import set_footer_info
         set_footer_info(f"{len(projects)} project(s)" if projects else "No project loaded")
@@ -460,7 +460,7 @@ class ProjectsPage(ctk.CTkFrame):
         else:
             self._show_projects_grid(projects)
     
-    def _update_selection_display(self):
+    def _update_selection_display(self) -> None:
         """Update visual selection indicators."""
         # This would update the visual selection state of project cards
         # For now, we'll trigger a refresh of the display
@@ -468,7 +468,7 @@ class ProjectsPage(ctk.CTkFrame):
         if projects:
             self._show_projects_grid(projects)
     
-    def _show_deletion_confirmation(self, project):
+    def _show_deletion_confirmation(self, project: Any) -> None:
         """Show single project deletion confirmation."""
         DestructiveActionDialog(
             self,
@@ -478,7 +478,7 @@ class ProjectsPage(ctk.CTkFrame):
             on_confirm=lambda: self.viewmodel.delete_project(project.id, confirmed=True)
         )
     
-    def _show_bulk_deletion_confirmation(self, projects: list[Any]):
+    def _show_bulk_deletion_confirmation(self, projects: list[Any]) -> None:
         """Show bulk deletion confirmation."""
         project_names = [p.name for p in projects[:3]]  # Show first 3 names
         if len(projects) > 3:
@@ -496,27 +496,27 @@ class ProjectsPage(ctk.CTkFrame):
             )
         )
     
-    def _show_create_project_dialog(self):
+    def _show_create_project_dialog(self) -> None:
         """Show create project dialog."""
         CreateProjectDialog(self, self.viewmodel)
     
-    def _show_edit_project_dialog(self):
+    def _show_edit_project_dialog(self) -> None:
         """Show edit project dialog."""
         current_project = self.viewmodel.get_state('current_project')
         if current_project:
             EditProjectDialog(self, self.viewmodel, current_project)
     
-    def _show_project_menu(self, project):
+    def _show_project_menu(self, project: Any) -> None:
         """Show project context menu."""
         ProjectContextMenu(self, project, self.viewmodel)
     
     # Event handlers
-    def _on_search_changed(self, event):
+    def _on_search_changed(self, event: Any) -> None:
         """Handle search text changes."""
         search_term = self.search_entry.get()
         self.viewmodel.search_projects(search_term)
     
-    def _on_status_filter_changed(self, value):
+    def _on_status_filter_changed(self, value: Any) -> None:
         """Handle status filter changes."""
         status_map = {
             "All Status": "all",
@@ -527,7 +527,7 @@ class ProjectsPage(ctk.CTkFrame):
         status = status_map.get(value, "all")
         self.viewmodel.filter_by_status(status)
     
-    def _on_sort_changed(self, value):
+    def _on_sort_changed(self, value: Any) -> None:
         """Handle sort option changes."""
         sort_map = {
             "Modified Date": "modified_date",
@@ -538,15 +538,15 @@ class ProjectsPage(ctk.CTkFrame):
         sort_by = sort_map.get(value, "modified_date")
         self.viewmodel.sort_projects(sort_by)
     
-    def _handle_create_project(self):
+    def _handle_create_project(self) -> None:
         """Handle create project action."""
         self.viewmodel.show_create_dialog()
     
-    def _handle_import_project(self):
+    def _handle_import_project(self) -> None:
         """Handle import project action."""
         show_success("Import project functionality would be implemented here")
     
-    def _handle_delete_selected(self):
+    def _handle_delete_selected(self) -> None:
         """Handle delete selected projects action."""
         selected_ids = self.viewmodel.get_state('selected_projects', [])
         if selected_ids:
@@ -554,7 +554,7 @@ class ProjectsPage(ctk.CTkFrame):
         else:
             show_error("No projects selected")
     
-    def _handle_archive_selected(self):
+    def _handle_archive_selected(self) -> None:
         """Handle archive selected projects action."""
         selected_ids = self.viewmodel.get_state('selected_projects', [])
         if selected_ids:
@@ -563,13 +563,13 @@ class ProjectsPage(ctk.CTkFrame):
         else:
             show_error("No projects selected")
     
-    def _handle_open_project(self, project):
+    def _handle_open_project(self, project: Any) -> None:
         """Handle open project action."""
         self.viewmodel.select_project(project.id)
         show_success(f"Opening project: {project.name}")
         # This would typically navigate to the workspace or project details
     
-    def _toggle_project_selection(self, project_id: int):
+    def _toggle_project_selection(self, project_id: int) -> None:
         """Toggle project selection."""
         self.viewmodel.toggle_project_selection(project_id)
     
@@ -578,12 +578,12 @@ class ProjectsPage(ctk.CTkFrame):
         if context.get("action") == "open_project" and context.get("id"):
             self.viewmodel.select_project(context["id"])
 
-    def cleanup(self):
+    def cleanup(self) -> None:
         """Cleanup resources when page is destroyed."""
         if hasattr(self, 'viewmodel'):
             self.viewmodel.cleanup()
     
-    def __del__(self):
+    def __del__(self) -> None:
         """Destructor to ensure cleanup."""
         with contextlib.suppress(Exception):
             self.cleanup()
@@ -592,7 +592,7 @@ class ProjectsPage(ctk.CTkFrame):
 class CreateProjectDialog(ctk.CTkToplevel):
     """Dialog for creating new projects."""
     
-    def __init__(self, parent, viewmodel: ProjectViewModel):
+    def __init__(self, parent: Any, viewmodel: ProjectViewModel) -> None:
         super().__init__(parent)
         
         self.viewmodel = viewmodel
@@ -610,7 +610,7 @@ class CreateProjectDialog(ctk.CTkToplevel):
         # Create content
         self._create_content()
     
-    def _center_dialog(self):
+    def _center_dialog(self) -> None:
         """Center dialog on parent."""
         self.update_idletasks()
         
@@ -628,7 +628,7 @@ class CreateProjectDialog(ctk.CTkToplevel):
         
         self.geometry(f"{dialog_width}x{dialog_height}+{x}+{y}")
     
-    def _create_content(self):
+    def _create_content(self) -> None:
         """Create dialog content."""
         # Main frame
         main_frame = ctk.CTkFrame(self, fg_color="transparent")
@@ -726,7 +726,7 @@ class CreateProjectDialog(ctk.CTkToplevel):
         # Focus name entry
         self.after(100, lambda: self.name_entry.focus_set())
     
-    def _handle_create(self):
+    def _handle_create(self) -> None:
         """Handle create button click."""
         # Get form data
         name = self.name_entry.get().strip()
@@ -752,12 +752,12 @@ class CreateProjectDialog(ctk.CTkToplevel):
         # Close dialog
         self._close_dialog()
     
-    def _handle_cancel(self):
+    def _handle_cancel(self) -> None:
         """Handle cancel button click."""
         self.viewmodel.hide_create_dialog()
         self._close_dialog()
     
-    def _close_dialog(self):
+    def _close_dialog(self) -> None:
         """Close the dialog."""
         self.grab_release()
         self.destroy()
@@ -766,7 +766,7 @@ class CreateProjectDialog(ctk.CTkToplevel):
 class EditProjectDialog(CreateProjectDialog):
     """Dialog for editing existing projects."""
     
-    def __init__(self, parent, viewmodel: ProjectViewModel, project):
+    def __init__(self, parent: Any, viewmodel: ProjectViewModel, project: Any) -> None:
         self.project = project
         super().__init__(parent, viewmodel)
         
@@ -779,7 +779,7 @@ class EditProjectDialog(CreateProjectDialog):
         if project.description:
             self.desc_text.insert("1.0", project.description)
     
-    def _handle_create(self):
+    def _handle_create(self) -> None:
         """Handle update button click."""
         # Get form data
         name = self.name_entry.get().strip()
@@ -807,7 +807,7 @@ class EditProjectDialog(CreateProjectDialog):
 class ProjectContextMenu(ctk.CTkToplevel):
     """Context menu for project actions."""
     
-    def __init__(self, parent, project, viewmodel: ProjectViewModel):
+    def __init__(self, parent: Any, project: Any, viewmodel: ProjectViewModel) -> None:
         super().__init__(parent)
         
         self.project = project
@@ -829,7 +829,7 @@ class ProjectContextMenu(ctk.CTkToplevel):
         self.bind("<FocusOut>", lambda e: self.destroy())
         self.focus_set()
     
-    def _create_menu_items(self):
+    def _create_menu_items(self) -> None:
         """Create context menu items."""
         # Open
         open_btn = ctk.CTkButton(
@@ -907,18 +907,18 @@ class ProjectContextMenu(ctk.CTkToplevel):
         )
         delete_btn.pack(fill="x", padx=5, pady=2)
     
-    def _handle_open(self):
+    def _handle_open(self) -> None:
         """Handle open action."""
         self.viewmodel.select_project(self.project.id)
         show_success(f"Opening project: {self.project.name}")
         self.destroy()
     
-    def _handle_edit(self):
+    def _handle_edit(self) -> None:
         """Handle edit action."""
         self.viewmodel.show_edit_dialog(self.project.id)
         self.destroy()
     
-    def _handle_duplicate(self):
+    def _handle_duplicate(self) -> None:
         """Handle duplicate action."""
         new_name = show_input_dialog(
             self,
@@ -932,17 +932,17 @@ class ProjectContextMenu(ctk.CTkToplevel):
         
         self.destroy()
     
-    def _handle_archive(self):
+    def _handle_archive(self) -> None:
         """Handle archive action."""
         self.viewmodel.archive_project(self.project.id)
         self.destroy()
     
-    def _handle_restore(self):
+    def _handle_restore(self) -> None:
         """Handle restore action."""
         self.viewmodel.restore_project(self.project.id)
         self.destroy()
     
-    def _handle_delete(self):
+    def _handle_delete(self) -> None:
         """Handle delete action."""
         self.viewmodel.delete_project(self.project.id)
         self.destroy()

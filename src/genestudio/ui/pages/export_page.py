@@ -1,6 +1,7 @@
 """Export page - data export configuration and history."""
 
 from tkinter import filedialog
+from typing import Any
 
 import customtkinter as ctk
 
@@ -12,7 +13,7 @@ from genestudio.ui.viewmodels.export_viewmodel import ExportViewModel
 class ExportPage(ctk.CTkFrame):
     """Data export page."""
 
-    def __init__(self, parent):
+    def __init__(self, parent: Any) -> None:
         super().__init__(parent, fg_color="transparent")
         self.viewmodel = ExportViewModel()
         self.viewmodel.add_observer(self._on_viewmodel_update)
@@ -24,7 +25,7 @@ class ExportPage(ctk.CTkFrame):
 
     # ------------------------------------------------------------------ UI
 
-    def _create_header(self):
+    def _create_header(self) -> None:
         header = ctk.CTkFrame(self, fg_color="transparent")
         header.pack(fill="x", padx=20, pady=20)
 
@@ -34,7 +35,7 @@ class ExportPage(ctk.CTkFrame):
         PrimaryButton(header, text="📤 Export", width=120,
                       command=self._run_export).pack(side="right")
 
-    def _create_config(self):
+    def _create_config(self) -> None:
         config_frame = ctk.CTkFrame(self)
         config_frame.pack(fill="x", padx=20, pady=(0, 15))
 
@@ -115,7 +116,7 @@ class ExportPage(ctk.CTkFrame):
         SecondaryButton(location_frame, text="Browse", width=100,
                         command=self._browse_dir).pack(side="left")
 
-    def _create_history(self):
+    def _create_history(self) -> None:
         frame = ctk.CTkFrame(self)
         frame.pack(fill="both", expand=True, padx=20, pady=(0, 20))
 
@@ -136,7 +137,7 @@ class ExportPage(ctk.CTkFrame):
 
     # ------------------------------------------------------------------ actions
 
-    def _on_kind_changed(self, kind: str):
+    def _on_kind_changed(self, kind: str) -> None:
         self.viewmodel.set_kind(kind)
         # FASTA only valid for sequences; sync radio availability
         for fmt, rb in self.format_buttons.items():
@@ -147,46 +148,46 @@ class ExportPage(ctk.CTkFrame):
         if kind != "sequences" and self.viewmodel.state.get("format") in ("fasta", "genbank"):
             self.format_var.set(1)
 
-    def _on_source_changed(self, _value: str):
+    def _on_source_changed(self, _value: str) -> None:
         # Map "All projects" -> None, otherwise look up id by name
         projects = {p["name"]: p["id"] for p in self.viewmodel.state.get("projects", [])}
         name = self.source_menu.get()
         self.viewmodel.set_source(projects.get(name))
 
-    def _populate_sources(self):
+    def _populate_sources(self) -> None:
         names = ["All projects"] + [
             p["name"] for p in self.viewmodel.state.get("projects", [])
         ]
         self.source_menu.configure(values=names)
 
-    def _browse_dir(self):
+    def _browse_dir(self) -> None:
         path = filedialog.askdirectory()
         if path:
             self.dir_entry.delete(0, "end")
             self.dir_entry.insert(0, path)
             self.viewmodel.set_output_dir(path)
 
-    def _run_export(self):
+    def _run_export(self) -> None:
         result = self.viewmodel.run_export()
         if result:
             show_success(f"Exported {result['rows']} rows -> {result['path']}")
         else:
             show_error("Export failed - check error state")
 
-    def _open_last_export(self):
+    def _open_last_export(self) -> None:
         exports = self.viewmodel.state.get("exports", [])
         if exports:
             self.viewmodel.open_export_location(exports[0]["id"])
 
     # ------------------------------------------------------------------ VM
 
-    def _on_viewmodel_update(self, key: str, value):
+    def _on_viewmodel_update(self, key: str, value: Any) -> None:
         if key == "exports":
             self._render_history()
         elif key == "error" and value:
             show_error(str(value))
 
-    def _render_history(self):
+    def _render_history(self) -> None:
         exports = self.viewmodel.state.get("exports", [])
         self.history_box.configure(state="normal")
         self.history_box.delete("1.0", "end")

@@ -26,7 +26,7 @@ from genestudio.types.brands import (
 class SequenceService(BaseService[Sequence, SequenceId]):
     """Service for sequence management operations."""
     
-    def __init__(self, account_id: AccountId | None = None):
+    def __init__(self, account_id: AccountId | None = None) -> None:
         """Initialize sequence service."""
         repo = SequenceRepository(account_id)
         super().__init__(repo)
@@ -92,14 +92,14 @@ class SequenceService(BaseService[Sequence, SequenceId]):
     
     def list_sequences(self, filters: dict[str, Any] | None = None) -> tuple[bool, list[Sequence] | str]:
         """List sequences with optional filters."""
-        def operation():
+        def operation() -> Any:
             return self.sequence_repository.list(filters)
         
         return self.execute_with_logging(operation, "list_sequences")
     
     def get_sequences_by_project(self, project_id: ProjectId) -> tuple[bool, list[Sequence] | str]:
         """Get all sequences for a project."""
-        def operation():
+        def operation() -> Any:
             return self.sequence_repository.get_by_project(project_id)
         
         return self.execute_with_logging(operation, "get_sequences_by_project")
@@ -107,7 +107,7 @@ class SequenceService(BaseService[Sequence, SequenceId]):
     def import_sequences_from_files(self, file_paths: list[str], project_id: ProjectId, 
                                    import_options: dict[str, Any] | None = None) -> tuple[bool, list[Sequence] | str]:
         """Import sequences from multiple files with format validation."""
-        def operation():
+        def operation() -> Any:
             opts = import_options or {}
             all_imported_sequences: list[Sequence] = []
             
@@ -436,7 +436,7 @@ class SequenceService(BaseService[Sequence, SequenceId]):
             for s in sequences:
                 self._update_search_index(s)
     
-    def _update_search_index(self, sequence: Sequence):
+    def _update_search_index(self, sequence: Sequence) -> None:
         """Update search index with new sequence."""
         try:
             search_data = {
@@ -654,7 +654,7 @@ class SequenceService(BaseService[Sequence, SequenceId]):
     
     def export_sequences_to_fasta(self, sequence_ids: list[SequenceId], output_path: str) -> tuple[bool, str]:
         """Export sequences to a FASTA file."""
-        def operation():
+        def operation() -> Any:
             if not sequence_ids:
                 raise ValidationError("No sequences specified for export")
             
@@ -689,7 +689,7 @@ class SequenceService(BaseService[Sequence, SequenceId]):
     
     def search_sequences(self, search_term: str, project_id: ProjectId | None = None) -> tuple[bool, list[Sequence] | str]:
         """Search sequences by header or notes."""
-        def operation():
+        def operation() -> Any:
             if not search_term or not search_term.strip():
                 raise ValidationError("Search term cannot be empty")
             
@@ -699,7 +699,7 @@ class SequenceService(BaseService[Sequence, SequenceId]):
     
     def get_sequence_statistics(self, project_id: ProjectId | None = None) -> tuple[bool, dict[str, Any] | str]:
         """Get sequence statistics."""
-        def operation():
+        def operation() -> Any:
             return self.sequence_repository.get_sequence_statistics(project_id)
         
         return self.execute_with_logging(operation, "get_sequence_statistics")
@@ -707,7 +707,7 @@ class SequenceService(BaseService[Sequence, SequenceId]):
     @cached(ttl=3600)  # Cache for 1 hour
     def calculate_sequence_properties(self, sequence: Sequence) -> tuple[bool, dict[str, Any] | str]:
         """Calculate additional properties for a sequence."""
-        def operation():
+        def operation() -> Any:
             # Check cache first using sequence hash as key
             cache_key = f"seq_props_{sequence.id}_{hash(sequence.sequence)}"
             cached_props = self.cache_manager.get(cache_key)
@@ -783,7 +783,7 @@ class SequenceService(BaseService[Sequence, SequenceId]):
     
     def get_sequences_by_tag(self, tag: str, project_id: ProjectId | None = None) -> tuple[bool, list[Sequence] | str]:
         """Get sequences by tag."""
-        def operation():
+        def operation() -> Any:
             if not tag or not tag.strip():
                 raise ValidationError("Tag cannot be empty")
             

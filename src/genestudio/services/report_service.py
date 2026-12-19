@@ -34,7 +34,7 @@ class ReportService:
         "custom": "Custom Report",
     }
 
-    def __init__(self, account_id: AccountId | None = None):
+    def __init__(self, account_id: AccountId | None = None) -> None:
         self._account_id = account_id
         self._logger = get_logger("ReportService")
 
@@ -44,7 +44,7 @@ class ReportService:
     def _scope_id(self) -> AccountId | None:
         return self._account_id if self._account_id is not None else get_session().account_id
 
-    def _repos(self):
+    def _repos(self) -> Any:
         aid = self._scope_id
         return (
             ReportRepository(aid),
@@ -280,7 +280,7 @@ class ReportService:
 _pdf_styles: dict[str, Any] = {}
 
 
-def _pdf_style(name: str):
+def _pdf_style(name: str) -> Any:
     from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 
     if not _pdf_styles:

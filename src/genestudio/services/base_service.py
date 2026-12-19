@@ -11,9 +11,9 @@ from genestudio.domain.error_handling import (
     ErrorContext,
     ErrorSeverity,
     GeneStudioError,
-    ValidationError,
     get_error_handler,
 )
+from genestudio.domain.error_handling import ValidationError as ValidationError
 from genestudio.domain.validators import get_validation_manager
 from genestudio.persistence.repositories.base_repository import BaseRepository, RepositoryError
 from genestudio.platform.resource_manager import (
@@ -29,7 +29,7 @@ R = TypeVar('R')  # operation payload type
 class BaseService(ABC, Generic[T, IdT]):
     """Abstract base class for all services."""
     
-    def __init__(self, repository: BaseRepository[T, IdT] | None):
+    def __init__(self, repository: BaseRepository[T, IdT] | None) -> None:
         """Initialize service with repository (None for repo-less services)."""
         self.repository = repository
         self.logger = logging.getLogger(self.__class__.__name__)
@@ -178,7 +178,7 @@ class BaseService(ABC, Generic[T, IdT]):
             get_error_handler().handle_error(validation_error, context, suppress=True)
             return False, validation_error.user_message
     
-    def log_operation(self, operation: str, entity_id: object = None, **kwargs):
+    def log_operation(self, operation: str, entity_id: object = None, **kwargs: Any) -> None:
         """Log an operation for audit purposes."""
         extra_info = {
             'operation': operation,
@@ -283,7 +283,7 @@ class ServiceError(GeneStudioError):
 
     code = "SVC-001"
 
-    def __init__(self, message: str, **kwargs):
+    def __init__(self, message: str, **kwargs: Any) -> None:
         kwargs.setdefault("category", ErrorCategory.SERVICE)
         kwargs.setdefault("severity", ErrorSeverity.MEDIUM)
         super().__init__(message, **kwargs)
@@ -294,6 +294,6 @@ class EntityNotFoundError(ServiceError):
 
     code = "SVC-002"
 
-    def __init__(self, message: str, **kwargs):
+    def __init__(self, message: str, **kwargs: Any) -> None:
         kwargs.setdefault("severity", ErrorSeverity.LOW)
         super().__init__(message, **kwargs)

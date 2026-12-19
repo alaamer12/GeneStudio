@@ -55,7 +55,7 @@ class Sequence:
     file_path: FilePath | None = None  # For large sequences stored as files
     owner_account_id: AccountId | None = None
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         """Validate and calculate sequence properties after initialization."""
         if self.sequence:
             self.length = parse_sequence_length(len(self.sequence))
@@ -206,13 +206,13 @@ class Sequence:
 
         return cls(**data)
     
-    def add_tag(self, tag: str):
+    def add_tag(self, tag: str) -> None:
         """Add a tag to the sequence."""
         tag = tag.strip()
         if tag and tag not in self.tags:
             self.tags.append(parse_sequence_tag(tag))
 
-    def remove_tag(self, tag: str):
+    def remove_tag(self, tag: str) -> None:
         """Remove a tag from the sequence."""
         self.tags = [t for t in self.tags if t != tag]
     

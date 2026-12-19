@@ -50,7 +50,7 @@ class NetworkResult:
     """Result of network operation."""
     
     def __init__(self, success: bool = False, data: Any = None, 
-                 error: Exception | None = None, status_code: int | None = None):
+                 error: Exception | None = None, status_code: int | None = None) -> None:
         self.success = success
         self.data = data
         self.error = error
@@ -73,7 +73,7 @@ class NetworkResult:
 class NetworkHandler:
     """Handler for network operations with error handling and retry logic."""
     
-    def __init__(self, default_config: NetworkConfig | None = None):
+    def __init__(self, default_config: NetworkConfig | None = None) -> None:
         self.default_config = default_config or NetworkConfig()
         self.logger = logging.getLogger(__name__)
         self.session = requests.Session()
@@ -88,7 +88,7 @@ class NetworkHandler:
             'operation_stats': {}
         }
     
-    def _setup_session(self):
+    def _setup_session(self) -> None:
         """Setup requests session with default headers."""
         self.session.headers.update({
             'User-Agent': self.default_config.user_agent,
@@ -222,7 +222,7 @@ class NetworkHandler:
         return result
     
     def get(self, url: str, operation_type: NetworkOperationType = NetworkOperationType.EXTERNAL_API,
-            **kwargs) -> NetworkResult:
+            **kwargs: Any) -> NetworkResult:
         """Make GET request."""
         request = NetworkRequest(
             url=url,
@@ -235,7 +235,7 @@ class NetworkHandler:
     def post(self, url: str, data: dict[str, Any] | None = None,
              json_data: dict[str, Any] | None = None,
              operation_type: NetworkOperationType = NetworkOperationType.EXTERNAL_API,
-             **kwargs) -> NetworkResult:
+             **kwargs: Any) -> NetworkResult:
         """Make POST request."""
         request = NetworkRequest(
             url=url,
@@ -250,7 +250,7 @@ class NetworkHandler:
     def put(self, url: str, data: dict[str, Any] | None = None,
             json_data: dict[str, Any] | None = None,
             operation_type: NetworkOperationType = NetworkOperationType.EXTERNAL_API,
-            **kwargs) -> NetworkResult:
+            **kwargs: Any) -> NetworkResult:
         """Make PUT request."""
         request = NetworkRequest(
             url=url,
@@ -263,7 +263,7 @@ class NetworkHandler:
         return self.make_request(request)
     
     def delete(self, url: str, operation_type: NetworkOperationType = NetworkOperationType.EXTERNAL_API,
-               **kwargs) -> NetworkResult:
+               **kwargs: Any) -> NetworkResult:
         """Make DELETE request."""
         request = NetworkRequest(
             url=url,
@@ -277,7 +277,7 @@ class NetworkHandler:
         """Get network operation statistics."""
         return self.stats.copy()
     
-    def reset_statistics(self):
+    def reset_statistics(self) -> None:
         """Reset network statistics."""
         self.stats = {
             'total_requests': 0,
@@ -287,7 +287,7 @@ class NetworkHandler:
             'operation_stats': {}
         }
     
-    def close(self):
+    def close(self) -> None:
         """Close the session."""
         self.session.close()
 
@@ -295,7 +295,7 @@ class NetworkHandler:
 class UpdateChecker:
     """Check for application updates from GitHub releases."""
     
-    def __init__(self, repo_owner: str, repo_name: str, current_version: str):
+    def __init__(self, repo_owner: str, repo_name: str, current_version: str) -> None:
         self.repo_owner = repo_owner
         self.repo_name = repo_name
         self.current_version = current_version
@@ -353,9 +353,9 @@ class UpdateChecker:
             # Fallback to string comparison
             return latest > current
     
-    def check_for_updates_async(self, callback: Callable[[dict[str, Any] | None], None]):
+    def check_for_updates_async(self, callback: Callable[[dict[str, Any] | None], None]) -> None:
         """Check for updates asynchronously."""
-        def check_task():
+        def check_task() -> None:
             update_info = self.check_for_updates()
             callback(update_info)
         
@@ -366,24 +366,24 @@ class UpdateChecker:
 class TelemetryCollector:
     """Collect and send anonymous usage telemetry."""
     
-    def __init__(self, endpoint_url: str, app_version: str):
+    def __init__(self, endpoint_url: str, app_version: str) -> None:
         self.endpoint_url = endpoint_url
         self.app_version = app_version
         self.network_handler = NetworkHandler(NetworkConfig(silent_failure=True))
         self.logger = logging.getLogger(__name__)
         self.enabled = False  # Disabled by default
     
-    def enable_telemetry(self):
+    def enable_telemetry(self) -> None:
         """Enable telemetry collection."""
         self.enabled = True
         self.logger.info("Telemetry collection enabled")
     
-    def disable_telemetry(self):
+    def disable_telemetry(self) -> None:
         """Disable telemetry collection."""
         self.enabled = False
         self.logger.info("Telemetry collection disabled")
     
-    def send_event(self, event_type: str, data: dict[str, Any]):
+    def send_event(self, event_type: str, data: dict[str, Any]) -> None:
         """Send telemetry event."""
         if not self.enabled:
             return
@@ -406,9 +406,9 @@ class TelemetryCollector:
         else:
             self.logger.debug(f"Telemetry event failed: {event_type}")
     
-    def send_event_async(self, event_type: str, data: dict[str, Any]):
+    def send_event_async(self, event_type: str, data: dict[str, Any]) -> None:
         """Send telemetry event asynchronously."""
-        def send_task():
+        def send_task() -> None:
             self.send_event(event_type, data)
         
         thread = threading.Thread(target=send_task, daemon=True)
@@ -418,7 +418,7 @@ class TelemetryCollector:
 class DocumentationFetcher:
     """Fetch documentation and help content from remote sources."""
     
-    def __init__(self, base_url: str):
+    def __init__(self, base_url: str) -> None:
         self.base_url = base_url.rstrip('/')
         self.network_handler = NetworkHandler(NetworkConfig(silent_failure=True))
         self.logger = logging.getLogger(__name__)
@@ -467,7 +467,7 @@ class DocumentationFetcher:
         
         return None
     
-    def clear_cache(self):
+    def clear_cache(self) -> None:
         """Clear documentation cache."""
         self.cache.clear()
 
@@ -484,7 +484,7 @@ def get_network_handler() -> NetworkHandler:
     return _network_handler
 
 
-def make_safe_request(url: str, method: str = "GET", **kwargs) -> NetworkResult:
+def make_safe_request(url: str, method: str = "GET", **kwargs: Any) -> NetworkResult:
     """Make a safe network request that fails silently."""
     handler = get_network_handler()
     

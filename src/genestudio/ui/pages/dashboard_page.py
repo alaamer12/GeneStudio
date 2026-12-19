@@ -28,7 +28,7 @@ from genestudio.ui.viewmodels.dashboard_viewmodel import DashboardViewModel
 class DashboardPage(ctk.CTkFrame):
     """Dashboard with real-time stats and activity."""
     
-    def __init__(self, parent):
+    def __init__(self, parent: Any) -> None:
         super().__init__(parent, fg_color="transparent")
         
         # Initialize ViewModel
@@ -47,7 +47,7 @@ class DashboardPage(ctk.CTkFrame):
         # Load initial data
         self.after(100, self._load_dashboard_data)
     
-    def _create_header(self):
+    def _create_header(self) -> None:
         """Create welcome header section."""
         self.welcome_frame = ctk.CTkFrame(self, fg_color="transparent")
         self.welcome_frame.grid(row=0, column=0, columnspan=4, sticky="ew", padx=20, pady=20)
@@ -90,7 +90,7 @@ class DashboardPage(ctk.CTkFrame):
             "pattern matching, and computational biology research"
         )
     
-    def _create_stats_section(self):
+    def _create_stats_section(self) -> None:
         """Create statistics cards section."""
         # Create placeholder for stats cards
         self.stats_frames = []
@@ -102,7 +102,7 @@ class DashboardPage(ctk.CTkFrame):
         # Initially show skeleton loaders
         self._show_stats_loading()
     
-    def _create_content_section(self):
+    def _create_content_section(self) -> None:
         """Create main content section with actions and activity."""
         # Quick actions frame
         self.actions_frame = ctk.CTkFrame(self)
@@ -128,7 +128,7 @@ class DashboardPage(ctk.CTkFrame):
         # Initially show loading states
         self._show_content_loading()
     
-    def _show_stats_loading(self):
+    def _show_stats_loading(self) -> None:
         """Show skeleton loading for stats cards."""
         for frame in self.stats_frames:
             # Clear frame and stop any skeleton animations
@@ -144,7 +144,7 @@ class DashboardPage(ctk.CTkFrame):
             loading_label.pack(expand=True)
             loading_frame.pack(fill="both", expand=True)
     
-    def _show_content_loading(self):
+    def _show_content_loading(self) -> None:
         """Show loading states for content sections."""
         # Clear frames
         for widget in self.actions_frame.winfo_children():
@@ -200,11 +200,11 @@ class DashboardPage(ctk.CTkFrame):
         )
         activity_info_button.pack(side="left", padx=(10, 0))
     
-    def _load_dashboard_data(self):
+    def _load_dashboard_data(self) -> None:
         """Load dashboard data through ViewModel."""
         self.viewmodel.load_dashboard_data()
     
-    def _on_state_changed(self, key: str | None, value: Any):
+    def _on_state_changed(self, key: str | None, value: Any) -> None:
         """Handle ViewModel state changes."""
         if key == 'statistics':
             self._update_statistics(value)
@@ -218,7 +218,7 @@ class DashboardPage(ctk.CTkFrame):
         elif key == 'error_load_dashboard' and value:
             self._show_error_state(value)
     
-    def _update_statistics(self, stats: dict[str, Any]):
+    def _update_statistics(self, stats: dict[str, Any]) -> None:
         """Update statistics cards with real data."""
         if not stats:
             return
@@ -298,7 +298,7 @@ class DashboardPage(ctk.CTkFrame):
                 lambda cfg=config, val=value: f"{cfg['title']}: {val}\n\n{cfg['tooltip']}"
             )
     
-    def _update_activity(self, activity: list[Any]):
+    def _update_activity(self, activity: list[Any]) -> None:
         """Update recent activity section."""
         # Clear activity frame content (keep header)
         for widget in self.activity_frame.winfo_children():
@@ -321,7 +321,7 @@ class DashboardPage(ctk.CTkFrame):
             for item in activity[:5]:  # Show top 5 items
                 self._create_activity_item(activity_list, item)
     
-    def _create_activity_item(self, parent, item: dict[str, Any]):
+    def _create_activity_item(self, parent: Any, item: dict[str, Any]) -> None:
         """Create an activity item widget."""
         item_frame = ctk.CTkFrame(parent)
         item_frame.pack(fill="x", pady=5)
@@ -361,23 +361,23 @@ class DashboardPage(ctk.CTkFrame):
         desc_label.pack(anchor="w", pady=(2, 0))
         
         # Make clickable
-        def on_click(event, activity_id=item.get('id')):
+        def on_click(event: Any, activity_id: Any = item.get('id')) -> None:
             if activity_id:
                 self.viewmodel.handle_activity_click(activity_id)
         
         item_frame.bind("<Button-1>", on_click)
         item_frame.configure(cursor="hand2")
     
-    def _show_loading_state(self):
+    def _show_loading_state(self) -> None:
         """Show loading state for entire dashboard."""
         # Stats already show skeleton loaders; reflect state in the footer
         set_footer_info("Loading dashboard...")
 
-    def _hide_loading_state(self):
+    def _hide_loading_state(self) -> None:
         """Hide loading state."""
         set_footer_info("")
     
-    def _show_error_state(self, error_message: str):
+    def _show_error_state(self, error_message: str) -> None:
         """Show error state."""
         # Clear all content and show error
         for frame in self.stats_frames:
@@ -393,7 +393,7 @@ class DashboardPage(ctk.CTkFrame):
             )
             error_label.pack(expand=True)
     
-    def _update_quick_actions(self):
+    def _update_quick_actions(self) -> None:
         """Update quick actions section."""
         # Clear actions frame content (keep header)
         for widget in self.actions_frame.winfo_children():
@@ -453,7 +453,7 @@ class DashboardPage(ctk.CTkFrame):
                 tooltip_text = action_tooltips.get(action_id, action.get('description', ''))
                 create_tooltip(action_card, tooltip_text)
     
-    def _handle_quick_action(self, action: dict[str, Any]):
+    def _handle_quick_action(self, action: dict[str, Any]) -> None:
         """Handle quick action button clicks."""
         action_id = action.get('id')
         if action_id:
@@ -469,11 +469,11 @@ class DashboardPage(ctk.CTkFrame):
             elif action_id == 'view_reports':
                 self._handle_view_reports()
     
-    def _handle_create_project(self):
+    def _handle_create_project(self) -> None:
         """Navigate to projects page where creation lives."""
         navigate("projects")
     
-    def _handle_load_sample(self):
+    def _handle_load_sample(self) -> None:
         """Import the bundled sample.fasta into a dedicated project."""
         from pathlib import Path
 
@@ -510,34 +510,34 @@ class DashboardPage(ctk.CTkFrame):
         else:
             show_error(f"Sample import failed: {sequences}")
     
-    def _handle_import_fasta(self):
+    def _handle_import_fasta(self) -> None:
         """Navigate to sequence management for FASTA import."""
         navigate("sequence_management")
     
-    def _handle_run_analysis(self):
+    def _handle_run_analysis(self) -> None:
         """Navigate to the analysis page."""
         navigate("analysis")
     
-    def _handle_view_reports(self):
+    def _handle_view_reports(self) -> None:
         """Navigate to the reports page."""
         navigate("reports")
     
-    def _add_action_tooltips(self):
+    def _add_action_tooltips(self) -> None:
         """Add tooltips to action buttons."""
         # This method would be called when action buttons are created
         # to add appropriate tooltips based on the action type
         pass
     
-    def refresh_data(self):
+    def refresh_data(self) -> None:
         """Refresh dashboard data."""
         self.viewmodel.load_dashboard_data()
     
-    def cleanup(self):
+    def cleanup(self) -> None:
         """Cleanup resources when page is destroyed."""
         if hasattr(self, 'viewmodel'):
             self.viewmodel.cleanup()
     
-    def __del__(self):
+    def __del__(self) -> None:
         """Destructor to ensure cleanup."""
         with contextlib.suppress(Exception):
             self.cleanup()

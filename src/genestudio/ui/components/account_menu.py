@@ -19,7 +19,7 @@ class AccountMenu:
     """Popup menu shown from the 👤 button; content depends on session state."""
 
     def __init__(self, parent: ctk.CTkFrame, viewmodel: AccountViewModel,
-                 on_account_changed=None):
+                 on_account_changed: Any = None) -> None:
         self.parent = parent
         self.viewmodel = viewmodel
         self.on_account_changed = on_account_changed
@@ -59,7 +59,7 @@ class AccountMenu:
             self._menu.destroy()
             self._menu = None
 
-    def _outside_click(self, event) -> None:
+    def _outside_click(self, event: Any) -> None:
         if self._menu is None:
             return
         x, y = event.x_root, event.y_root
@@ -69,7 +69,7 @@ class AccountMenu:
         if not (wx <= x <= wx + ww and wy <= y <= wy + wh):
             self._close()
 
-    def _on_state_change(self, key: str, value) -> None:
+    def _on_state_change(self, key: str, value: Any) -> None:
         if self._menu is not None and key in ("signed_in", "account", "locked"):
             self._populate()
 
@@ -87,7 +87,7 @@ class AccountMenu:
         else:
             self._signed_out_content()
 
-    def _item(self, text: str, command) -> None:
+    def _item(self, text: str, command: Any) -> None:
         assert self._menu is not None
         btn = ctk.CTkButton(
             self._menu, text=text, anchor="w", fg_color="transparent",
@@ -135,7 +135,7 @@ class AccountMenu:
 
     # -- actions ---------------------------------------------------------------
 
-    def _dialog(self, dialog_cls) -> None:
+    def _dialog(self, dialog_cls: Any) -> None:
         self._close()
         kwargs = {}
         if dialog_cls in (SignInDialog, SignUpDialog):

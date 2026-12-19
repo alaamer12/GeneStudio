@@ -39,17 +39,17 @@ class ValidationRule:
 class ValidationResult:
     """Result of validation operation."""
     
-    def __init__(self):
+    def __init__(self) -> None:
         self.is_valid = True
-        self.errors = []
-        self.warnings = []
+        self.errors: list[dict[str, str]] = []
+        self.warnings: list[dict[str, str]] = []
     
-    def add_error(self, field: str, message: str):
+    def add_error(self, field: str, message: str) -> None:
         """Add validation error."""
         self.is_valid = False
         self.errors.append({'field': field, 'message': message})
     
-    def add_warning(self, field: str, message: str):
+    def add_warning(self, field: str, message: str) -> None:
         """Add validation warning."""
         self.warnings.append({'field': field, 'message': message})
     
@@ -73,11 +73,11 @@ class ValidationResult:
 class Validator:
     """Base validator class."""
     
-    def __init__(self):
+    def __init__(self) -> None:
         self.logger = logging.getLogger(__name__)
-        self.rules = {}
+        self.rules: dict[str, list[ValidationRule]] = {}
     
-    def add_rule(self, field: str, rule: ValidationRule):
+    def add_rule(self, field: str, rule: ValidationRule) -> None:
         """Add validation rule for a field."""
         if field not in self.rules:
             self.rules[field] = []
@@ -221,11 +221,11 @@ class Validator:
 class ProjectValidator(Validator):
     """Validator for project data."""
     
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__()
         self._setup_rules()
     
-    def _setup_rules(self):
+    def _setup_rules(self) -> None:
         """Setup project validation rules."""
         # Project name
         self.add_rule('name', ValidationRule(
@@ -275,11 +275,11 @@ class ProjectValidator(Validator):
 class SequenceValidator(Validator):
     """Validator for sequence data."""
     
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__()
         self._setup_rules()
     
-    def _setup_rules(self):
+    def _setup_rules(self) -> None:
         """Setup sequence validation rules."""
         # Header
         self.add_rule('header', ValidationRule(
@@ -362,11 +362,11 @@ class SequenceValidator(Validator):
 class FileValidator(Validator):
     """Validator for file operations."""
     
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__()
         self._setup_rules()
     
-    def _setup_rules(self):
+    def _setup_rules(self) -> None:
         """Setup file validation rules."""
         # File path
         self.add_rule('filepath', ValidationRule(
@@ -464,11 +464,11 @@ class FileValidator(Validator):
 class AnalysisValidator(Validator):
     """Validator for analysis parameters."""
     
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__()
         self._setup_rules()
     
-    def _setup_rules(self):
+    def _setup_rules(self) -> None:
         """Setup analysis validation rules."""
         # Analysis type
         self.add_rule('analysis_type', ValidationRule(
@@ -532,7 +532,7 @@ class AnalysisValidator(Validator):
 class ValidationManager:
     """Manager for all validation operations."""
     
-    def __init__(self):
+    def __init__(self) -> None:
         self.logger = logging.getLogger(__name__)
         project_validator = ProjectValidator()
         sequence_validator = SequenceValidator()
@@ -605,7 +605,7 @@ class ValidationManager:
         return result
     
     def validate_and_raise(self, validation_result: ValidationResult, 
-                          context: ErrorContext | None = None):
+                          context: ErrorContext | None = None) -> None:
         """Validate result and raise ValidationError if invalid."""
         if not validation_result.is_valid:
             error_messages = validation_result.get_error_messages()
@@ -645,7 +645,7 @@ def validate_analysis_parameters(analysis_type: str, params: dict[str, Any]) -> 
     return _validation_manager.validate_analysis_parameters(analysis_type, params)
 
 
-def validate_and_raise(validation_result: ValidationResult, context: ErrorContext | None = None):
+def validate_and_raise(validation_result: ValidationResult, context: ErrorContext | None = None) -> None:
     """Validate result and raise ValidationError if invalid."""
     _validation_manager.validate_and_raise(validation_result, context)
 

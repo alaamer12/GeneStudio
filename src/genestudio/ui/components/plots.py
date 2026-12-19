@@ -15,7 +15,7 @@ from genestudio.ui.components.chart_engine import ChartCanvas
 class InteractivePlotCanvas(ctk.CTkFrame):
     """Interactive 2D plot canvas with enhanced controls."""
     
-    def __init__(self, parent, **kwargs):
+    def __init__(self, parent: Any, **kwargs: Any) -> None:
         super().__init__(parent, **kwargs)
         
         # Plot configuration
@@ -29,10 +29,10 @@ class InteractivePlotCanvas(ctk.CTkFrame):
         }
         
         # Data and callbacks
-        self.plot_data = {}
+        self.plot_data: dict[str, Any] = {}
         self._colorbar: Colorbar | None = None
-        self.update_callback = None
-        self.selection_callback = None
+        self.update_callback: Callable[..., Any] | None = None
+        self.selection_callback: Callable[..., Any] | None = None
         
         # Figure/canvas/animation lifecycle owned by the chart engine
         # (decision 0001); aliases keep the legacy attribute API.
@@ -50,20 +50,20 @@ class InteractivePlotCanvas(ctk.CTkFrame):
         self._create_toolbar_buttons()
         
         # Interactive features
-        self.cursor = None
-        self.selected_points = []
+        self.cursor: Cursor | None = None
+        self.selected_points: list[Any] = []
         
         # Connect events
         self._connect_events()
 
-    def destroy(self):
+    def destroy(self) -> None:
         """Tear down the engine-owned figure before widget destruction."""
         chart = getattr(self, "chart", None)
         if chart is not None:
             chart.close()
         super().destroy()
 
-    def _create_toolbar_buttons(self):
+    def _create_toolbar_buttons(self) -> None:
         """Create custom toolbar buttons."""
         # Zoom button
         self.zoom_btn = ctk.CTkButton(
@@ -125,13 +125,13 @@ class InteractivePlotCanvas(ctk.CTkFrame):
         )
         self.export_btn.pack(side="right", padx=2)
     
-    def _connect_events(self):
+    def _connect_events(self) -> None:
         """Connect matplotlib events."""
         self.canvas.mpl_connect('button_press_event', self._on_click)
         self.canvas.mpl_connect('motion_notify_event', self._on_hover)
         self.canvas.mpl_connect('key_press_event', self._on_key_press)
     
-    def configure_interactions(self, config: dict[str, Any]):
+    def configure_interactions(self, config: dict[str, Any]) -> None:
         """Configure interactive features."""
         self.plot_config.update(config)
         
@@ -145,15 +145,15 @@ class InteractivePlotCanvas(ctk.CTkFrame):
         self.ax.grid(self.plot_config['grid'], alpha=0.3)
         self.canvas.draw()
     
-    def set_update_callback(self, callback: Callable[..., Any]):
+    def set_update_callback(self, callback: Callable[..., Any]) -> None:
         """Set callback for real-time updates."""
         self.update_callback = callback
     
-    def set_selection_callback(self, callback: Callable[..., Any]):
+    def set_selection_callback(self, callback: Callable[..., Any]) -> None:
         """Set callback for point selection."""
         self.selection_callback = callback
     
-    def plot_line(self, x_data, y_data, title="", xlabel="", ylabel="", **kwargs):
+    def plot_line(self, x_data: Any, y_data: Any, title: Any = "", xlabel: Any = "", ylabel: Any = "", **kwargs: Any) -> Any:
         """Create an interactive line plot."""
         self.ax.clear()
         
@@ -183,7 +183,7 @@ class InteractivePlotCanvas(ctk.CTkFrame):
         
         return line
     
-    def plot_bar(self, categories, values, title="", xlabel="", ylabel="", **kwargs):
+    def plot_bar(self, categories: Any, values: Any, title: Any = "", xlabel: Any = "", ylabel: Any = "", **kwargs: Any) -> Any:
         """Create an interactive bar chart."""
         self.ax.clear()
         
@@ -215,7 +215,7 @@ class InteractivePlotCanvas(ctk.CTkFrame):
         
         return bars
     
-    def plot_scatter(self, x_data, y_data, title="", xlabel="", ylabel="", **kwargs):
+    def plot_scatter(self, x_data: Any, y_data: Any, title: Any = "", xlabel: Any = "", ylabel: Any = "", **kwargs: Any) -> Any:
         """Create an interactive scatter plot."""
         self.ax.clear()
         
@@ -247,7 +247,7 @@ class InteractivePlotCanvas(ctk.CTkFrame):
         
         return scatter
     
-    def plot_heatmap(self, data, title="", **kwargs):
+    def plot_heatmap(self, data: Any, title: Any = "", **kwargs: Any) -> Any:
         """Create an interactive heatmap."""
         self.ax.clear()
         
@@ -282,7 +282,7 @@ class InteractivePlotCanvas(ctk.CTkFrame):
         
         return im
     
-    def plot_multiple_series(self, data_series: list[dict[str, Any]], title="", xlabel="", ylabel=""):
+    def plot_multiple_series(self, data_series: list[dict[str, Any]], title: Any = "", xlabel: Any = "", ylabel: Any = "") -> None:
         """Plot multiple data series on the same axes."""
         self.ax.clear()
         
@@ -316,7 +316,7 @@ class InteractivePlotCanvas(ctk.CTkFrame):
         self._apply_styling(title, xlabel, ylabel)
         self.canvas.draw()
     
-    def update_data(self, new_data: dict[str, Any]):
+    def update_data(self, new_data: dict[str, Any]) -> None:
         """Update plot with new data (for real-time updates)."""
         plot_type = new_data.get('type', self.plot_data.get('type', 'line'))
         
@@ -354,7 +354,7 @@ class InteractivePlotCanvas(ctk.CTkFrame):
         if self.update_callback:
             self.update_callback(new_data)
     
-    def _apply_styling(self, title: str, xlabel: str, ylabel: str):
+    def _apply_styling(self, title: str, xlabel: str, ylabel: str) -> None:
         """Apply consistent styling to plots."""
         self.ax.set_title(title, fontsize=14, fontweight='bold', pad=20)
         self.ax.set_xlabel(xlabel, fontsize=12)
@@ -364,34 +364,34 @@ class InteractivePlotCanvas(ctk.CTkFrame):
         # Improve tick formatting
         self.ax.tick_params(axis='both', which='major', labelsize=10)
     
-    def _toggle_zoom(self):
+    def _toggle_zoom(self) -> None:
         """Toggle zoom mode."""
         # This would integrate with matplotlib's zoom functionality
         pass
     
-    def _toggle_pan(self):
+    def _toggle_pan(self) -> None:
         """Toggle pan mode."""
         # This would integrate with matplotlib's pan functionality
         pass
     
-    def _reset_view(self):
+    def _reset_view(self) -> None:
         """Reset view to original bounds."""
         self.ax.relim()
         self.ax.autoscale()
         self.canvas.draw()
     
-    def _toggle_grid(self):
+    def _toggle_grid(self) -> None:
         """Toggle grid visibility."""
         self.plot_config['grid'] = not self.plot_config['grid']
         self.ax.grid(self.plot_config['grid'], alpha=0.3)
         self.canvas.draw()
     
-    def _toggle_crosshair(self):
+    def _toggle_crosshair(self) -> None:
         """Toggle crosshair cursor."""
         self.plot_config['crosshair'] = not self.plot_config['crosshair']
         self.configure_interactions(self.plot_config)
     
-    def _export_plot(self):
+    def _export_plot(self) -> None:
         """Export plot to file."""
         from tkinter import filedialog
         
@@ -408,7 +408,7 @@ class InteractivePlotCanvas(ctk.CTkFrame):
         if filename:
             self.figure.savefig(filename, dpi=300, bbox_inches='tight')
     
-    def _on_click(self, event):
+    def _on_click(self, event: Any) -> None:
         """Handle mouse click events."""
         if event.inaxes != self.ax:
             return
@@ -441,7 +441,7 @@ class InteractivePlotCanvas(ctk.CTkFrame):
                     if self.selection_callback:
                         self.selection_callback(selected_point)
     
-    def _on_hover(self, event):
+    def _on_hover(self, event: Any) -> None:
         """Handle mouse hover events."""
         if not self.plot_config['hover_info'] or event.inaxes != self.ax:
             return
@@ -451,7 +451,7 @@ class InteractivePlotCanvas(ctk.CTkFrame):
             # This could be connected to a status bar or tooltip
             pass
     
-    def _on_key_press(self, event):
+    def _on_key_press(self, event: Any) -> None:
         """Handle key press events."""
         if event.key == 'r':
             self._reset_view()
@@ -460,7 +460,7 @@ class InteractivePlotCanvas(ctk.CTkFrame):
         elif event.key == 'c':
             self._toggle_crosshair()
     
-    def clear(self):
+    def clear(self) -> None:
         """Clear the plot."""
         self.ax.clear()
         self.plot_data = {}
@@ -479,7 +479,7 @@ class PlotCanvas(InteractivePlotCanvas):
 class GCContentPlot(PlotCanvas):
     """Specialized plot for GC content visualization."""
     
-    def plot_gc_content(self, sequence: str, window_size: int = 100):
+    def plot_gc_content(self, sequence: str, window_size: int = 100) -> None:
         """Plot GC content across sequence."""
         gc_values = []
         positions = []
@@ -503,7 +503,7 @@ class GCContentPlot(PlotCanvas):
 class NucleotideDistributionPlot(PlotCanvas):
     """Plot for nucleotide distribution."""
     
-    def plot_distribution(self, sequence: str):
+    def plot_distribution(self, sequence: str) -> None:
         """Plot nucleotide distribution."""
         counts = {
             'A': sequence.count('A'),

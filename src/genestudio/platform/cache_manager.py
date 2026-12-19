@@ -8,11 +8,13 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Any, Generic, TypeVar
+from typing import Any, Generic, ParamSpec, TypeVar, cast
 
 from genestudio.platform.logger import get_logger
 
 T = TypeVar('T')
+P = ParamSpec('P')
+R = TypeVar('R')
 
 
 @dataclass
@@ -33,7 +35,7 @@ class CacheEntry:
             return False
         return datetime.now() > self.created_at + timedelta(seconds=self.ttl_seconds)
     
-    def touch(self):
+    def touch(self) -> None:
         """Update last accessed time and increment access count."""
         self.last_accessed = datetime.now()
         self.access_count += 1
@@ -42,7 +44,7 @@ class CacheEntry:
 class MemoryCache(Generic[T]):
     """In-memory LRU cache with TTL support."""
     
-    def __init__(self, max_size: int = 100, default_ttl: int | None = None):
+    def __init__(self, max_size: int = 100, default_ttl: int | None = None) -> None:
         """
         Initialize memory cache.
         
@@ -168,7 +170,7 @@ class MemoryCache(Generic[T]):
         self._recency_counter += 1
         return self._recency_counter
 
-    def _evict_if_necessary(self):
+    def _evict_if_necessary(self) -> None:
         """Evict entries if cache is full."""
         while len(self._cache) >= self.max_size:
             # Find least recently used entry
@@ -184,7 +186,7 @@ class MemoryCache(Generic[T]):
 class DiskCache:
     """Persistent disk-based cache."""
     
-    def __init__(self, cache_dir: str = "data/cache", max_size_mb: int = 500):
+    def __init__(self, cache_dir: str = "data/cache", max_size_mb: int = 500) -> None:
         """
         Initialize disk cache.
         
@@ -331,7 +333,7 @@ class DiskCache:
         safe_key = hashlib.md5(key.encode()).hexdigest()
         return self.cache_dir / f"{safe_key}.cache"
     
-    def _load_metadata(self):
+    def _load_metadata(self) -> None:
         """Load cache metadata from disk."""
         try:
             if self.metadata_file.exists():
@@ -343,7 +345,7 @@ class DiskCache:
             self.logger.warning(f"Failed to load cache metadata: {e}")
             self.metadata = {}
     
-    def _save_metadata(self):
+    def _save_metadata(self) -> None:
         """Save cache metadata to disk."""
         try:
             with open(self.metadata_file, 'w') as f:
@@ -360,7 +362,7 @@ class DiskCache:
         created_at = datetime.fromisoformat(entry_meta['created_at'])
         return datetime.now() > created_at + timedelta(seconds=ttl_seconds)
     
-    def _cleanup_if_necessary(self):
+    def _cleanup_if_necessary(self) -> None:
         """Clean up cache if it exceeds size limit."""
         total_size = sum(
             entry.get('size_bytes', 0) 
@@ -391,7 +393,7 @@ class CacheManager:
     def __init__(self, 
                  memory_cache_size: int = 100,
                  disk_cache_size_mb: int = 500,
-                 default_ttl: int | None = None):
+                 default_ttl: int | None = None) -> None:
         """
         Initialize cache manager.
         
@@ -467,7 +469,7 @@ class CachedFunction:
                  cache_manager: CacheManager,
                  ttl: int | None = None,
                  key_func: Callable[..., Any] | None = None,
-                 memory_only: bool = False):
+                 memory_only: bool = False) -> None:
         """
         Initialize cached function decorator.
         
@@ -482,29 +484,29 @@ class CachedFunction:
         self.key_func = key_func or self._default_key_func
         self.memory_only = memory_only
     
-    def __call__(self, func: Callable[..., Any]) -> Callable[..., Any]:
+    def __call__(self, func: Callable[P, R]) -> Callable[P, R]:
         """Decorate function with caching."""
-        def wrapper(*args, **kwargs):
+        def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
             # Generate cache key
             cache_key = self.key_func(func.__name__, args, kwargs)
-            
+
             # Try to get from cache
             result = self.cache_manager.get(cache_key)
             if result is not None:
-                return result
-            
+                return cast(R, result)
+
             # Execute function
             result = func(*args, **kwargs)
-            
+
             # Cache result
             self.cache_manager.put(cache_key, result, self.ttl, self.memory_only)
-            
+
             return result
-        
+
         wrapper.__name__ = func.__name__
         wrapper.__doc__ = func.__doc__
         setattr(wrapper, "cache_clear", lambda: self._clear_function_cache(func.__name__))  # noqa: B010 - dynamic attr on function; direct assignment fails mypy attr-defined
-        
+
         return wrapper
     
     def _default_key_func(self, func_name: str, args: tuple[Any, ...], kwargs: dict[str, Any]) -> str:
@@ -518,7 +520,7 @@ class CachedFunction:
         key_str = json.dumps(key_data, sort_keys=True, default=str)
         return hashlib.md5(key_str.encode()).hexdigest()
     
-    def _clear_function_cache(self, func_name: str):
+    def _clear_function_cache(self, func_name: str) -> None:
         """Clear cache entries for a specific function."""
         # This is a simplified implementation
         # In practice, you'd need to track which keys belong to which functions
@@ -537,9 +539,9 @@ def get_cache_manager() -> CacheManager:
     return _global_cache_manager
 
 
-def cached(ttl: int | None = None, 
+def cached(ttl: int | None = None,
           key_func: Callable[..., Any] | None = None,
-          memory_only: bool = False):
+          memory_only: bool = False) -> Callable[[Callable[P, R]], Callable[P, R]]:
     """Decorator for caching function results."""
     cache_manager = get_cache_manager()
     return CachedFunction(cache_manager, ttl, key_func, memory_only)

@@ -12,7 +12,7 @@ from genestudio.ui.viewmodels.base_viewmodel import BaseViewModel
 class ProjectViewModel(BaseViewModel):
     """ViewModel for project management with CRUD operations."""
     
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize project ViewModel."""
         super().__init__()
         self._account_id = get_session().account_id
@@ -23,7 +23,7 @@ class ProjectViewModel(BaseViewModel):
         # Initialize project state
         self._initialize_project_state()
     
-    def _initialize_project_state(self):
+    def _initialize_project_state(self) -> None:
         """Initialize project-specific state."""
         self.update_state('projects', [], notify=False)
         self.update_state('current_project', None, notify=False)
@@ -40,7 +40,7 @@ class ProjectViewModel(BaseViewModel):
         """Load projects with optional filters."""
         self.log_action("load_projects", {'filters': filters})
         
-        def load_operation():
+        def load_operation() -> Any:
             # Apply current filters if none provided
             current_filters = filters if filters is not None else self._build_current_filters()
             
@@ -50,7 +50,7 @@ class ProjectViewModel(BaseViewModel):
             
             return projects
         
-        def on_success(projects):
+        def on_success(projects: Any) -> None:
             self.update_state('projects', projects)
             
             # Show success message if not initial load
@@ -61,7 +61,7 @@ class ProjectViewModel(BaseViewModel):
                 except ImportError:
                     pass
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             try:
                 from genestudio.ui.components.toast_notifications import show_error
                 show_error(f"Failed to load projects: {error}")
@@ -96,7 +96,7 @@ class ProjectViewModel(BaseViewModel):
         """Create a new project."""
         self.log_action("create_project", {'name': project_data.get('name')})
         
-        def create_operation():
+        def create_operation() -> Any:
             success, result = self.project_service.create_project(
                 name=project_data['name'],
                 project_type=project_data.get('type', 'sequence_analysis'),
@@ -109,7 +109,7 @@ class ProjectViewModel(BaseViewModel):
             
             return result  # result is the created project
         
-        def on_success(project):
+        def on_success(project: Any) -> None:
             # Add to projects list
             current_projects = self.get_state('projects', [])
             current_projects.insert(0, project)  # Add at beginning
@@ -128,7 +128,7 @@ class ProjectViewModel(BaseViewModel):
             except ImportError:
                 pass
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             try:
                 from genestudio.ui.components.toast_notifications import show_error
                 show_error(f"Failed to create project: {error}")
@@ -144,7 +144,7 @@ class ProjectViewModel(BaseViewModel):
         pid = project.id
         self.log_action("update_project", {'id': pid, 'name': project.name})
         
-        def update_operation():
+        def update_operation() -> Any:
             success, result = self.project_service.update_project(project)
             if not success:
                 raise Exception(result)
@@ -156,7 +156,7 @@ class ProjectViewModel(BaseViewModel):
             
             return updated_project
         
-        def on_success(updated_project):
+        def on_success(updated_project: Any) -> None:
             # Update in projects list
             current_projects = self.get_state('projects', [])
             for i, p in enumerate(current_projects):
@@ -180,7 +180,7 @@ class ProjectViewModel(BaseViewModel):
             except ImportError:
                 pass
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             try:
                 from genestudio.ui.components.toast_notifications import show_error
                 show_error(f"Failed to update project: {error}")
@@ -204,13 +204,13 @@ class ProjectViewModel(BaseViewModel):
         
         pid = make_project_id(project_id)
 
-        def delete_operation():
+        def delete_operation() -> Any:
             success, result = self.project_service.delete_project(pid)
             if not success:
                 raise Exception(result)
             return result
         
-        def on_success(result):
+        def on_success(result: Any) -> None:
             # Remove from projects list
             current_projects = self.get_state('projects', [])
             current_projects = [p for p in current_projects if p.id != project_id]
@@ -231,7 +231,7 @@ class ProjectViewModel(BaseViewModel):
             except ImportError:
                 pass
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             # Clear pending deletion
             self.update_state('pending_deletion', None)
             
@@ -258,13 +258,13 @@ class ProjectViewModel(BaseViewModel):
         
         pid = make_project_id(project_id)
 
-        def duplicate_operation():
+        def duplicate_operation() -> Any:
             success, result = self.project_service.duplicate_project(pid, new_name)
             if not success:
                 raise Exception(result)
             return result
         
-        def on_success(duplicated_project):
+        def on_success(duplicated_project: Any) -> None:
             # Add to projects list
             current_projects = self.get_state('projects', [])
             current_projects.insert(0, duplicated_project)
@@ -277,7 +277,7 @@ class ProjectViewModel(BaseViewModel):
             except ImportError:
                 pass
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             try:
                 from genestudio.ui.components.toast_notifications import show_error
                 show_error(f"Failed to duplicate project: {error}")
@@ -296,7 +296,7 @@ class ProjectViewModel(BaseViewModel):
         
         pid = make_project_id(project_id)
 
-        def archive_operation():
+        def archive_operation() -> Any:
             success, result = self.project_service.archive_project(pid)
             if not success:
                 raise Exception(result)
@@ -308,7 +308,7 @@ class ProjectViewModel(BaseViewModel):
             
             return updated_project
         
-        def on_success(updated_project):
+        def on_success(updated_project: Any) -> None:
             # Update in projects list
             current_projects = self.get_state('projects', [])
             for i, p in enumerate(current_projects):
@@ -336,7 +336,7 @@ class ProjectViewModel(BaseViewModel):
         
         pid = make_project_id(project_id)
 
-        def restore_operation():
+        def restore_operation() -> Any:
             success, result = self.project_service.restore_project(pid)
             if not success:
                 raise Exception(result)
@@ -348,7 +348,7 @@ class ProjectViewModel(BaseViewModel):
             
             return updated_project
         
-        def on_success(updated_project):
+        def on_success(updated_project: Any) -> None:
             # Update in projects list
             current_projects = self.get_state('projects', [])
             for i, p in enumerate(current_projects):
@@ -429,7 +429,7 @@ class ProjectViewModel(BaseViewModel):
         
         self.log_action("bulk_delete_projects", {'count': len(project_ids)})
         
-        def bulk_delete_operation():
+        def bulk_delete_operation() -> Any:
             failed_deletions = []
             
             for raw_id in project_ids:
@@ -443,7 +443,7 @@ class ProjectViewModel(BaseViewModel):
             
             return len(project_ids)
         
-        def on_success(deleted_count):
+        def on_success(deleted_count: Any) -> None:
             # Remove deleted projects from list
             current_projects = self.get_state('projects', [])
             current_projects = [p for p in current_projects if p.id not in project_ids]
@@ -462,7 +462,7 @@ class ProjectViewModel(BaseViewModel):
             except ImportError:
                 pass
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             # Clear pending deletion
             self.update_state('pending_bulk_deletion', None)
             

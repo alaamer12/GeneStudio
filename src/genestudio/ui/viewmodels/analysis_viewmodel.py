@@ -14,7 +14,7 @@ from genestudio.ui.viewmodels.base_viewmodel import BaseViewModel
 class AnalysisViewModel(BaseViewModel):
     """ViewModel for analysis page with parameter configuration and execution."""
     
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize analysis ViewModel."""
         super().__init__()
         self._account_id = get_session().account_id
@@ -27,7 +27,7 @@ class AnalysisViewModel(BaseViewModel):
         # Initialize analysis state
         self._initialize_analysis_state()
     
-    def _initialize_analysis_state(self):
+    def _initialize_analysis_state(self) -> None:
         """Initialize analysis-specific state."""
         self.update_state('current_project', None, notify=False)
         self.update_state('available_sequences', [], notify=False)
@@ -184,7 +184,7 @@ class AnalysisViewModel(BaseViewModel):
         self.notify_observers("template_applied", template_id)
         return True
 
-    def select_analysis_type(self, analysis_type_id: str):
+    def select_analysis_type(self, analysis_type_id: str) -> None:
         """Select an analysis type."""
         analysis_types = self.get_state('analysis_types', [])
         selected_type = None
@@ -204,7 +204,7 @@ class AnalysisViewModel(BaseViewModel):
             self.update_state('analysis_parameters', default_params)
             self.update_state('parameter_errors', {})
     
-    def run_analysis(self, analysis_type_id: str, sequences: list[Any], parameters: dict[str, Any]):
+    def run_analysis(self, analysis_type_id: str, sequences: list[Any], parameters: dict[str, Any]) -> Any:
         """Run analysis on selected sequences."""
         self.log_action("run_analysis", {
             'type': analysis_type_id,
@@ -212,7 +212,7 @@ class AnalysisViewModel(BaseViewModel):
             'parameters': parameters
         })
         
-        def analysis_operation():
+        def analysis_operation() -> Any:
             # Validate parameters
             is_valid, errors = self._validate_parameters(analysis_type_id, parameters)
             if not is_valid:
@@ -228,7 +228,7 @@ class AnalysisViewModel(BaseViewModel):
             
             return result
         
-        def on_success(result):
+        def on_success(result: Any) -> None:
             # Update running analyses
             running = self.get_state('running_analyses', [])
             running = [a for a in running if a['type'] != analysis_type_id]
@@ -254,7 +254,7 @@ class AnalysisViewModel(BaseViewModel):
             except ImportError:
                 pass
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             # Update running analyses
             running = self.get_state('running_analyses', [])
             running = [a for a in running if a['type'] != analysis_type_id]
@@ -323,13 +323,13 @@ class AnalysisViewModel(BaseViewModel):
         
         return len(errors) == 0, errors
     
-    def set_current_project(self, project_id: int):
+    def set_current_project(self, project_id: int) -> Any:
         """Set current project and load available sequences."""
         self.log_action("set_current_project", {'project_id': project_id})
         
         pid = make_project_id(project_id)
 
-        def load_project_operation():
+        def load_project_operation() -> Any:
             # Get project
             success, project = self.project_service.get_project(pid)
             if not success:
@@ -342,12 +342,12 @@ class AnalysisViewModel(BaseViewModel):
             
             return project, sequences
         
-        def on_success(result):
+        def on_success(result: Any) -> None:
             project, sequences = result
             self.update_state('current_project', project)
             self.update_state('available_sequences', sequences)
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             try:
                 from genestudio.ui.components.toast_notifications import show_error
                 show_error(f"Failed to load project: {error}")

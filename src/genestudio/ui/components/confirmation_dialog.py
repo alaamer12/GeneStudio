@@ -11,12 +11,12 @@ from genestudio.ui.theme_manager import get_font
 class ConfirmDialog(ctk.CTkToplevel):
     """Standard confirmation dialog."""
     
-    def __init__(self, parent, title: str = "Confirm Action", 
+    def __init__(self, parent: Any, title: str = "Confirm Action", 
                  message: str = "Are you sure you want to continue?",
                  confirm_text: str = "Confirm", cancel_text: str = "Cancel",
                  on_confirm: Callable[..., Any] | None = None, 
                  on_cancel: Callable[..., Any] | None = None,
-                 destructive: bool = False, **kwargs):
+                 destructive: bool = False, **kwargs: Any) -> None:
         super().__init__(parent, **kwargs)
         
         self.title(title)
@@ -48,7 +48,7 @@ class ConfirmDialog(ctk.CTkToplevel):
         # Focus on appropriate button
         self.after(100, self._set_focus)
     
-    def _center_dialog(self):
+    def _center_dialog(self) -> None:
         """Center dialog on parent window."""
         self.update_idletasks()
         
@@ -68,7 +68,7 @@ class ConfirmDialog(ctk.CTkToplevel):
         
         self.geometry(f"{dialog_width}x{dialog_height}+{x}+{y}")
     
-    def _create_content(self):
+    def _create_content(self) -> None:
         """Create dialog content."""
         # Main container
         main_frame = ctk.CTkFrame(self, fg_color="transparent")
@@ -128,7 +128,7 @@ class ConfirmDialog(ctk.CTkToplevel):
         )
         self.confirm_button.pack(side="right")
     
-    def _set_focus(self):
+    def _set_focus(self) -> None:
         """Set focus on appropriate button."""
         if self.destructive:
             # Focus cancel button for destructive actions
@@ -137,7 +137,7 @@ class ConfirmDialog(ctk.CTkToplevel):
             # Focus confirm button for non-destructive actions
             self.confirm_button.focus_set()
     
-    def _handle_confirm(self):
+    def _handle_confirm(self) -> None:
         """Handle confirm button click."""
         self.result = True
         if self.on_confirm:
@@ -145,7 +145,7 @@ class ConfirmDialog(ctk.CTkToplevel):
         self.grab_release()
         self.destroy()
     
-    def _handle_cancel(self):
+    def _handle_cancel(self) -> None:
         """Handle cancel button click."""
         self.result = False
         if self.on_cancel:
@@ -161,11 +161,11 @@ class ConfirmDialog(ctk.CTkToplevel):
 class DestructiveActionDialog(ConfirmDialog):
     """Specialized dialog for destructive actions."""
     
-    def __init__(self, parent, title: str = "Delete Item", 
+    def __init__(self, parent: Any, title: str = "Delete Item", 
                  message: str = "This action cannot be undone.",
                  item_name: str | None = None,
                  confirm_text: str = "Delete", 
-                 on_confirm: Callable[..., Any] | None = None, **kwargs):
+                 on_confirm: Callable[..., Any] | None = None, **kwargs: Any) -> None:
         
         # Customize message if item name provided
         if item_name:
@@ -186,10 +186,10 @@ class DestructiveActionDialog(ConfirmDialog):
 class SaveChangesDialog(ConfirmDialog):
     """Dialog for unsaved changes confirmation."""
     
-    def __init__(self, parent, filename: str | None = None,
+    def __init__(self, parent: Any, filename: str | None = None,
                  on_save: Callable[..., Any] | None = None,
                  on_dont_save: Callable[..., Any] | None = None,
-                 on_cancel: Callable[..., Any] | None = None, **kwargs):
+                 on_cancel: Callable[..., Any] | None = None, **kwargs: Any) -> None:
         
         # Customize message based on filename
         if filename:
@@ -212,7 +212,7 @@ class SaveChangesDialog(ConfirmDialog):
         self.on_dont_save = on_dont_save
         self._add_dont_save_button()
     
-    def _add_dont_save_button(self):
+    def _add_dont_save_button(self) -> None:
         """Add 'Don't Save' button to the dialog."""
         # Find buttons frame
         for widget in self.winfo_children():
@@ -234,7 +234,7 @@ class SaveChangesDialog(ConfirmDialog):
         )
         dont_save_button.pack(side="right", padx=(0, 10))
     
-    def _handle_dont_save(self):
+    def _handle_dont_save(self) -> None:
         """Handle 'Don't Save' button click."""
         self.result = "dont_save"
         if self.on_dont_save:
@@ -246,13 +246,13 @@ class SaveChangesDialog(ConfirmDialog):
 class InputDialog(ctk.CTkToplevel):
     """Dialog for text input with validation."""
     
-    def __init__(self, parent, title: str = "Input Required",
+    def __init__(self, parent: Any, title: str = "Input Required",
                  message: str = "Please enter a value:",
                  default_value: str = "",
                  placeholder: str = "",
                  validator: Callable[[str], tuple[bool, str]] | None = None,
                  on_confirm: Callable[[str], None] | None = None,
-                 on_cancel: Callable[..., Any] | None = None, **kwargs):
+                 on_cancel: Callable[..., Any] | None = None, **kwargs: Any) -> None:
         super().__init__(parent, **kwargs)
         
         self.title(title)
@@ -284,7 +284,7 @@ class InputDialog(ctk.CTkToplevel):
         # Focus input field
         self.after(100, lambda: self.input_entry.focus_set())
     
-    def _center_dialog(self):
+    def _center_dialog(self) -> None:
         """Center dialog on parent window."""
         self.update_idletasks()
         
@@ -302,7 +302,7 @@ class InputDialog(ctk.CTkToplevel):
         
         self.geometry(f"{dialog_width}x{dialog_height}+{x}+{y}")
     
-    def _create_content(self):
+    def _create_content(self) -> None:
         """Create dialog content."""
         # Main container
         main_frame = ctk.CTkFrame(self, fg_color="transparent")
@@ -375,7 +375,7 @@ class InputDialog(ctk.CTkToplevel):
             return self.validator(value)
         return True, ""
     
-    def _handle_confirm(self):
+    def _handle_confirm(self) -> None:
         """Handle confirm button click."""
         value = self.input_entry.get().strip()
         
@@ -398,7 +398,7 @@ class InputDialog(ctk.CTkToplevel):
         self.grab_release()
         self.destroy()
     
-    def _handle_cancel(self):
+    def _handle_cancel(self) -> None:
         """Handle cancel button click."""
         self.result = None
         if self.on_cancel:
@@ -411,14 +411,14 @@ class InputDialog(ctk.CTkToplevel):
         return self.result
 
 
-def show_confirm_dialog(parent, title: str = "Confirm Action",
+def show_confirm_dialog(parent: Any, title: str = "Confirm Action",
                        message: str = "Are you sure?",
                        confirm_text: str = "Confirm",
                        cancel_text: str = "Cancel") -> bool:
     """Show a confirmation dialog and return the result."""
     result = [False]  # Use list to allow modification in nested function
     
-    def on_confirm():
+    def on_confirm() -> None:
         result[0] = True
     
     dialog = ConfirmDialog(
@@ -436,13 +436,13 @@ def show_confirm_dialog(parent, title: str = "Confirm Action",
     return result[0]
 
 
-def show_destructive_dialog(parent, title: str = "Delete Item",
+def show_destructive_dialog(parent: Any, title: str = "Delete Item",
                            message: str = "This action cannot be undone.",
                            item_name: str | None = None) -> bool:
     """Show a destructive action dialog and return the result."""
     result = [False]
     
-    def on_confirm():
+    def on_confirm() -> None:
         result[0] = True
     
     dialog = DestructiveActionDialog(
@@ -457,7 +457,7 @@ def show_destructive_dialog(parent, title: str = "Delete Item",
     return result[0]
 
 
-def show_input_dialog(parent, title: str = "Input Required",
+def show_input_dialog(parent: Any, title: str = "Input Required",
                      message: str = "Please enter a value:",
                      default_value: str = "",
                      placeholder: str = "",
@@ -465,7 +465,7 @@ def show_input_dialog(parent, title: str = "Input Required",
     """Show an input dialog and return the result."""
     result: list[str | None] = [None]
     
-    def on_confirm(value: str):
+    def on_confirm(value: str) -> None:
         result[0] = value
     
     dialog = InputDialog(

@@ -28,7 +28,7 @@ EXPORT_KINDS = ("sequences", "analyses", "project")
 class ExportService:
     """Export domain data to user files."""
 
-    def __init__(self, account_id: AccountId | None = None):
+    def __init__(self, account_id: AccountId | None = None) -> None:
         self._account_id = account_id
         self._logger = get_logger("ExportService")
 
@@ -36,7 +36,7 @@ class ExportService:
     def _scope_id(self) -> AccountId | None:
         return self._account_id if self._account_id is not None else get_session().account_id
 
-    def _repos(self):
+    def _repos(self) -> Any:
         aid = self._scope_id
         return (
             ExportRepository(aid),

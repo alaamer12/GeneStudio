@@ -13,7 +13,7 @@ from genestudio.ui.viewmodels.graph_analysis_viewmodel import GraphAnalysisViewM
 class GraphAnalysisPage(ctk.CTkFrame):
     """Enhanced graph analysis and visualization page."""
     
-    def __init__(self, parent):
+    def __init__(self, parent: Any) -> None:
         super().__init__(parent, fg_color="transparent")
         
         # Initialize ViewModel
@@ -21,8 +21,8 @@ class GraphAnalysisPage(ctk.CTkFrame):
         self.viewmodel.add_observer(self._on_viewmodel_update)
         
         # Current state
-        self.current_project_id = None
-        self.selected_sequences = []
+        self.current_project_id: int | None = None
+        self.selected_sequences: list[Any] = []
         
         # Configure grid
         self.grid_columnconfigure(1, weight=1)
@@ -36,7 +36,7 @@ class GraphAnalysisPage(ctk.CTkFrame):
         # Initialize with default project (if any)
         self._load_initial_data()
     
-    def _create_header(self):
+    def _create_header(self) -> None:
         """Create the header section."""
         header = ctk.CTkFrame(self, fg_color="transparent")
         header.grid(row=0, column=0, columnspan=2, sticky="ew", padx=20, pady=20)
@@ -77,7 +77,7 @@ class GraphAnalysisPage(ctk.CTkFrame):
         )
         self.build_btn.pack(side="right", padx=5)
     
-    def _create_sidebar(self):
+    def _create_sidebar(self) -> None:
         """Create the sidebar with controls."""
         sidebar = ctk.CTkFrame(self, width=250)
         sidebar.grid(row=1, column=0, sticky="nsew", padx=(10, 5), pady=(0, 10))
@@ -180,7 +180,7 @@ class GraphAnalysisPage(ctk.CTkFrame):
         )
         self.metrics_label.pack(padx=10, pady=10)
     
-    def _create_visualization_area(self):
+    def _create_visualization_area(self) -> None:
         """Create the main visualization area."""
         viz_frame = ctk.CTkFrame(self)
         viz_frame.grid(row=1, column=1, sticky="nsew", padx=(5, 10), pady=(0, 10))
@@ -204,7 +204,7 @@ class GraphAnalysisPage(ctk.CTkFrame):
         )
         self.selection_label.pack(padx=10, pady=10)
     
-    def _load_initial_data(self):
+    def _load_initial_data(self) -> None:
         """Load initial data and populate UI."""
         # This would typically load available projects
         # For now, we'll use placeholder data
@@ -212,7 +212,7 @@ class GraphAnalysisPage(ctk.CTkFrame):
         self.project_selector.set("Demo Project")
         self._on_project_selected("Demo Project")
     
-    def _on_project_selected(self, project_name: str):
+    def _on_project_selected(self, project_name: str) -> None:
         """Handle project selection."""
         if project_name == "Demo Project":
             # Load demo sequences
@@ -222,7 +222,7 @@ class GraphAnalysisPage(ctk.CTkFrame):
             self.current_project_id = 1  # Placeholder
             self.viewmodel.load_sequences_for_project(self.current_project_id)
     
-    def _load_demo_sequences(self):
+    def _load_demo_sequences(self) -> None:
         """Load demo sequences for demonstration."""
         demo_sequences = [
             {"id": 1, "header": "Sequence_1", "length": 150},
@@ -234,7 +234,7 @@ class GraphAnalysisPage(ctk.CTkFrame):
         
         self._populate_sequence_list(demo_sequences)
     
-    def _populate_sequence_list(self, sequences):
+    def _populate_sequence_list(self, sequences: Any) -> None:
         """Populate the sequence selection list."""
         # Clear existing widgets
         for widget in self.sequence_frame.winfo_children():
@@ -262,7 +262,7 @@ class GraphAnalysisPage(ctk.CTkFrame):
                 'data': seq
             }
     
-    def _on_sequence_selection_changed(self):
+    def _on_sequence_selection_changed(self) -> None:
         """Handle sequence selection changes."""
         selected_ids = []
         for seq_id, checkbox_data in self.sequence_checkboxes.items():
@@ -277,7 +277,7 @@ class GraphAnalysisPage(ctk.CTkFrame):
         else:
             self.build_btn.configure(state="disabled")
     
-    def _build_graph(self):
+    def _build_graph(self) -> None:
         """Build overlap graph from selected sequences."""
         if len(self.selected_sequences) < 2:
             self._show_status("Please select at least 2 sequences", "error")
@@ -299,7 +299,7 @@ class GraphAnalysisPage(ctk.CTkFrame):
         except Exception as e:
             self._show_status(f"Error building graph: {e}", "error")
     
-    def _create_demo_graph(self, overlap_threshold: int):
+    def _create_demo_graph(self, overlap_threshold: int) -> None:
         """Create a demo graph for visualization."""
         # Generate demo graph data
         num_nodes = len(self.selected_sequences)
@@ -348,7 +348,7 @@ class GraphAnalysisPage(ctk.CTkFrame):
         self._show_status("Graph generated successfully", "success")
         self.export_btn.configure(state="normal")
     
-    def _update_metrics_display(self, num_nodes: int, num_edges: int):
+    def _update_metrics_display(self, num_nodes: int, num_edges: int) -> None:
         """Update the metrics display."""
         avg_degree = (2 * num_edges) / num_nodes if num_nodes > 0 else 0
         density = (2 * num_edges) / (num_nodes * (num_nodes - 1)) if num_nodes > 1 else 0
@@ -361,7 +361,7 @@ Components: 1"""
         
         self.metrics_label.configure(text=metrics_text)
     
-    def _on_node_selected(self, node_info: dict[str, Any]):
+    def _on_node_selected(self, node_info: dict[str, Any]) -> None:
         """Handle node selection in the graph."""
         node_index = node_info.get('index', 0)
         
@@ -377,7 +377,7 @@ Connections: Available in full implementation"""
                 
                 self.selection_label.configure(text=selection_text)
     
-    def _export_graph(self):
+    def _export_graph(self) -> None:
         """Export the current graph."""
         from tkinter import filedialog, messagebox
         
@@ -401,7 +401,7 @@ Connections: Available in full implementation"""
         except Exception as e:
             messagebox.showerror("Export Error", f"Failed to export graph: {e}")
     
-    def _show_status(self, message: str, status_type: str = "info"):
+    def _show_status(self, message: str, status_type: str = "info") -> None:
         """Show status message."""
         colors = {
             "info": "gray",
@@ -419,7 +419,7 @@ Connections: Available in full implementation"""
         if status_type != "error":
             self.after(5000, lambda: self.status_label.configure(text="Ready", text_color="gray"))
     
-    def _on_viewmodel_update(self, key: str, value: Any):
+    def _on_viewmodel_update(self, key: str, value: Any) -> None:
         """Handle ViewModel state updates."""
         if key == 'available_sequences':
             self._populate_sequence_list(value)
@@ -433,7 +433,7 @@ Connections: Available in full implementation"""
         elif key == 'loading' and value:
             self._show_status("Loading...", "info")
     
-    def _update_graph_visualization(self, graph_data: dict[str, Any]):
+    def _update_graph_visualization(self, graph_data: dict[str, Any]) -> None:
         """Update the 3D visualization with new graph data."""
         if not graph_data:
             return
@@ -457,7 +457,7 @@ Connections: Available in full implementation"""
         
         self.export_btn.configure(state="normal")
     
-    def _update_metrics_from_viewmodel(self, metrics: dict[str, Any]):
+    def _update_metrics_from_viewmodel(self, metrics: dict[str, Any]) -> None:
         """Update metrics display from ViewModel data."""
         if not metrics:
             return

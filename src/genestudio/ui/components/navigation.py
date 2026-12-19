@@ -1,6 +1,7 @@
 """Navigation sidebar component."""
 
 from collections.abc import Callable
+from typing import Any
 
 import customtkinter as ctk
 
@@ -10,7 +11,7 @@ from genestudio.ui.theme_manager import get_font
 class NavigationSidebar(ctk.CTkFrame):
     """Professional navigation sidebar with icons and collapsible menu."""
     
-    def __init__(self, parent, on_navigate: Callable[[str], None]):
+    def __init__(self, parent: Any, on_navigate: Callable[[str], None]) -> None:
         """
         Initialize navigation sidebar.
         
@@ -71,7 +72,7 @@ class NavigationSidebar(ctk.CTkFrame):
             text_color="gray"
         ).pack()
         
-    def _create_nav_section(self, title: str, row: int):
+    def _create_nav_section(self, title: str, row: int) -> None:
         """Create a navigation section header."""
         label = ctk.CTkLabel(
             self,
@@ -82,7 +83,7 @@ class NavigationSidebar(ctk.CTkFrame):
         )
         label.grid(row=row, column=0, padx=20, pady=(15, 5), sticky="ew")
         
-    def _create_nav_item(self, text: str, icon: str, page_id: str, row: int):
+    def _create_nav_item(self, text: str, icon: str, page_id: str, row: int) -> None:
         """Create a navigation item button."""
         btn = ctk.CTkButton(
             self,
@@ -95,7 +96,7 @@ class NavigationSidebar(ctk.CTkFrame):
         btn.grid(row=row, column=0, padx=10, pady=2, sticky="ew")
         self.nav_buttons[page_id] = btn
         
-    def _navigate_to(self, page_id: str):
+    def _navigate_to(self, page_id: str) -> None:
         """Handle navigation to a page."""
         already_active = self.current_page == page_id
 
@@ -114,6 +115,6 @@ class NavigationSidebar(ctk.CTkFrame):
         if not already_active:
             self.on_navigate(page_id)
         
-    def set_active_page(self, page_id: str):
+    def set_active_page(self, page_id: str) -> None:
         """Set active page programmatically."""
         self._navigate_to(page_id)

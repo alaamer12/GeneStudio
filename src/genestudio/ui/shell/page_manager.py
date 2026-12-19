@@ -16,7 +16,7 @@ class PageManager:
     during build renders ``ErrorFallback`` instead of crashing the shell.
     """
 
-    def __init__(self, parent: ctk.CTkFrame):
+    def __init__(self, parent: ctk.CTkFrame) -> None:
         """
         Initialize page manager.
 
@@ -30,7 +30,7 @@ class PageManager:
         self.history: list[str] = []
         self._logger = get_logger("PageManager")
 
-    def register_page(self, name: str, page_constructor: Callable[..., Any]):
+    def register_page(self, name: str, page_constructor: Callable[..., Any]) -> None:
         """
         Register a page constructor.
 
@@ -60,7 +60,7 @@ class PageManager:
                 ).pack(pady=40)
                 return frame
 
-    def show_page(self, name: str):
+    def show_page(self, name: str) -> None:
         """
         Show a specific page.
 
@@ -86,7 +86,7 @@ class PageManager:
             self.history.append(self.current_page)
         self.current_page = name
 
-    def go_back(self):
+    def go_back(self) -> None:
         """Navigate to previous page in history."""
         if self.history:
             previous_page = self.history.pop()

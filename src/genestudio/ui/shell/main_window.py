@@ -37,7 +37,7 @@ from genestudio.ui.window_state_manager import WindowStateManager
 class MainWindowPro(ctk.CTk):
     """Enterprise-grade main window with multi-page navigation."""
     
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__()
         
         # Hide window completely during initialization to prevent flickering
@@ -133,7 +133,7 @@ class MainWindowPro(ctk.CTk):
             self.account_viewmodel.lock()
         self.after(30_000, self._poll_idle_lock)
 
-    def _on_account_vm_state(self, key: str, value) -> None:
+    def _on_account_vm_state(self, key: str, value: Any) -> None:
         if key == "locked":
             self._sync_lock_screen(bool(value))
 
@@ -157,7 +157,7 @@ class MainWindowPro(ctk.CTk):
         self.page_manager.show_page(current)
         self.navigation.set_active_page(current)
         
-    def _register_pages(self):
+    def _register_pages(self) -> None:
         """Register all application pages."""
         self.page_manager.register_page("dashboard", DashboardPage)
         self.page_manager.register_page("projects", ProjectsPage)
@@ -172,7 +172,7 @@ class MainWindowPro(ctk.CTk):
         self.page_manager.register_page("settings", SettingsPage)
         self.page_manager.register_page("help", HelpPage)
         
-    def _on_navigate(self, page_id: str):
+    def _on_navigate(self, page_id: str) -> None:
         """Handle navigation to a page."""
         # Update page
         self.page_manager.show_page(page_id)
@@ -200,7 +200,7 @@ class MainWindowPro(ctk.CTk):
         # Save last active page
         self.window_state_manager.save_last_page(page_id)
     
-    def _on_search_result(self, navigation_info: dict[str, Any]):
+    def _on_search_result(self, navigation_info: dict[str, Any]) -> None:
         """Handle search result selection."""
         page = navigation_info.get('page')
         action = navigation_info.get('action')
@@ -243,7 +243,7 @@ class MainWindowPro(ctk.CTk):
         # Update footer
         self.footer.set_status(f"Viewing: {page_title}")
     
-    def _show_window_after_init(self):
+    def _show_window_after_init(self) -> None:
         """Show window after all initialization is complete."""
         # Restore window decorations
         self.overrideredirect(False)

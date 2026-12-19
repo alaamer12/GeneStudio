@@ -24,7 +24,7 @@ from genestudio.types.brands import (
 class SearchService(BaseService[Any, Any]):
     """Service for search operations with query processing and result ranking."""
     
-    def __init__(self, account_id: AccountId | None = None):
+    def __init__(self, account_id: AccountId | None = None) -> None:
         """Initialize search service."""
         super().__init__(None)  # No repository needed
         # Share the global engine so writers (SequenceService et al.) and
@@ -322,7 +322,7 @@ class SearchService(BaseService[Any, Any]):
         except Exception as e:
             return self.handle_unexpected_error(e, "advanced_search")
     
-    def _initialize_indices(self):
+    def _initialize_indices(self) -> None:
         """Initialize search indices on startup."""
         try:
             # Check if indices exist, if not rebuild them

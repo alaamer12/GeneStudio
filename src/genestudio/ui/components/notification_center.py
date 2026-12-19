@@ -23,7 +23,7 @@ class NotificationCenter:
 
     def __init__(self, parent: ctk.CTkFrame,
                  service: NotificationService | None = None,
-                 on_changed=None):
+                 on_changed: Any = None) -> None:
         self.parent = parent
         self.service = service or NotificationService()
         self.on_changed = on_changed
@@ -67,7 +67,7 @@ class NotificationCenter:
             self._panel.destroy()
             self._panel = None
 
-    def _outside_click(self, event) -> None:
+    def _outside_click(self, event: Any) -> None:
         if self._panel is None:
             return
         x, y = event.x_root, event.y_root
@@ -108,7 +108,7 @@ class NotificationCenter:
         for item in items:
             self._notification_row(scroll, item)
 
-    def _notification_row(self, parent, item: dict[str, Any]) -> None:
+    def _notification_row(self, parent: Any, item: dict[str, Any]) -> None:
         row = ctk.CTkFrame(parent, fg_color="transparent")
         row.pack(fill="x", pady=2)
 

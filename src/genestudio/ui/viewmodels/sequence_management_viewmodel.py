@@ -16,7 +16,7 @@ from genestudio.ui.viewmodels.base_viewmodel import BaseViewModel
 class BatchOperation:
     """Represents a batch operation on sequences."""
     
-    def __init__(self, operation_type: str, sequence_ids: list[SequenceId], parameters: dict[str, Any] | None = None):
+    def __init__(self, operation_type: str, sequence_ids: list[SequenceId], parameters: dict[str, Any] | None = None) -> None:
         self.operation_id = f"batch_{int(time.time() * 1000)}"
         self.operation_type = operation_type
         self.sequence_ids = sequence_ids
@@ -33,7 +33,7 @@ class BatchOperation:
         """Get completion percentage."""
         return self.progress * 100
     
-    def update_individual_status(self, sequence_id: SequenceId, status: str, error: str | None = None):
+    def update_individual_status(self, sequence_id: SequenceId, status: str, error: str | None = None) -> None:
         """Update status for individual sequence."""
         self.individual_status[sequence_id] = status
         if error:
@@ -47,7 +47,7 @@ class BatchOperation:
 class SequenceManagementViewModel(BaseViewModel):
     """ViewModel for comprehensive sequence management."""
     
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize sequence management ViewModel."""
         super().__init__()
         self._account_id = get_session().account_id
@@ -60,7 +60,7 @@ class SequenceManagementViewModel(BaseViewModel):
         # Initialize state
         self._initialize_sequence_state()
     
-    def _initialize_sequence_state(self):
+    def _initialize_sequence_state(self) -> None:
         """Initialize sequence-specific state."""
         self.update_state('sequences', [], notify=False)
         self.update_state('filtered_sequences', [], notify=False)
@@ -84,14 +84,14 @@ class SequenceManagementViewModel(BaseViewModel):
         self.update_state('editing_sequence_id', None, notify=False)
         self.update_state('metadata_form_data', {}, notify=False)
     
-    def load_sequences(self, project_id: int | None = None, force_refresh: bool = False):
+    def load_sequences(self, project_id: int | None = None, force_refresh: bool = False) -> Any:
         """Load sequences for the current project."""
         if not force_refresh and self.is_loading('load_sequences'):
             return
         
         self.update_state('current_project_id', project_id)
         
-        def load_operation():
+        def load_operation() -> Any:
             if project_id:
                 success, result = self.sequence_service.get_sequences_by_project(make_project_id(project_id))
             else:
@@ -101,19 +101,19 @@ class SequenceManagementViewModel(BaseViewModel):
                 raise Exception(result)
             return result
         
-        def on_success(sequences):
+        def on_success(sequences: Any) -> None:
             self.update_state('sequences', sequences)
             self._apply_filters_and_sort()
             self._update_available_tags()
             self._update_statistics()
             self.log_action('load_sequences', {'count': len(sequences), 'project_id': project_id})
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             self.logger.error(f"Failed to load sequences: {error}")
         
         self.execute_async_operation('load_sequences', load_operation, on_success, on_error)
     
-    def search_sequences(self, search_term: str):
+    def search_sequences(self, search_term: str) -> Any:
         """Search sequences by header, notes, or tags."""
         self.update_state('search_term', search_term)
         
@@ -122,7 +122,7 @@ class SequenceManagementViewModel(BaseViewModel):
             self._apply_filters_and_sort()
             return
         
-        def search_operation():
+        def search_operation() -> Any:
             success, result = self.sequence_service.search_sequences(
                 search_term, self.get_state('current_project_id')
             )
@@ -130,30 +130,30 @@ class SequenceManagementViewModel(BaseViewModel):
                 raise Exception(result)
             return result
         
-        def on_success(sequences):
+        def on_success(sequences: Any) -> None:
             self.update_state('sequences', sequences)
             self._apply_filters_and_sort()
             self.log_action('search_sequences', {'term': search_term, 'results': len(sequences)})
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             self.logger.error(f"Search failed: {error}")
         
         self.execute_async_operation('search_sequences', search_operation, on_success, on_error)
     
-    def apply_filters(self, filter_criteria: dict[str, Any]):
+    def apply_filters(self, filter_criteria: dict[str, Any]) -> None:
         """Apply filters to sequence list."""
         self.update_state('filter_criteria', filter_criteria)
         self._apply_filters_and_sort()
         self.log_action('apply_filters', filter_criteria)
     
-    def apply_sort(self, field: str, ascending: bool = True):
+    def apply_sort(self, field: str, ascending: bool = True) -> None:
         """Apply sorting to sequence list."""
         sort_criteria = {'field': field, 'ascending': ascending}
         self.update_state('sort_criteria', sort_criteria)
         self._apply_filters_and_sort()
         self.log_action('apply_sort', sort_criteria)
     
-    def _apply_filters_and_sort(self):
+    def _apply_filters_and_sort(self) -> None:
         """Apply current filters and sorting to sequences."""
         sequences = self.get_state('sequences', [])
         filter_criteria = self.get_state('filter_criteria', {})
@@ -220,21 +220,21 @@ class SequenceManagementViewModel(BaseViewModel):
         
         self.update_state('filtered_sequences', paginated_sequences)
     
-    def set_page(self, page: int):
+    def set_page(self, page: int) -> None:
         """Set current page for pagination."""
         total_pages = self.get_state('total_pages', 0)
         if 0 <= page < total_pages:
             self.update_state('current_page', page)
             self._apply_filters_and_sort()
     
-    def set_page_size(self, page_size: int):
+    def set_page_size(self, page_size: int) -> None:
         """Set page size for pagination."""
         if page_size > 0:
             self.update_state('page_size', page_size)
             self.update_state('current_page', 0)  # Reset to first page
             self._apply_filters_and_sort()
     
-    def select_sequence(self, sequence_id: int, selected: bool = True):
+    def select_sequence(self, sequence_id: int, selected: bool = True) -> None:
         """Select or deselect a sequence."""
         selected_sequences = set(self.get_state('selected_sequences', []))
         
@@ -245,7 +245,7 @@ class SequenceManagementViewModel(BaseViewModel):
         
         self.update_state('selected_sequences', list(selected_sequences))
     
-    def select_all_sequences(self, selected: bool = True):
+    def select_all_sequences(self, selected: bool = True) -> None:
         """Select or deselect all visible sequences."""
         if selected:
             sequence_ids = [s.id for s in self.get_state('filtered_sequences', [])]
@@ -260,14 +260,14 @@ class SequenceManagementViewModel(BaseViewModel):
         return [s for s in all_sequences if s.id in selected_ids]
     
     def import_sequences(self, file_paths: list[str], project_id: int, 
-                        import_options: dict[str, Any] | None = None):
+                        import_options: dict[str, Any] | None = None) -> Any:
         """Import sequences from multiple files."""
         if not file_paths:
             return
         
         import_options = import_options or {}
         
-        def import_operation(progress_callback):
+        def import_operation(progress_callback: Any) -> Any:
             imported_sequences: list[Sequence] = []
             total_files = len(file_paths)
             
@@ -299,10 +299,10 @@ class SequenceManagementViewModel(BaseViewModel):
             progress_callback(1.0)
             return imported_sequences
         
-        def progress_callback(progress):
+        def progress_callback(progress: Any) -> None:
             self.update_state('import_progress', progress)
         
-        def on_success(imported_sequences):
+        def on_success(imported_sequences: Any) -> None:
             self.update_state('import_progress', 0.0)
             self.load_sequences(project_id, force_refresh=True)
             self.log_action('import_sequences', {
@@ -310,21 +310,21 @@ class SequenceManagementViewModel(BaseViewModel):
                 'imported': len(imported_sequences)
             })
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             self.update_state('import_progress', 0.0)
             self.logger.error(f"Import failed: {error}")
         
         AsyncExecutor.run_with_progress(import_operation, progress_callback, on_success, on_error)
     
     def export_sequences(self, sequence_ids: list[int], export_format: str, 
-                        output_path: str, export_options: dict[str, Any] | None = None):
+                        output_path: str, export_options: dict[str, Any] | None = None) -> Any:
         """Export selected sequences."""
         if not sequence_ids:
             return
         
         export_options = export_options or {}
         
-        def export_operation(progress_callback):
+        def export_operation(progress_callback: Any) -> Any:
             progress_callback(0.1)
             
             if export_format.lower() == 'fasta':
@@ -342,10 +342,10 @@ class SequenceManagementViewModel(BaseViewModel):
             progress_callback(1.0)
             return result
         
-        def progress_callback(progress):
+        def progress_callback(progress: Any) -> None:
             self.update_state('export_progress', progress)
         
-        def on_success(result_path):
+        def on_success(result_path: Any) -> None:
             self.update_state('export_progress', 0.0)
             self.log_action('export_sequences', {
                 'count': len(sequence_ids),
@@ -353,7 +353,7 @@ class SequenceManagementViewModel(BaseViewModel):
                 'path': result_path
             })
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             self.update_state('export_progress', 0.0)
             self.logger.error(f"Export failed: {error}")
         
@@ -384,9 +384,9 @@ class SequenceManagementViewModel(BaseViewModel):
         
         return batch_op.operation_id
     
-    def _execute_batch_operation(self, batch_op: BatchOperation):
+    def _execute_batch_operation(self, batch_op: BatchOperation) -> None:
         """Execute a batch operation asynchronously."""
-        def batch_operation():
+        def batch_operation() -> None:
             batch_op.status = "running"
             batch_op.started_at = datetime.now()
             
@@ -416,7 +416,7 @@ class SequenceManagementViewModel(BaseViewModel):
         
         AsyncExecutor.run_async(batch_operation)
     
-    def _execute_batch_delete(self, batch_op: BatchOperation):
+    def _execute_batch_delete(self, batch_op: BatchOperation) -> None:
         """Execute batch delete operation."""
         for i, sequence_id in enumerate(batch_op.sequence_ids):
             try:
@@ -432,7 +432,7 @@ class SequenceManagementViewModel(BaseViewModel):
             batch_op.progress = (i + 1) / len(batch_op.sequence_ids)
             self._update_batch_operation_state(batch_op)
     
-    def _execute_batch_export(self, batch_op: BatchOperation):
+    def _execute_batch_export(self, batch_op: BatchOperation) -> None:
         """Execute batch export operation."""
         try:
             batch_op.parameters.get('format', 'fasta')
@@ -460,7 +460,7 @@ class SequenceManagementViewModel(BaseViewModel):
         batch_op.progress = 1.0
         self._update_batch_operation_state(batch_op)
     
-    def _execute_batch_add_tag(self, batch_op: BatchOperation):
+    def _execute_batch_add_tag(self, batch_op: BatchOperation) -> None:
         """Execute batch add tag operation."""
         tag = batch_op.parameters.get('tag')
         if not tag:
@@ -479,7 +479,7 @@ class SequenceManagementViewModel(BaseViewModel):
             batch_op.progress = (i + 1) / len(batch_op.sequence_ids)
             self._update_batch_operation_state(batch_op)
     
-    def _execute_batch_remove_tag(self, batch_op: BatchOperation):
+    def _execute_batch_remove_tag(self, batch_op: BatchOperation) -> None:
         """Execute batch remove tag operation."""
         tag = batch_op.parameters.get('tag')
         if not tag:
@@ -498,7 +498,7 @@ class SequenceManagementViewModel(BaseViewModel):
             batch_op.progress = (i + 1) / len(batch_op.sequence_ids)
             self._update_batch_operation_state(batch_op)
     
-    def _execute_batch_update_metadata(self, batch_op: BatchOperation):
+    def _execute_batch_update_metadata(self, batch_op: BatchOperation) -> None:
         """Execute batch metadata update operation."""
         metadata_updates = batch_op.parameters.get('metadata', {})
         if not metadata_updates:
@@ -531,7 +531,7 @@ class SequenceManagementViewModel(BaseViewModel):
             batch_op.progress = (i + 1) / len(batch_op.sequence_ids)
             self._update_batch_operation_state(batch_op)
     
-    def _update_batch_operation_state(self, batch_op: BatchOperation):
+    def _update_batch_operation_state(self, batch_op: BatchOperation) -> None:
         """Update batch operation state in ViewModel."""
         batch_ops = self.get_state('batch_operations', {})
         batch_ops[batch_op.operation_id] = batch_op
@@ -552,7 +552,7 @@ class SequenceManagementViewModel(BaseViewModel):
             return True
         return False
     
-    def start_metadata_editing(self, sequence_id: int):
+    def start_metadata_editing(self, sequence_id: int) -> None:
         """Start editing metadata for a sequence."""
         sequences = self.get_state('sequences', [])
         sequence = next((s for s in sequences if s.id == sequence_id), None)
@@ -566,13 +566,13 @@ class SequenceManagementViewModel(BaseViewModel):
                 'sequence_type': sequence.sequence_type
             })
     
-    def update_metadata_form(self, field: str, value: Any):
+    def update_metadata_form(self, field: str, value: Any) -> None:
         """Update metadata form data."""
         form_data = self.get_state('metadata_form_data', {})
         form_data[field] = value
         self.update_state('metadata_form_data', form_data)
     
-    def save_metadata_changes(self):
+    def save_metadata_changes(self) -> Any:
         """Save metadata changes for the currently editing sequence."""
         sequence_id = self.get_state('editing_sequence_id')
         form_data = self.get_state('metadata_form_data', {})
@@ -580,7 +580,7 @@ class SequenceManagementViewModel(BaseViewModel):
         if not sequence_id or not form_data:
             return
         
-        def save_operation():
+        def save_operation() -> Any:
             # Get current sequence
             success, sequence = self.sequence_service.get_sequence(make_sequence_id(sequence_id))
             if not success or not isinstance(sequence, Sequence):
@@ -599,23 +599,23 @@ class SequenceManagementViewModel(BaseViewModel):
             
             return sequence
         
-        def on_success(updated_sequence):
+        def on_success(updated_sequence: Any) -> None:
             self.update_state('editing_sequence_id', None)
             self.update_state('metadata_form_data', {})
             self.load_sequences(self.get_state('current_project_id'), force_refresh=True)
             self.log_action('save_metadata', {'sequence_id': sequence_id})
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             self.logger.error(f"Failed to save metadata: {error}")
         
         self.execute_async_operation('save_metadata', save_operation, on_success, on_error)
     
-    def cancel_metadata_editing(self):
+    def cancel_metadata_editing(self) -> None:
         """Cancel metadata editing."""
         self.update_state('editing_sequence_id', None)
         self.update_state('metadata_form_data', {})
     
-    def _update_available_tags(self):
+    def _update_available_tags(self) -> None:
         """Update list of available tags from all sequences."""
         sequences = self.get_state('sequences', [])
         all_tags = set()
@@ -625,48 +625,48 @@ class SequenceManagementViewModel(BaseViewModel):
         
         self.update_state('available_tags', sorted(list(all_tags)))
     
-    def _update_statistics(self):
+    def _update_statistics(self) -> Any:
         """Update sequence statistics."""
-        def stats_operation():
+        def stats_operation() -> Any:
             project_id = self.get_state('current_project_id')
             success, result = self.sequence_service.get_sequence_statistics(project_id)
             if not success:
                 raise Exception(result)
             return result
         
-        def on_success(stats):
+        def on_success(stats: Any) -> None:
             self.update_state('sequence_statistics', stats)
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             self.logger.error(f"Failed to update statistics: {error}")
         
         self.execute_async_operation('update_statistics', stats_operation, on_success, on_error)
     
-    def get_sequences_by_tag(self, tag: str):
+    def get_sequences_by_tag(self, tag: str) -> Any:
         """Filter sequences by tag."""
-        def tag_operation():
+        def tag_operation() -> Any:
             project_id = self.get_state('current_project_id')
             success, result = self.sequence_service.get_sequences_by_tag(tag, project_id)
             if not success:
                 raise Exception(result)
             return result
         
-        def on_success(sequences):
+        def on_success(sequences: Any) -> None:
             self.update_state('sequences', sequences)
             self._apply_filters_and_sort()
             self.log_action('filter_by_tag', {'tag': tag, 'results': len(sequences)})
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             self.logger.error(f"Failed to filter by tag: {error}")
         
         self.execute_async_operation('filter_by_tag', tag_operation, on_success, on_error)
     
-    def refresh_sequences(self):
+    def refresh_sequences(self) -> None:
         """Refresh the sequence list."""
         project_id = self.get_state('current_project_id')
         self.load_sequences(project_id, force_refresh=True)
     
-    def cleanup(self):
+    def cleanup(self) -> None:
         """Cleanup resources."""
         # Cancel any active batch operations
         for operation_id in list(self.active_batch_operations.keys()):

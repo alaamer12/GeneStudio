@@ -44,7 +44,7 @@ class Project:
     metadata: JsonObject = field(default_factory=dict)
     owner_account_id: AccountId | None = None
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         """Validate project data after initialization."""
         self.validate()
 
@@ -107,27 +107,27 @@ class Project:
 
         return cls(**data)
     
-    def update_modified_date(self):
+    def update_modified_date(self) -> None:
         """Update the modified date to current time."""
         self.modified_date = datetime.now()
     
-    def add_sequence(self):
+    def add_sequence(self) -> None:
         """Increment sequence count."""
         self.sequence_count = parse_entity_count(self.sequence_count + 1)
         self.update_modified_date()
 
-    def remove_sequence(self):
+    def remove_sequence(self) -> None:
         """Decrement sequence count."""
         if self.sequence_count > 0:
             self.sequence_count = parse_entity_count(self.sequence_count - 1)
             self.update_modified_date()
 
-    def add_analysis(self):
+    def add_analysis(self) -> None:
         """Increment analysis count."""
         self.analysis_count = parse_entity_count(self.analysis_count + 1)
         self.update_modified_date()
 
-    def remove_analysis(self):
+    def remove_analysis(self) -> None:
         """Decrement analysis count."""
         if self.analysis_count > 0:
             self.analysis_count = parse_entity_count(self.analysis_count - 1)

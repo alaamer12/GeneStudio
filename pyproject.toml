@@ -124,16 +124,38 @@ python_version = "3.11"
 mypy_path = "src"
 packages = ["genestudio"]
 ignore_missing_imports = true
+# Strict-equivalent flag set (mirrors `mypy --strict`).
+disallow_untyped_calls = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+disallow_untyped_decorators = true
+disallow_any_generics = true
+disallow_subclassing_any = true
 warn_return_any = true
-disallow_untyped_defs = false
-check_untyped_defs = true
-no_implicit_optional = true
 warn_redundant_casts = true
 warn_unused_ignores = true
-strict_equality = true
 warn_unreachable = true
-disallow_any_generics = true
+strict_equality = true
+no_implicit_optional = true
+implicit_reexport = false
+check_untyped_defs = true
 exclude = ["tests/", "scripts/"]
+
+[[tool.mypy.overrides]]
+module = "genestudio.ui.*"
+# customtkinter ships no type stubs: every CTk* base class resolves to Any
+# upstream, so subclassing it is unavoidable and not a project defect.
+disallow_subclassing_any = false
+
+[[tool.mypy.overrides]]
+module = [
+    "genestudio.ui.components.plots",
+    "genestudio.ui.components.visualization_3d",
+    "genestudio.ui.components.chart_engine.chart_canvas",
+]
+# matplotlib's TkAgg backend canvas (FigureCanvasTkAgg.draw/draw_idle/blit/
+# copy_from_bbox/restore_region/get_tk_widget) is untyped upstream.
+disable_error_code = ["no-untyped-call"]
 
 # Pytest
 [tool.pytest.ini_options]

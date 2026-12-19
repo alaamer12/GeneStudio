@@ -20,7 +20,7 @@ from genestudio.types.brands import AccountId, AnalysisId, ProjectId, SequenceId
 class VisualizationService(BaseService[Sequence, SequenceId]):
     """Service for visualization data binding and plot management."""
     
-    def __init__(self, account_id: AccountId | None = None):
+    def __init__(self, account_id: AccountId | None = None) -> None:
         """Initialize visualization service."""
         # Use sequence repository as base for now
         repo = SequenceRepository(account_id)
@@ -47,7 +47,7 @@ class VisualizationService(BaseService[Sequence, SequenceId]):
     def create_plot_configuration(self, plot_type: str, data_sources: list[dict[str, Any]], 
                                  config: dict[str, Any]) -> tuple[bool, str]:
         """Create a new plot configuration."""
-        def operation():
+        def operation() -> Any:
             # Validate plot type
             if plot_type not in self.supported_plot_types:
                 raise ValidationError(f"Unsupported plot type: {plot_type}")
@@ -100,7 +100,7 @@ class VisualizationService(BaseService[Sequence, SequenceId]):
     
     def update_plot_data(self, plot_id: str, force_refresh: bool = False) -> tuple[bool, dict[str, Any] | str]:
         """Update plot data from bound sources."""
-        def operation():
+        def operation() -> Any:
             if plot_id not in self._data_bindings:
                 raise ValidationError(f"Plot {plot_id} not found")
             
@@ -154,7 +154,7 @@ class VisualizationService(BaseService[Sequence, SequenceId]):
     def combine_data_sources(self, source_configs: list[dict[str, Any]], 
                            combination_type: str = 'merge') -> tuple[bool, dict[str, Any] | str]:
         """Combine multiple data sources for comparative visualizations."""
-        def operation():
+        def operation() -> Any:
             if not source_configs:
                 raise ValidationError("No data sources provided")
             
@@ -204,7 +204,7 @@ class VisualizationService(BaseService[Sequence, SequenceId]):
     def export_plot(self, plot_id: str, format_type: str, output_path: str, 
                    export_options: dict[str, Any] | None = None) -> tuple[bool, str]:
         """Export plot as high-quality image."""
-        def operation():
+        def operation() -> Any:
             if plot_id not in self._data_bindings:
                 raise ValidationError(f"Plot {plot_id} not found")
             
@@ -744,11 +744,11 @@ class VisualizationService(BaseService[Sequence, SequenceId]):
             plt.close(fig)
             raise ServiceError(f"Failed to export plot: {e}") from e
     
-    def _start_data_monitoring(self, plot_id: str):
+    def _start_data_monitoring(self, plot_id: str) -> None:
         """Start monitoring data changes for real-time updates."""
         # This is a simplified implementation
         # In a real system, this would monitor database changes, file modifications, etc.
-        def monitor():
+        def monitor() -> None:
             while plot_id in self._update_callbacks:
                 try:
                     # Check for data updates every 5 seconds

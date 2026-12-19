@@ -19,7 +19,7 @@ from genestudio.ui.theme_manager import get_theme_manager
 class FontSettingsPanel(ThemedFrame):
     """Font settings panel with live preview and theme integration."""
     
-    def __init__(self, parent, on_change: Callable[..., Any] | None = None, **kwargs):
+    def __init__(self, parent: Any, on_change: Callable[..., Any] | None = None, **kwargs: Any) -> None:
         """
         Initialize font settings panel.
         
@@ -86,7 +86,7 @@ class FontSettingsPanel(ThemedFrame):
             # Fallback to basic fonts
             return ['Arial', 'Helvetica', 'Times New Roman', 'Courier New', 'Verdana']
     
-    def _load_current_settings(self):
+    def _load_current_settings(self) -> None:
         """Load current font settings from theme manager."""
         # Default fonts
         default_font = self._theme_manager.get_font('default')
@@ -103,7 +103,7 @@ class FontSettingsPanel(ThemedFrame):
         self.mono_font_family_var.set(mono_font[0])
         self.mono_font_size_var.set(str(mono_font[1]))
     
-    def _create_ui(self):
+    def _create_ui(self) -> None:
         """Create the font settings UI."""
         # Configure grid
         self.grid_columnconfigure(1, weight=1)
@@ -134,7 +134,7 @@ class FontSettingsPanel(ThemedFrame):
         self._create_action_buttons(9)
     
     def _create_font_section(self, title: str, row: int, family_var: ctk.StringVar, 
-                           size_var: ctk.StringVar, description: str):
+                           size_var: ctk.StringVar, description: str) -> None:
         """Create a font configuration section."""
         # Section title
         title_label = ThemedLabel(self, text=title, label_type='default')
@@ -161,7 +161,7 @@ class FontSettingsPanel(ThemedFrame):
         create_validation_tooltip(family_menu, f"Select font family for {title.lower()}")
         create_validation_tooltip(size_menu, f"Select font size for {title.lower()} (8-24 pt)")
     
-    def _create_preview_section(self, row: int):
+    def _create_preview_section(self, row: int) -> None:
         """Create font preview section."""
         # Preview title
         preview_label = ThemedLabel(self, text="Preview", label_type='header')
@@ -193,7 +193,7 @@ class FontSettingsPanel(ThemedFrame):
         create_tooltip(self.header_preview, "Preview of header font settings")
         create_tooltip(self.mono_preview, "Preview of monospace font settings")
     
-    def _create_action_buttons(self, row: int):
+    def _create_action_buttons(self, row: int) -> None:
         """Create action buttons."""
         button_frame = ThemedFrame(self)
         button_frame.grid(row=row, column=0, columnspan=4, padx=20, pady=20, sticky="ew")
@@ -212,7 +212,7 @@ class FontSettingsPanel(ThemedFrame):
         create_tooltip(reset_button, "Reset all font settings to application defaults")
         create_tooltip(apply_button, "Apply font changes to the entire application")
     
-    def _setup_callbacks(self):
+    def _setup_callbacks(self) -> None:
         """Set up change callbacks for live preview."""
         self.font_family_var.trace_add('write', self._on_font_change)
         self.font_size_var.trace_add('write', self._on_font_change)
@@ -221,14 +221,14 @@ class FontSettingsPanel(ThemedFrame):
         self.mono_font_family_var.trace_add('write', self._on_font_change)
         self.mono_font_size_var.trace_add('write', self._on_font_change)
     
-    def _on_font_change(self, *args):
+    def _on_font_change(self, *args: Any) -> None:
         """Handle font setting changes for live preview."""
         try:
             self._update_preview()
         except Exception as e:
             print(f"Error updating font preview: {e}")
     
-    def _update_preview(self):
+    def _update_preview(self) -> None:
         """Update font preview with current settings."""
         try:
             # Update default font preview
@@ -249,7 +249,7 @@ class FontSettingsPanel(ThemedFrame):
         except Exception as e:
             print(f"Error updating font preview: {e}")
     
-    def _reset_to_defaults(self):
+    def _reset_to_defaults(self) -> None:
         """Reset font settings to defaults."""
         # Default values
         self.font_family_var.set('Arial')
@@ -262,7 +262,7 @@ class FontSettingsPanel(ThemedFrame):
         # Update preview
         self._update_preview()
     
-    def _apply_changes(self):
+    def _apply_changes(self) -> None:
         """Apply font changes to theme manager."""
         try:
             # Validate font sizes
@@ -304,7 +304,7 @@ class FontSettingsPanel(ThemedFrame):
             'monospace_font_size': int(self.mono_font_size_var.get()) if self.mono_font_size_var.get().isdigit() else 11
         }
     
-    def set_settings(self, settings: dict[str, Any]):
+    def set_settings(self, settings: dict[str, Any]) -> None:
         """Set font settings from dictionary."""
         if 'default_font_family' in settings:
             self.font_family_var.set(settings['default_font_family'])

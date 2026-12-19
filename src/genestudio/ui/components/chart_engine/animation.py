@@ -38,7 +38,7 @@ class _Tween:
         "start",
     )
 
-    def __init__(self, anim_id, duration_ms, on_update, on_done, easing, start):
+    def __init__(self, anim_id: Any, duration_ms: Any, on_update: Any, on_done: Any, easing: Any, start: Any) -> None:
         self.anim_id = anim_id
         self.duration = max(duration_ms, 1.0)
         self.on_update = on_update

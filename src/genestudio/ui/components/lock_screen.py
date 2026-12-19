@@ -1,5 +1,7 @@
 """Lock screen overlay - covers the main window until unlocked (FR-7.5)."""
 
+from typing import Any
+
 import customtkinter as ctk
 
 from genestudio.ui.theme_manager import get_font
@@ -9,7 +11,7 @@ from genestudio.ui.viewmodels.account_viewmodel import AccountViewModel
 class LockScreen(ctk.CTkFrame):
     """Full-window overlay shown while the session is locked."""
 
-    def __init__(self, parent, viewmodel: AccountViewModel):
+    def __init__(self, parent: Any, viewmodel: AccountViewModel) -> None:
         super().__init__(parent, fg_color=("gray92", "gray14"))
         self.viewmodel = viewmodel
         self._build()

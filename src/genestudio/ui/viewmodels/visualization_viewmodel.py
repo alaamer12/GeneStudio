@@ -15,7 +15,7 @@ from genestudio.ui.viewmodels.base_viewmodel import BaseViewModel
 class VisualizationViewModel(BaseViewModel):
     """ViewModel for advanced data visualization."""
     
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize visualization ViewModel."""
         super().__init__()
         self._account_id = get_session().account_id
@@ -27,12 +27,12 @@ class VisualizationViewModel(BaseViewModel):
         # Initialize state
         self._initialize_visualization_state()
     
-    def _initialize_state(self):
+    def _initialize_state(self) -> None:
         """Initialize default state."""
         super()._initialize_state()
         self._initialize_visualization_state()
     
-    def _initialize_visualization_state(self):
+    def _initialize_visualization_state(self) -> None:
         """Initialize visualization-specific state."""
         self.update_state('plot_types', [
             'line', 'bar', 'scatter', 'heatmap', 'pie', 'donut', 
@@ -54,7 +54,7 @@ class VisualizationViewModel(BaseViewModel):
     def create_plot(self, plot_type: str, data_sources: list[dict[str, Any]], 
                    config: dict[str, Any] | None = None) -> None:
         """Create a new plot with specified configuration."""
-        def operation():
+        def operation() -> Any:
             # Validate plot type
             if plot_type not in self.get_state('plot_types', []):
                 raise Exception(f"Unsupported plot type: {plot_type}")
@@ -79,7 +79,7 @@ class VisualizationViewModel(BaseViewModel):
             
             return plot_id
         
-        def on_success(plot_id):
+        def on_success(plot_id: Any) -> None:
             # Add to active plots
             active_plots = self.get_state('active_plots', {})
             active_plots[plot_id] = {
@@ -101,20 +101,20 @@ class VisualizationViewModel(BaseViewModel):
                 "data_source_count": len(data_sources)
             })
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             self.set_error(f"Failed to create plot: {error}", "create_plot")
         
         self.execute_async_operation("create_plot", operation, on_success, on_error)
     
     def update_plot_data(self, plot_id: str, force_refresh: bool = False) -> None:
         """Update plot data from bound sources."""
-        def operation():
+        def operation() -> Any:
             success, plot_data = self.visualization_service.update_plot_data(plot_id, force_refresh)
             if not success:
                 raise Exception(f"Failed to update plot data: {plot_data}")
             return plot_data
         
-        def on_success(plot_data):
+        def on_success(plot_data: Any) -> None:
             # Update plot data in state
             plot_configurations = self.get_state('plot_configurations', {})
             plot_configurations[plot_id] = plot_data
@@ -125,7 +125,7 @@ class VisualizationViewModel(BaseViewModel):
             
             self.log_action("update_plot_data", {"plot_id": plot_id})
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             self.set_error(f"Failed to update plot data: {error}", "update_plot_data")
         
         self.execute_async_operation("update_plot_data", operation, on_success, on_error)
@@ -168,8 +168,8 @@ class VisualizationViewModel(BaseViewModel):
     
     def enable_real_time_updates(self, plot_id: str) -> None:
         """Enable real-time data binding for a plot."""
-        def operation():
-            def update_callback(plot_data):
+        def operation() -> Any:
+            def update_callback(plot_data: Any) -> None:
                 # Schedule UI update on main thread
                 self._schedule_ui_update(lambda: self._handle_real_time_update(plot_id, plot_data))
             
@@ -179,7 +179,7 @@ class VisualizationViewModel(BaseViewModel):
             
             return message
         
-        def on_success(message):
+        def on_success(message: Any) -> None:
             self.update_state('real_time_enabled', True)
             
             # Update plot status
@@ -190,7 +190,7 @@ class VisualizationViewModel(BaseViewModel):
             
             self.log_action("enable_real_time_updates", {"plot_id": plot_id})
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             self.set_error(f"Failed to enable real-time updates: {error}", "real_time_updates")
         
         self.execute_async_operation("enable_real_time", operation, on_success, on_error)
@@ -198,7 +198,7 @@ class VisualizationViewModel(BaseViewModel):
     def combine_data_sources(self, source_configs: list[dict[str, Any]], 
                            combination_type: str = 'merge') -> None:
         """Combine multiple data sources for comparative visualizations."""
-        def operation():
+        def operation() -> Any:
             success, combined_data = self.visualization_service.combine_data_sources(
                 source_configs, combination_type
             )
@@ -207,7 +207,7 @@ class VisualizationViewModel(BaseViewModel):
             
             return combined_data
         
-        def on_success(combined_data):
+        def on_success(combined_data: Any) -> None:
             # Create a new plot with combined data
             plot_config = {
                 'title': f'Combined Data ({combination_type})',
@@ -233,7 +233,7 @@ class VisualizationViewModel(BaseViewModel):
                 "source_count": len(source_configs)
             })
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             self.set_error(f"Failed to combine data sources: {error}", "combine_data")
         
         self.execute_async_operation("combine_data", operation, on_success, on_error)
@@ -241,7 +241,7 @@ class VisualizationViewModel(BaseViewModel):
     def export_plot(self, plot_id: str, format_type: str, output_path: str, 
                    export_options: dict[str, Any] | None = None) -> None:
         """Export plot as high-quality image."""
-        def operation():
+        def operation() -> Any:
             success, export_path = self.visualization_service.export_plot(
                 plot_id, format_type, output_path, export_options
             )
@@ -250,21 +250,21 @@ class VisualizationViewModel(BaseViewModel):
             
             return export_path
         
-        def on_success(export_path):
+        def on_success(export_path: Any) -> None:
             self.log_action("export_plot", {
                 "plot_id": plot_id,
                 "format": format_type,
                 "path": export_path
             })
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             self.set_error(f"Export failed: {error}", "export_plot")
         
         self.execute_async_operation("export_plot", operation, on_success, on_error)
     
     def load_available_data_sources(self, project_id: int | None = None) -> None:
         """Load available data sources for visualization."""
-        def operation():
+        def operation() -> Any:
             data_sources: list[dict[str, Any]] = []
             pid = make_project_id(project_id) if project_id else None
             
@@ -303,11 +303,11 @@ class VisualizationViewModel(BaseViewModel):
             
             return data_sources
         
-        def on_success(data_sources):
+        def on_success(data_sources: Any) -> None:
             self.update_state('available_data_sources', data_sources)
             self.log_action("load_data_sources", {"count": len(data_sources)})
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             self.set_error(f"Failed to load data sources: {error}", "load_data_sources")
         
         self.execute_async_operation("load_data_sources", operation, on_success, on_error)
@@ -334,13 +334,13 @@ class VisualizationViewModel(BaseViewModel):
     
     def remove_plot(self, plot_id: str) -> None:
         """Remove a plot and clean up resources."""
-        def operation():
+        def operation() -> Any:
             success, message = self.visualization_service.remove_plot(plot_id)
             if not success:
                 raise Exception(f"Failed to remove plot: {message}")
             return message
         
-        def on_success(message):
+        def on_success(message: Any) -> None:
             # Remove from local state
             active_plots = self.get_state('active_plots', {})
             active_plots.pop(plot_id, None)
@@ -358,7 +358,7 @@ class VisualizationViewModel(BaseViewModel):
             
             self.log_action("remove_plot", {"plot_id": plot_id})
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             self.set_error(f"Failed to remove plot: {error}", "remove_plot")
         
         self.execute_async_operation("remove_plot", operation, on_success, on_error)
@@ -416,13 +416,13 @@ class VisualizationViewModel(BaseViewModel):
     
     def get_plot_statistics(self, plot_id: str) -> None:
         """Get statistics about a plot."""
-        def operation():
+        def operation() -> Any:
             success, stats = self.visualization_service.get_plot_statistics(plot_id)
             if not success:
                 raise Exception(f"Failed to get plot statistics: {stats}")
             return stats
         
-        def on_success(stats):
+        def on_success(stats: Any) -> None:
             # Update plot statistics in state
             active_plots = self.get_state('active_plots', {})
             if plot_id in active_plots:
@@ -431,7 +431,7 @@ class VisualizationViewModel(BaseViewModel):
             
             self.log_action("get_plot_statistics", {"plot_id": plot_id})
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             self.set_error(f"Failed to get statistics: {error}", "get_statistics")
         
         self.execute_async_operation("get_statistics", operation, on_success, on_error)

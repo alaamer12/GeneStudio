@@ -22,7 +22,7 @@ IdT = TypeVar('IdT')  # entity id brand (ProjectId, SequenceId, ...)
 class BaseRepository(ABC, Generic[T, IdT]):
     """Abstract base class for all repositories."""
 
-    def __init__(self, account_id: AccountId | None = None):
+    def __init__(self, account_id: AccountId | None = None) -> None:
         """Initialize repository with database manager.
 
         ``account_id`` scopes all queries to one account's rows once auth
@@ -186,7 +186,7 @@ class RepositoryError(GeneStudioError):
 
     code = "DB-002"
 
-    def __init__(self, message: str, **kwargs):
+    def __init__(self, message: str, **kwargs: Any) -> None:
         kwargs.setdefault("category", ErrorCategory.DATABASE)
         kwargs.setdefault("severity", ErrorSeverity.HIGH)
         super().__init__(message, **kwargs)

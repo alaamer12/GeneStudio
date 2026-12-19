@@ -13,7 +13,7 @@ from genestudio.ui.viewmodels.base_viewmodel import BaseViewModel
 class ExportViewModel(BaseViewModel):
     """Binds ExportPage to ExportService."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         # BaseViewModel.__init__ dispatches _initialize_state(), which needs
         # the services - create them before super().__init__().
         aid = get_session().account_id

@@ -1,5 +1,7 @@
 """Help page - searchable topics, shortcuts, and diagnostics."""
 
+from typing import Any
+
 import customtkinter as ctk
 
 from genestudio.ui.components import SecondaryButton, show_info
@@ -10,7 +12,7 @@ from genestudio.ui.viewmodels.help_viewmodel import HelpViewModel
 class HelpPage(ctk.CTkFrame):
     """Help and documentation page."""
 
-    def __init__(self, parent):
+    def __init__(self, parent: Any) -> None:
         super().__init__(parent, fg_color="transparent")
         self.viewmodel = HelpViewModel()
         self.viewmodel.add_observer(self._on_viewmodel_update)
@@ -21,7 +23,7 @@ class HelpPage(ctk.CTkFrame):
 
     # ------------------------------------------------------------------ UI
 
-    def _create_header(self):
+    def _create_header(self) -> None:
         header = ctk.CTkFrame(self, fg_color="transparent")
         header.pack(fill="x", padx=20, pady=20)
 
@@ -34,7 +36,7 @@ class HelpPage(ctk.CTkFrame):
         self.search_entry.pack(side="right", padx=5)
         self.search_entry.bind("<KeyRelease>", self._on_search_key)
 
-    def _create_content(self):
+    def _create_content(self) -> None:
         content_frame = ctk.CTkFrame(self)
         content_frame.pack(fill="both", expand=True, padx=20, pady=(0, 20))
 
@@ -70,7 +72,7 @@ class HelpPage(ctk.CTkFrame):
 
     # ------------------------------------------------------------------ render
 
-    def _render_results(self):
+    def _render_results(self) -> None:
         results = self.viewmodel.state.get("results", [])
         selected = self.viewmodel.state.get("selected_topic")
 
@@ -100,17 +102,17 @@ class HelpPage(ctk.CTkFrame):
             self.topic_body.insert("end", "No topics match your search.\n")
         self.topic_body.configure(state="disabled")
 
-    def _select_topic(self, topic_id: str):
+    def _select_topic(self, topic_id: str) -> None:
         self.viewmodel.select_topic(topic_id)
         self._render_results()
 
-    def _on_search_key(self, _event):
+    def _on_search_key(self, _event: Any) -> None:
         self.viewmodel.search(self.search_entry.get())
         self._render_results()
 
     # ------------------------------------------------------------------ actions
 
-    def _show_shortcuts(self):
+    def _show_shortcuts(self) -> None:
         self.topic_body.configure(state="normal")
         self.topic_body.delete("1.0", "end")
         self.topic_body.insert("end", "Keyboard Shortcuts\n\n")
@@ -118,12 +120,12 @@ class HelpPage(ctk.CTkFrame):
             self.topic_body.insert("end", f"{keys:<16} {desc}\n")
         self.topic_body.configure(state="disabled")
 
-    def _run_diagnostics(self):
+    def _run_diagnostics(self) -> None:
         info = self.viewmodel.run_diagnostics()
         lines = [f"{k}: {v}" for k, v in info.items()]
         show_info("Diagnostics\n\n" + "\n".join(lines))
 
-    def _check_updates(self):
+    def _check_updates(self) -> None:
         # Offline-safe: reports installed version; remote check lands with
         # update_service when a release channel is configured.
         from genestudio import __version__
@@ -134,6 +136,6 @@ class HelpPage(ctk.CTkFrame):
 
     # ------------------------------------------------------------------ VM
 
-    def _on_viewmodel_update(self, key: str, value):
+    def _on_viewmodel_update(self, key: str, value: Any) -> None:
         if key in {"help_results", "selected_topic"}:
             self._render_results()

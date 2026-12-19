@@ -17,7 +17,7 @@ T = TypeVar("T")
 class TextHistory(Generic[T]):
     """Undo/redo stack over caller-supplied snapshots."""
 
-    def __init__(self, max_states: int = 50):
+    def __init__(self, max_states: int = 50) -> None:
         self._max = max_states
         self._undo: list[T] = []
         self._redo: list[T] = []

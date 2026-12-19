@@ -14,8 +14,8 @@ class DataTable(ctk.CTkFrame):
     selection and double-click callbacks receive positional row indices.
     """
     
-    def __init__(self, parent, columns: list[Any], column_widths: list[int] | None = None,
-                 show_scrollbar: bool = True, **kwargs):
+    def __init__(self, parent: Any, columns: list[Any], column_widths: list[int] | None = None,
+                 show_scrollbar: bool = True, **kwargs: Any) -> None:
         super().__init__(parent, **kwargs)
         
         self._row_data: dict[str, dict[str, Any]] = {}
@@ -56,20 +56,20 @@ class DataTable(ctk.CTkFrame):
         self.tree.bind("<<TreeviewSelect>>", self._on_tree_select)
         self.tree.bind("<Double-1>", self._on_tree_double_click)
         
-    def add_row(self, values: list[Any], data: dict[str, Any] | None = None):
+    def add_row(self, values: list[Any], data: dict[str, Any] | None = None) -> Any:
         """Add a row to the table. ``data`` is retrievable via get_row_data."""
         item = self.tree.insert("", "end", values=values)
         if data is not None:
             self._row_data[item] = data
         return item
         
-    def clear(self):
+    def clear(self) -> None:
         """Clear all rows."""
         for item in self.tree.get_children():
             self.tree.delete(item)
         self._row_data.clear()
 
-    def clear_rows(self):
+    def clear_rows(self) -> None:
         """Alias for clear() used by page controllers."""
         self.clear()
 
@@ -91,21 +91,21 @@ class DataTable(ctk.CTkFrame):
 
     # -- events --------------------------------------------------------------
 
-    def bind_selection_change(self, callback) -> None:
+    def bind_selection_change(self, callback: Any) -> None:
         """Register callback invoked with a list of selected row indices."""
         self._selection_callbacks.append(callback)
 
-    def bind_double_click(self, callback) -> None:
+    def bind_double_click(self, callback: Any) -> None:
         """Register callback invoked with the double-clicked row index."""
         self._double_click_callbacks.append(callback)
 
-    def _on_tree_select(self, event=None):
+    def _on_tree_select(self, event: Any = None) -> None:
         indices = [self._item_index(i) for i in self.tree.selection()]
         indices = [i for i in indices if i >= 0]
         for cb in self._selection_callbacks:
             cb(indices)
 
-    def _on_tree_double_click(self, event):
+    def _on_tree_double_click(self, event: Any) -> None:
         item = self.tree.identify_row(event.y)
         if not item:
             return

@@ -20,7 +20,7 @@ from genestudio.ui.viewmodels.report_viewmodel import ReportViewModel
 class ReportsPage(ctk.CTkFrame):
     """Reports generation and management page."""
 
-    def __init__(self, parent):
+    def __init__(self, parent: Any) -> None:
         super().__init__(parent, fg_color="transparent")
         self.viewmodel = ReportViewModel()
         self.viewmodel.add_observer(self._on_viewmodel_update)
@@ -33,7 +33,7 @@ class ReportsPage(ctk.CTkFrame):
 
     # ------------------------------------------------------------------ UI
 
-    def _create_header(self):
+    def _create_header(self) -> None:
         header = ctk.CTkFrame(self, fg_color="transparent")
         header.pack(fill="x", padx=20, pady=20)
 
@@ -57,7 +57,7 @@ class ReportsPage(ctk.CTkFrame):
         PrimaryButton(header, text="🔄 Refresh", width=110,
                       command=self.viewmodel.refresh_reports).pack(side="right", padx=5)
 
-    def _create_templates(self):
+    def _create_templates(self) -> None:
         templates_frame = ctk.CTkFrame(self)
         templates_frame.pack(fill="x", padx=20, pady=(0, 20))
 
@@ -91,7 +91,7 @@ class ReportsPage(ctk.CTkFrame):
             "custom": "Build your own report",
         }.get(key, "")
 
-    def _create_reports_table(self):
+    def _create_reports_table(self) -> None:
         frame = ctk.CTkFrame(self)
         frame.pack(fill="both", expand=True, padx=20, pady=(0, 20))
 
@@ -107,7 +107,7 @@ class ReportsPage(ctk.CTkFrame):
 
     # ------------------------------------------------------------------ data
 
-    def _refresh_table(self):
+    def _refresh_table(self) -> None:
         with contextlib.suppress(Exception):
             self.table.clear()
         self._report_rows = {}
@@ -120,7 +120,7 @@ class ReportsPage(ctk.CTkFrame):
                 row.get("status", ""),
             ])
 
-    def _selected_report_id(self):
+    def _selected_report_id(self) -> Any:
         """Resolve the selected tree row to its report id."""
         selection = self.table.tree.selection()
         reports = self.viewmodel.get_state("reports", [])
@@ -133,14 +133,14 @@ class ReportsPage(ctk.CTkFrame):
                 return None
         return reports[0]["id"] if reports else None
 
-    def _generate(self, template_key: str):
+    def _generate(self, template_key: str) -> None:
         result = self.viewmodel.generate(template_key)
         if result:
             show_success(f"Report generated: {result['title']}")
         else:
             show_error("Report generation failed")
 
-    def _open_selected(self):
+    def _open_selected(self) -> None:
         rid = self._selected_report_id()
         if rid is None:
             show_error("No reports available")
@@ -148,7 +148,7 @@ class ReportsPage(ctk.CTkFrame):
         if not self.viewmodel.open_report(rid):
             show_error("Could not open report file")
 
-    def _delete_selected(self):
+    def _delete_selected(self) -> None:
         rid = self._selected_report_id()
         if rid is None:
             show_error("No reports available")
@@ -160,7 +160,7 @@ class ReportsPage(ctk.CTkFrame):
 
     # ------------------------------------------------------------------ VM
 
-    def _on_viewmodel_update(self, key: str, value):
+    def _on_viewmodel_update(self, key: str, value: Any) -> None:
         if key == "reports":
             self._refresh_table()
         elif key == "error":

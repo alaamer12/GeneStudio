@@ -21,9 +21,9 @@ class ToastType(Enum):
 class Toast(ctk.CTkFrame):
     """Individual toast notification."""
     
-    def __init__(self, parent, message: str, toast_type: ToastType, 
+    def __init__(self, parent: Any, message: str, toast_type: ToastType, 
                  duration: int | None = None, on_close: Callable[..., Any] | None = None,
-                 width: int = 320, height: int = 80):
+                 width: int = 320, height: int = 80) -> None:
         super().__init__(parent, corner_radius=8, width=width, height=height)
         
         self.message = message
@@ -47,7 +47,7 @@ class Toast(ctk.CTkFrame):
         self.current_x = 300  # Start off-screen
         self.animate_in()
     
-    def _configure_appearance(self):
+    def _configure_appearance(self) -> None:
         """Configure toast appearance using theme manager."""
         theme = get_theme_manager()
         
@@ -70,7 +70,7 @@ class Toast(ctk.CTkFrame):
             corner_radius=self.toast_config['border_radius']
         )
     
-    def _create_content(self):
+    def _create_content(self) -> None:
         """Create toast content using theme manager."""
         # Configure grid
         self.grid_columnconfigure(1, weight=1)
@@ -133,7 +133,7 @@ class Toast(ctk.CTkFrame):
         theme = get_theme_manager()
         theme.add_observer(self._update_fonts)
     
-    def _update_fonts(self):
+    def _update_fonts(self) -> None:
         """Update fonts when theme changes."""
         try:
             # Get updated toast configuration
@@ -161,7 +161,7 @@ class Toast(ctk.CTkFrame):
         except Exception as e:
             print(f"Error updating toast fonts: {e}")
     
-    def destroy(self):
+    def destroy(self) -> None:
         """Clean up theme observer when toast is destroyed."""
         try:
             theme = get_theme_manager()
@@ -170,21 +170,21 @@ class Toast(ctk.CTkFrame):
             pass
         super().destroy()
     
-    def _on_enter(self, event):
+    def _on_enter(self, event: Any) -> None:
         """Handle mouse enter."""
         self.configure(border_color=("gray60", "gray50"))
         # Pause auto-dismiss on hover
         if self.auto_dismiss_timer:
             self.pause_auto_dismiss()
     
-    def _on_leave(self, event):
+    def _on_leave(self, event: Any) -> None:
         """Handle mouse leave."""
         self.configure(border_color=("gray70", "gray40"))
         # Resume auto-dismiss after hover
         if self.duration and self.duration > 0:
             self.start_auto_dismiss()
     
-    def start_auto_dismiss(self):
+    def start_auto_dismiss(self) -> None:
         """Start auto-dismiss timer."""
         if self.auto_dismiss_timer:
             self.auto_dismiss_timer.cancel()
@@ -192,15 +192,15 @@ class Toast(ctk.CTkFrame):
         self.auto_dismiss_timer = threading.Timer((self.duration or 0) / 1000.0, self.close)
         self.auto_dismiss_timer.start()
     
-    def pause_auto_dismiss(self):
+    def pause_auto_dismiss(self) -> None:
         """Pause auto-dismiss timer."""
         if self.auto_dismiss_timer:
             self.auto_dismiss_timer.cancel()
             self.auto_dismiss_timer = None
     
-    def animate_in(self):
+    def animate_in(self) -> None:
         """Animate toast sliding in from right with smooth easing."""
-        def animate():
+        def animate() -> None:
             steps = 15
             duration_ms = 200
             step_delay = duration_ms // steps
@@ -216,9 +216,9 @@ class Toast(ctk.CTkFrame):
         
         threading.Thread(target=animate, daemon=True).start()
     
-    def animate_out(self, callback: Callable[..., Any] | None = None):
+    def animate_out(self, callback: Callable[..., Any] | None = None) -> None:
         """Animate toast sliding out to right with smooth easing."""
-        def animate():
+        def animate() -> None:
             steps = 12
             duration_ms = 150
             step_delay = duration_ms // steps
@@ -241,7 +241,7 @@ class Toast(ctk.CTkFrame):
         
         threading.Thread(target=animate, daemon=True).start()
     
-    def close(self):
+    def close(self) -> None:
         """Close the toast with animation."""
         # Cancel auto-dismiss timer
         if self.auto_dismiss_timer:
@@ -250,7 +250,7 @@ class Toast(ctk.CTkFrame):
         # Animate out and then destroy
         self.animate_out(self._destroy_after_animation)
     
-    def _destroy_after_animation(self):
+    def _destroy_after_animation(self) -> None:
         """Destroy toast after animation completes."""
         if self.on_close:
             self.on_close(self)
@@ -263,19 +263,19 @@ class ToastManager:
     _instance = None
     _initialized = False
     
-    def __new__(cls):
+    def __new__(cls) -> Any:
         if cls._instance is None:
             cls._instance = super().__new__(cls)
         return cls._instance
     
-    def __init__(self):
+    def __init__(self) -> None:
         if not self._initialized:
             self.toasts: list[Toast] = []
             self.container: Any = None
             self.max_toasts = 5
             self._initialized = True
     
-    def set_container(self, container):
+    def set_container(self, container: Any) -> None:
         """Set the container for toast notifications."""
         self.container = container
     
@@ -319,7 +319,7 @@ class ToastManager:
         
         return toast
     
-    def _position_toast(self, toast: Toast):
+    def _position_toast(self, toast: Toast) -> None:
         """Position toast in the container (bottom-right corner)."""
         # Toast dimensions
         toast_height = 80
@@ -350,14 +350,14 @@ class ToastManager:
         toast.place(x=x, y=y)
         toast.target_x = x
     
-    def _on_toast_close(self, toast: Toast):
+    def _on_toast_close(self, toast: Toast) -> None:
         """Handle toast close event."""
         if toast in self.toasts:
             self.toasts.remove(toast)
             # Reposition remaining toasts
             self._reposition_toasts()
     
-    def _reposition_toasts(self):
+    def _reposition_toasts(self) -> None:
         """Reposition remaining toasts after one is closed."""
         toast_height = 80
         toast_width = 320
@@ -380,7 +380,7 @@ class ToastManager:
             # Animate to new position
             toast.place(x=x, y=y)
     
-    def clear_all(self):
+    def clear_all(self) -> None:
         """Clear all toast notifications."""
         for toast in self.toasts.copy():
             toast.close()
@@ -406,7 +406,7 @@ class ToastManager:
 _toast_manager = ToastManager()
 
 
-def set_toast_container(container):
+def set_toast_container(container: Any) -> None:
     """Set the container for toast notifications."""
     _toast_manager.set_container(container)
 
@@ -431,6 +431,6 @@ def show_warning(message: str) -> Toast:
     return _toast_manager.show_warning(message)
 
 
-def clear_all_toasts():
+def clear_all_toasts() -> None:
     """Clear all toast notifications."""
     _toast_manager.clear_all()

@@ -14,7 +14,7 @@ import psutil
 class ProgressTracker:
     """Tracks progress and estimates completion time for operations."""
     
-    def __init__(self, operation_name: str):
+    def __init__(self, operation_name: str) -> None:
         self.operation_name = operation_name
         self.start_time = time.time()
         self.progress = 0.0
@@ -24,7 +24,7 @@ class ProgressTracker:
         self.estimated_total_time: float | None = None
         self.estimated_completion_time: float | None = None
     
-    def update_progress(self, progress: float):
+    def update_progress(self, progress: float) -> None:
         """Update progress and calculate estimates."""
         if self.is_cancelled:
             return
@@ -43,7 +43,7 @@ class ProgressTracker:
         # Calculate estimates
         self._calculate_estimates()
     
-    def _calculate_estimates(self):
+    def _calculate_estimates(self) -> None:
         """Calculate estimated completion time based on progress history."""
         if self.progress <= 0.0:
             return
@@ -92,7 +92,7 @@ class ProgressTracker:
             minutes = int((eta_seconds % 3600) // 60)
             return f"{hours}h {minutes}m"
     
-    def cancel(self):
+    def cancel(self) -> None:
         """Mark operation as cancelled."""
         self.is_cancelled = True
 
@@ -100,13 +100,13 @@ class ProgressTracker:
 class ResourceMonitor:
     """Monitors system resources during operations."""
     
-    def __init__(self):
+    def __init__(self) -> None:
         self.process = psutil.Process()
         self.initial_memory = self.process.memory_info().rss
         self.peak_memory = self.initial_memory
         self.initial_cpu_percent = self.process.cpu_percent()
     
-    def update(self):
+    def update(self) -> None:
         """Update resource usage statistics."""
         current_memory = self.process.memory_info().rss
         self.peak_memory = max(self.peak_memory, current_memory)
@@ -143,7 +143,7 @@ class AsyncExecutor:
     _instance = None
     _lock = threading.Lock()
     
-    def __new__(cls):
+    def __new__(cls) -> Any:
         """Singleton pattern for async executor."""
         if cls._instance is None:
             with cls._lock:
@@ -151,7 +151,7 @@ class AsyncExecutor:
                     cls._instance = super().__new__(cls)
         return cls._instance
     
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize async executor."""
         if hasattr(self, '_initialized'):
             return
@@ -159,12 +159,12 @@ class AsyncExecutor:
         self._initialized = True
         self.executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="AsyncExecutor")
         self.logger = logging.getLogger(__name__)
-        self._active_tasks = {}
+        self._active_tasks: dict[int, dict[str, Any]] = {}
         self._task_counter = 0
         self._tasks_lock = threading.Lock()
-        self._progress_trackers = {}
-        self._resource_monitors = {}
-        self._cancellation_tokens = {}
+        self._progress_trackers: dict[str, Any] = {}
+        self._resource_monitors: dict[str, Any] = {}
+        self._cancellation_tokens: dict[str, Any] = {}
     
     @staticmethod
     def run_async(task: Callable[[], Any], 
@@ -183,7 +183,7 @@ class AsyncExecutor:
         Returns:
             Thread object
         """
-        def worker():
+        def worker() -> None:
             resource_monitor = ResourceMonitor()
             
             try:
@@ -233,7 +233,7 @@ class AsyncExecutor:
         resource_monitor = ResourceMonitor()
         cancellation_token = {'cancelled': False} if enable_cancellation else None
         
-        def enhanced_progress_callback(progress: float):
+        def enhanced_progress_callback(progress: float) -> None:
             if cancellation_token and cancellation_token['cancelled']:
                 progress_tracker.cancel()
                 return
@@ -255,7 +255,7 @@ class AsyncExecutor:
             # Progress callback contract is float 0.0-1.0
             progress_callback(progress)
         
-        def worker():
+        def worker() -> None:
             try:
                 # Check for cancellation before starting
                 if cancellation_token and cancellation_token['cancelled']:
@@ -331,7 +331,7 @@ class AsyncExecutor:
             }
         
         # Add completion callback to clean up
-        def cleanup_task(fut):
+        def cleanup_task(fut: Any) -> None:
             with self._tasks_lock:
                 self._active_tasks.pop(task_id, None)
         
@@ -387,10 +387,10 @@ class AsyncExecutor:
             
             return cancelled
     
-    def get_active_tasks(self) -> dict[str, Any]:
+    def get_active_tasks(self) -> dict[int, dict[str, Any]]:
         """Get information about active tasks."""
         with self._tasks_lock:
-            active_info = {}
+            active_info: dict[int, dict[str, Any]] = {}
             for task_id, task_info in self._active_tasks.items():
                 active_info[task_id] = {
                     'name': task_info['name'],
@@ -433,12 +433,12 @@ class AsyncExecutor:
             
             time.sleep(0.1)
     
-    def shutdown(self, wait: bool = True):
+    def shutdown(self, wait: bool = True) -> None:
         """Shutdown the executor."""
         self.logger.info("Shutting down AsyncExecutor")
         self.executor.shutdown(wait=wait)
     
-    def __del__(self):
+    def __del__(self) -> None:
         """Cleanup on destruction."""
         if hasattr(self, 'executor'):
             self.executor.shutdown(wait=False)

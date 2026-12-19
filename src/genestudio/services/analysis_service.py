@@ -22,7 +22,7 @@ from genestudio.types.brands import (
 class AnalysisService(BaseService[Analysis, AnalysisId]):
     """Service for analysis management and execution."""
     
-    def __init__(self, account_id: AccountId | None = None):
+    def __init__(self, account_id: AccountId | None = None) -> None:
         """Initialize analysis service."""
         repo = AnalysisRepository(account_id)
         super().__init__(repo)
@@ -138,28 +138,28 @@ class AnalysisService(BaseService[Analysis, AnalysisId]):
     
     def list_analyses(self, filters: dict[str, Any] | None = None) -> tuple[bool, list[Analysis] | str]:
         """List analyses with optional filters."""
-        def operation():
+        def operation() -> Any:
             return self.analysis_repository.list(filters)
         
         return self.execute_with_logging(operation, "list_analyses")
     
     def get_analyses_by_project(self, project_id: ProjectId) -> tuple[bool, list[Analysis] | str]:
         """Get all analyses for a project."""
-        def operation():
+        def operation() -> Any:
             return self.analysis_repository.get_by_project(project_id)
         
         return self.execute_with_logging(operation, "get_analyses_by_project")
     
     def get_analyses_by_sequence(self, sequence_id: SequenceId) -> tuple[bool, list[Analysis] | str]:
         """Get all analyses for a sequence."""
-        def operation():
+        def operation() -> Any:
             return self.analysis_repository.get_by_sequence(sequence_id)
         
         return self.execute_with_logging(operation, "get_analyses_by_sequence")
     
     def get_running_analyses(self) -> tuple[bool, list[Analysis] | str]:
         """Get all currently running analyses."""
-        def operation():
+        def operation() -> Any:
             return self.analysis_repository.get_running_analyses()
         
         return self.execute_with_logging(operation, "get_running_analyses")
@@ -187,7 +187,7 @@ class AnalysisService(BaseService[Analysis, AnalysisId]):
     
     def get_analysis_statistics(self, project_id: ProjectId | None = None) -> tuple[bool, dict[str, Any] | str]:
         """Get analysis statistics."""
-        def operation():
+        def operation() -> Any:
             return self.analysis_repository.get_analysis_statistics(project_id)
         
         return self.execute_with_logging(operation, "get_analysis_statistics")
@@ -255,7 +255,7 @@ class AnalysisService(BaseService[Analysis, AnalysisId]):
             }
         ]
     
-    def _execute_analysis_async(self, analysis: Analysis):
+    def _execute_analysis_async(self, analysis: Analysis) -> None:
         """Execute analysis asynchronously."""
         try:
             # Mark as running

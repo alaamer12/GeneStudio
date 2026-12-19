@@ -10,7 +10,7 @@ from genestudio.platform.platform_dirs import get_config_dir
 class WindowStateManager:
     """Manages window state persistence and restoration."""
     
-    def __init__(self, app_name: str = "GeneStudio"):
+    def __init__(self, app_name: str = "GeneStudio") -> None:
         self.app_name = app_name
         self.config_file = get_config_dir() / "window_state.json"
         self.default_state = {
@@ -211,7 +211,7 @@ class WindowStateManager:
     
     def setup_window_callbacks(self, window: tk.Tk) -> None:
         """Set up window event callbacks for automatic state saving."""
-        def on_configure(event):
+        def on_configure(event: Any) -> None:
             # Only save if the event is for the main window
             if event.widget == window:
                 # Debounce rapid configure events
@@ -221,7 +221,7 @@ class WindowStateManager:
                 setattr(window, '_configure_timer',  # noqa: B010 - dynamic attr on tk.Tk; direct assignment fails mypy attr-defined
                         window.after(500, lambda: self.save_window_state(window)))
         
-        def on_closing():
+        def on_closing() -> None:
             self.save_window_state(window)
             window.quit()
         
@@ -230,7 +230,7 @@ class WindowStateManager:
         window.protocol("WM_DELETE_WINDOW", on_closing)
         
         # Save state periodically
-        def periodic_save():
+        def periodic_save() -> None:
             self.save_window_state(window)
             window.after(30000, periodic_save)  # Save every 30 seconds
         

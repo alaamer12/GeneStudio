@@ -13,7 +13,7 @@ class AccountViewModel(BaseViewModel):
     """Exposes sign-in state and account actions to shell components."""
 
     def __init__(self, service: AccountService | None = None,
-                 session: SessionContext | None = None):
+                 session: SessionContext | None = None) -> None:
         super().__init__()
         self._service = service or AccountService()
         self._session = session or get_session()
@@ -23,7 +23,7 @@ class AccountViewModel(BaseViewModel):
 
     # -- state -----------------------------------------------------------------
 
-    def _initialize_state(self):
+    def _initialize_state(self) -> None:
         super()._initialize_state()
         self._state.update({
             "signed_in": False,

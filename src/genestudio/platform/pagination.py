@@ -26,17 +26,17 @@ class PageInfo:
 class PaginatedResult(Generic[T]):
     """Container for paginated results."""
     
-    def __init__(self, items: list[T], page_info: PageInfo):
+    def __init__(self, items: list[T], page_info: PageInfo) -> None:
         self.items = items
         self.page_info = page_info
     
     def __len__(self) -> int:
         return len(self.items)
     
-    def __iter__(self):
+    def __iter__(self) -> Any:
         return iter(self.items)
     
-    def __getitem__(self, index):
+    def __getitem__(self, index: Any) -> Any:
         return self.items[index]
 
 
@@ -47,7 +47,7 @@ class LazyLoader(Generic[T]):
                  data_loader: Callable[[int, int], list[T]],
                  total_count_loader: Callable[[], int],
                  page_size: int = 50,
-                 cache_size: int = 5):
+                 cache_size: int = 5) -> None:
         """
         Initialize lazy loader.
         
@@ -157,14 +157,14 @@ class LazyLoader(Generic[T]):
         
         return results
     
-    def invalidate_cache(self):
+    def invalidate_cache(self) -> None:
         """Clear the cache."""
         with self._lock:
             self._cache.clear()
             self._cache_order.clear()
             self._total_count = None
     
-    def preload_pages(self, page_numbers: list[int]):
+    def preload_pages(self, page_numbers: list[int]) -> None:
         """Preload specific pages into cache."""
         for page_num in page_numbers:
             try:
@@ -179,7 +179,7 @@ class LazyLoader(Generic[T]):
             self._total_count = total
         return self._total_count
     
-    def _add_to_cache(self, page_number: int, items: list[T]):
+    def _add_to_cache(self, page_number: int, items: list[T]) -> None:
         """Add page to cache with LRU eviction."""
         # Remove oldest pages if cache is full
         while len(self._cache) >= self.cache_size:
@@ -189,7 +189,7 @@ class LazyLoader(Generic[T]):
         self._cache[page_number] = items
         self._cache_order.append(page_number)
     
-    def _update_cache_order(self, page_number: int):
+    def _update_cache_order(self, page_number: int) -> None:
         """Update cache order for LRU."""
         if page_number in self._cache_order:
             self._cache_order.remove(page_number)
@@ -202,7 +202,7 @@ class VirtualScrollManager:
     def __init__(self, 
                  total_items: int,
                  visible_items: int = 20,
-                 buffer_items: int = 10):
+                 buffer_items: int = 10) -> None:
         """
         Initialize virtual scroll manager.
         
@@ -233,7 +233,7 @@ class VirtualScrollManager:
         
         return start_index, end_index + 1
     
-    def update_scroll_position(self, scroll_y: int):
+    def update_scroll_position(self, scroll_y: int) -> Any:
         """Update scroll position and return if visible range changed."""
         old_range = self.get_visible_range()
         max_scroll = max(self.get_total_height() - self.item_height, 0)
@@ -254,7 +254,7 @@ class VirtualScrollManager:
 class ChunkedProcessor:
     """Processes large datasets in chunks to avoid memory issues."""
     
-    def __init__(self, chunk_size: int = 1000):
+    def __init__(self, chunk_size: int = 1000) -> None:
         """
         Initialize chunked processor.
         
@@ -322,7 +322,7 @@ class ChunkedProcessor:
                       data_source: Callable[[int, int], list[T]],
                       processor: Callable[[T], Any],
                       total_count: int,
-                      progress_callback: Callable[[float], None] | None = None):
+                      progress_callback: Callable[[float], None] | None = None) -> Any:
         """
         Stream process items one by one (generator).
         
@@ -372,15 +372,15 @@ class ChunkedProcessor:
 class DebounceManager:
     """Manages debounced operations to prevent excessive calls."""
     
-    def __init__(self):
-        self._timers = {}
+    def __init__(self) -> None:
+        self._timers: dict[str, threading.Timer] = {}
         self._lock = threading.Lock()
     
     def debounce(self, 
                 key: str, 
                 func: Callable[..., Any], 
                 delay: float = 0.3,
-                *args, **kwargs):
+                *args: Any, **kwargs: Any) -> None:
         """
         Debounce a function call.
         
@@ -397,7 +397,7 @@ class DebounceManager:
 
             # Create new timer; the wrapper removes its own dict entry after
             # firing so _timers cannot grow without bound on distinct keys.
-            def _run(*a, **k):
+            def _run(*a: Any, **k: Any) -> None:
                 with self._lock:
                     if self._timers.get(key) is timer:
                         del self._timers[key]
@@ -407,14 +407,14 @@ class DebounceManager:
             self._timers[key] = timer
             timer.start()
     
-    def cancel(self, key: str):
+    def cancel(self, key: str) -> None:
         """Cancel a debounced operation."""
         with self._lock:
             if key in self._timers:
                 self._timers[key].cancel()
                 del self._timers[key]
     
-    def cancel_all(self):
+    def cancel_all(self) -> None:
         """Cancel all debounced operations."""
         with self._lock:
             for timer in self._timers.values():
@@ -426,11 +426,11 @@ class DebounceManager:
 _debounce_manager = DebounceManager()
 
 
-def debounce_call(key: str, func: Callable[..., Any], delay: float = 0.3, *args, **kwargs):
+def debounce_call(key: str, func: Callable[..., Any], delay: float = 0.3, *args: Any, **kwargs: Any) -> None:
     """Convenience function for debouncing calls."""
     _debounce_manager.debounce(key, func, delay, *args, **kwargs)
 
 
-def cancel_debounced_call(key: str):
+def cancel_debounced_call(key: str) -> None:
     """Cancel a specific debounced call."""
     _debounce_manager.cancel(key)

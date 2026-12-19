@@ -8,7 +8,7 @@ import customtkinter as ctk
 class PrimaryButton(ctk.CTkButton):
     """Primary action button with consistent styling."""
     
-    def __init__(self, parent, text: str, command=None, **kwargs):
+    def __init__(self, parent: Any, text: str, command: Any = None, **kwargs: Any) -> None:
         # Remove conflicting parameters from kwargs
         kwargs.pop('fg_color', None)
         kwargs.pop('hover_color', None)
@@ -25,7 +25,7 @@ class PrimaryButton(ctk.CTkButton):
 class SecondaryButton(ctk.CTkButton):
     """Secondary action button."""
     
-    def __init__(self, parent, text: str, command=None, **kwargs):
+    def __init__(self, parent: Any, text: str, command: Any = None, **kwargs: Any) -> None:
         # Remove fg_color from kwargs to avoid conflict
         kwargs.pop('fg_color', None)
         super().__init__(
@@ -42,7 +42,7 @@ class SecondaryButton(ctk.CTkButton):
 class DangerButton(ctk.CTkButton):
     """Danger/destructive action button."""
     
-    def __init__(self, parent, text: str, command=None, **kwargs):
+    def __init__(self, parent: Any, text: str, command: Any = None, **kwargs: Any) -> None:
         # Remove conflicting parameters from kwargs
         kwargs.pop('fg_color', None)
         kwargs.pop('hover_color', None)
@@ -59,7 +59,7 @@ class DangerButton(ctk.CTkButton):
 class IconButton(ctk.CTkButton):
     """Icon-only button."""
     
-    def __init__(self, parent, icon: str, command=None, **kwargs):
+    def __init__(self, parent: Any, icon: str, command: Any = None, **kwargs: Any) -> None:
         super().__init__(
             parent,
             text=icon,
@@ -73,7 +73,7 @@ class IconButton(ctk.CTkButton):
 class ButtonGroup(ctk.CTkFrame):
     """Group of related buttons."""
     
-    def __init__(self, parent, buttons: list[Any], **kwargs):
+    def __init__(self, parent: Any, buttons: list[Any], **kwargs: Any) -> None:
         super().__init__(parent, fg_color="transparent", **kwargs)
         
         for _i, btn_config in enumerate(buttons):

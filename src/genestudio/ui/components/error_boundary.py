@@ -13,8 +13,8 @@ from genestudio.ui.theme_manager import get_font
 class ErrorFallback(ctk.CTkFrame):
     """Fallback component displayed when an error occurs."""
     
-    def __init__(self, parent, error: Exception, on_retry: Callable[..., Any] | None = None, 
-                 context: str = "component", **kwargs):
+    def __init__(self, parent: Any, error: Exception, on_retry: Callable[..., Any] | None = None, 
+                 context: str = "component", **kwargs: Any) -> None:
         super().__init__(parent, **kwargs)
         
         self.error = error
@@ -27,7 +27,7 @@ class ErrorFallback(ctk.CTkFrame):
         # Create error display
         self._create_error_display()
     
-    def _create_error_display(self):
+    def _create_error_display(self) -> None:
         """Create the error display interface."""
         # Main container
         container = ctk.CTkFrame(self, fg_color="transparent")
@@ -87,7 +87,7 @@ class ErrorFallback(ctk.CTkFrame):
         )
         details_button.pack(side="left")
     
-    def _handle_retry(self):
+    def _handle_retry(self) -> None:
         """Handle retry button click."""
         if self.on_retry:
             try:
@@ -97,11 +97,11 @@ class ErrorFallback(ctk.CTkFrame):
                 self.error = e
                 self._update_error_display()
     
-    def _show_details(self):
+    def _show_details(self) -> None:
         """Show detailed error information in a dialog."""
         ErrorDetailsDialog(self, self.error, self.context)
     
-    def _update_error_display(self):
+    def _update_error_display(self) -> None:
         """Update error display with new error information."""
         # Clear current content
         for widget in self.winfo_children():
@@ -114,7 +114,7 @@ class ErrorFallback(ctk.CTkFrame):
 class ErrorDetailsDialog(ctk.CTkToplevel):
     """Dialog showing detailed error information."""
     
-    def __init__(self, parent, error: Exception, context: str):
+    def __init__(self, parent: Any, error: Exception, context: str) -> None:
         super().__init__(parent)
         
         self.error = error
@@ -133,7 +133,7 @@ class ErrorDetailsDialog(ctk.CTkToplevel):
         # Create content
         self._create_content()
     
-    def _center_dialog(self):
+    def _center_dialog(self) -> None:
         """Center dialog on parent."""
         self.update_idletasks()
         
@@ -153,7 +153,7 @@ class ErrorDetailsDialog(ctk.CTkToplevel):
         
         self.geometry(f"{dialog_width}x{dialog_height}+{x}+{y}")
     
-    def _create_content(self):
+    def _create_content(self) -> None:
         """Create dialog content."""
         # Main frame
         main_frame = ctk.CTkFrame(self, fg_color="transparent")
@@ -234,7 +234,7 @@ class ErrorDetailsDialog(ctk.CTkToplevel):
         )
         close_button.pack(side="right")
     
-    def _copy_to_clipboard(self):
+    def _copy_to_clipboard(self) -> None:
         """Copy error details to clipboard."""
         error_details = f"""Error in {self.context}
 Error Type: {type(self.error).__name__}
@@ -257,8 +257,8 @@ Stack Trace:
 class ErrorBoundary:
     """Error boundary that catches and handles component errors gracefully."""
     
-    def __init__(self, parent, content_func: Callable[..., Any], fallback_func: Callable[..., Any] | None = None,
-                 on_retry: Callable[..., Any] | None = None, context: str = "component"):
+    def __init__(self, parent: Any, content_func: Callable[..., Any], fallback_func: Callable[..., Any] | None = None,
+                 on_retry: Callable[..., Any] | None = None, context: str = "component") -> None:
         self.parent = parent
         self.content_func = content_func
         self.fallback_func = fallback_func or self._default_fallback
@@ -271,7 +271,7 @@ class ErrorBoundary:
         # Initial render
         self.render()
     
-    def render(self):
+    def render(self) -> None:
         """Render the content or fallback on error."""
         # Clear current widget
         if self.current_widget:
@@ -288,7 +288,7 @@ class ErrorBoundary:
             # Render fallback
             self.current_widget = self.fallback_func(e)
     
-    def _default_fallback(self, error: Exception):
+    def _default_fallback(self, error: Exception) -> Any:
         """Default fallback component."""
         return ErrorFallback(
             self.parent,
@@ -297,7 +297,7 @@ class ErrorBoundary:
             context=self.context
         )
     
-    def _handle_retry(self):
+    def _handle_retry(self) -> None:
         """Handle retry request."""
         if self.on_retry:
             try:
@@ -309,17 +309,17 @@ class ErrorBoundary:
         # Re-render regardless of retry function
         self.render()
     
-    def update_content(self, new_content_func: Callable[..., Any]):
+    def update_content(self, new_content_func: Callable[..., Any]) -> None:
         """Update the content function and re-render."""
         self.content_func = new_content_func
         self.render()
     
-    def get_widget(self):
+    def get_widget(self) -> Any:
         """Get the current widget (content or fallback)."""
         return self.current_widget
 
 
-def with_error_boundary(content_func: Callable[..., Any], parent, context: str = "component",
+def with_error_boundary(content_func: Callable[..., Any], parent: Any, context: str = "component",
                        on_retry: Callable[..., Any] | None = None) -> Any:
     """Decorator/wrapper function to wrap content with error boundary."""
     boundary = ErrorBoundary(

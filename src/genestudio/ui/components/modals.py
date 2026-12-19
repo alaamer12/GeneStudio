@@ -1,5 +1,7 @@
 """Modal dialog components."""
 
+from typing import Any
+
 import customtkinter as ctk
 
 from genestudio.ui.theme_manager import get_font
@@ -8,7 +10,7 @@ from genestudio.ui.theme_manager import get_font
 class Modal(ctk.CTkToplevel):
     """Base modal dialog."""
     
-    def __init__(self, parent, title: str, width: int = 400, height: int = 300):
+    def __init__(self, parent: Any, title: str, width: int = 400, height: int = 300) -> None:
         super().__init__(parent)
         
         self.title(title)
@@ -22,7 +24,7 @@ class Modal(ctk.CTkToplevel):
         self.content_frame = ctk.CTkFrame(self)
         self.content_frame.pack(fill="both", expand=True, padx=20, pady=20)
         
-    def close(self):
+    def close(self) -> None:
         """Close the modal."""
         self.grab_release()
         self.destroy()
@@ -31,7 +33,7 @@ class Modal(ctk.CTkToplevel):
 class ConfirmDialog(Modal):
     """Confirmation dialog."""
     
-    def __init__(self, parent, title: str, message: str, on_confirm=None):
+    def __init__(self, parent: Any, title: str, message: str, on_confirm: Any = None) -> None:
         super().__init__(parent, title, 400, 200)
         
         self.on_confirm = on_confirm
@@ -61,7 +63,7 @@ class ConfirmDialog(Modal):
             command=self._confirm
         ).pack(side="left", padx=5)
         
-    def _confirm(self):
+    def _confirm(self) -> None:
         """Handle confirmation."""
         if self.on_confirm:
             self.on_confirm()
@@ -71,7 +73,7 @@ class ConfirmDialog(Modal):
 class InputDialog(Modal):
     """Input dialog for getting user input."""
     
-    def __init__(self, parent, title: str, prompt: str, on_submit=None):
+    def __init__(self, parent: Any, title: str, prompt: str, on_submit: Any = None) -> None:
         super().__init__(parent, title, 400, 250)
         
         self.on_submit = on_submit
@@ -104,7 +106,7 @@ class InputDialog(Modal):
             command=self._submit
         ).pack(side="left", padx=5)
         
-    def _submit(self):
+    def _submit(self) -> None:
         """Handle submission."""
         if self.on_submit:
             self.on_submit(self.entry.get())
@@ -114,7 +116,7 @@ class InputDialog(Modal):
 class ProgressDialog(Modal):
     """Progress dialog with progress bar."""
     
-    def __init__(self, parent, title: str, message: str):
+    def __init__(self, parent: Any, title: str, message: str) -> None:
         super().__init__(parent, title, 400, 200)
         
         # Message
@@ -129,7 +131,7 @@ class ProgressDialog(Modal):
         self.progress.pack(pady=20)
         self.progress.set(0)
         
-    def update_progress(self, value: float):
+    def update_progress(self, value: float) -> None:
         """Update progress (0.0 to 1.0)."""
         self.progress.set(value)
         self.update()

@@ -12,7 +12,7 @@ from genestudio.ui.viewmodels.base_viewmodel import BaseViewModel
 class SearchViewModel(BaseViewModel):
     """ViewModel for search functionality with real-time updates and debouncing."""
     
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize search ViewModel."""
         super().__init__()
         self._account_id = get_session().account_id
@@ -27,7 +27,7 @@ class SearchViewModel(BaseViewModel):
         # Initialize search state
         self._initialize_search_state()
     
-    def _initialize_search_state(self):
+    def _initialize_search_state(self) -> None:
         """Initialize search-specific state."""
         self.update_state('search_query', '', notify=False)
         self.update_state('search_results', [], notify=False)
@@ -46,7 +46,7 @@ class SearchViewModel(BaseViewModel):
         self._load_search_history()
         self._load_search_stats()
     
-    def set_search_query(self, query: str, immediate: bool = False):
+    def set_search_query(self, query: str, immediate: bool = False) -> None:
         """Set search query with debounced execution."""
         self.update_state('search_query', query)
         self.update_state('search_error', None)
@@ -75,13 +75,13 @@ class SearchViewModel(BaseViewModel):
             self.update_state('results_count', 0)
             self.update_state('show_search_dropdown', False)
     
-    def perform_immediate_search(self, query: str | None = None):
+    def perform_immediate_search(self, query: str | None = None) -> None:
         """Perform immediate search without debouncing."""
         search_query = query or self.get_state('search_query', '')
         if search_query.strip():
             self._perform_search(search_query)
     
-    def set_search_category(self, category: str):
+    def set_search_category(self, category: str) -> None:
         """Set search category filter."""
         self.update_state('selected_category', category)
         
@@ -90,7 +90,7 @@ class SearchViewModel(BaseViewModel):
         if query.strip():
             self.perform_immediate_search(query)
     
-    def set_search_filters(self, filters: dict[str, Any]):
+    def set_search_filters(self, filters: dict[str, Any]) -> None:
         """Set advanced search filters."""
         self.update_state('search_filters', filters)
         
@@ -99,12 +99,12 @@ class SearchViewModel(BaseViewModel):
         if query.strip():
             self.perform_immediate_search(query)
     
-    def toggle_advanced_search(self):
+    def toggle_advanced_search(self) -> None:
         """Toggle advanced search panel."""
         current = self.get_state('show_advanced_search', False)
         self.update_state('show_advanced_search', not current)
     
-    def clear_search(self):
+    def clear_search(self) -> None:
         """Clear search query and results."""
         self.update_state('search_query', '')
         self.update_state('search_results', [])
@@ -117,7 +117,7 @@ class SearchViewModel(BaseViewModel):
         if self._search_timer:
             self._search_timer.cancel()
     
-    def select_suggestion(self, suggestion: str):
+    def select_suggestion(self, suggestion: str) -> None:
         """Select a search suggestion."""
         self.update_state('search_query', suggestion)
         self.update_state('show_search_dropdown', False)
@@ -153,12 +153,12 @@ class SearchViewModel(BaseViewModel):
         
         return navigation_info
     
-    def clear_search_history(self):
+    def clear_search_history(self) -> Any:
         """Clear search history."""
-        def clear_operation():
+        def clear_operation() -> Any:
             return self.search_service.clear_search_history()
         
-        def on_success(result):
+        def on_success(result: Any) -> None:
             self.update_state('search_history', [])
             try:
                 from genestudio.ui.components.toast_notifications import show_success
@@ -166,7 +166,7 @@ class SearchViewModel(BaseViewModel):
             except ImportError:
                 pass
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             try:
                 from genestudio.ui.components.toast_notifications import show_error
                 show_error(f"Failed to clear search history: {error}")
@@ -175,12 +175,12 @@ class SearchViewModel(BaseViewModel):
         
         self.execute_async_operation("clear_search_history", clear_operation, on_success, on_error)
     
-    def rebuild_search_index(self):
+    def rebuild_search_index(self) -> Any:
         """Rebuild search indices."""
-        def rebuild_operation():
+        def rebuild_operation() -> Any:
             return self.search_service.rebuild_indices()
         
-        def on_success(result):
+        def on_success(result: Any) -> None:
             success, stats = result
             if success:
                 self._load_search_stats()
@@ -191,7 +191,7 @@ class SearchViewModel(BaseViewModel):
                 except ImportError:
                     pass
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             try:
                 from genestudio.ui.components.toast_notifications import show_error
                 show_error(f"Failed to rebuild search index: {error}")
@@ -222,18 +222,18 @@ class SearchViewModel(BaseViewModel):
             'selected_category': self.get_state('selected_category', 'all')
         }
     
-    def show_search_dropdown(self, show: bool = True):
+    def show_search_dropdown(self, show: bool = True) -> None:
         """Show or hide search dropdown."""
         self.update_state('show_search_dropdown', show)
     
-    def _perform_search(self, query: str):
+    def _perform_search(self, query: str) -> Any:
         """Perform the actual search operation."""
         if not query.strip():
             return
         
         self.log_action("perform_search", {'query': query})
         
-        def search_operation():
+        def search_operation() -> Any:
             category = self.get_state('selected_category', 'all')
             filters = self.get_state('search_filters', {})
             
@@ -249,7 +249,7 @@ class SearchViewModel(BaseViewModel):
             
             return self.search_service.search(query, data_types, filters)
         
-        def on_success(result):
+        def on_success(result: Any) -> None:
             success, results = result
             if success:
                 self.update_state('search_results', results)
@@ -263,7 +263,7 @@ class SearchViewModel(BaseViewModel):
             
             self.update_state('is_searching', False)
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             self.update_state('search_error', str(error))
             self.update_state('search_results', [])
             self.update_state('results_count', 0)
@@ -276,51 +276,51 @@ class SearchViewModel(BaseViewModel):
         # Execute search
         self.execute_async_operation("search", search_operation, on_success, on_error)
     
-    def _get_suggestions(self, query: str):
+    def _get_suggestions(self, query: str) -> Any:
         """Get search suggestions for autocomplete."""
         if len(query) < 2:  # Only suggest for queries with 2+ characters
             self.update_state('search_suggestions', [])
             return
         
-        def suggestions_operation():
+        def suggestions_operation() -> Any:
             return self.search_service.get_search_suggestions(query)
         
-        def on_success(result):
+        def on_success(result: Any) -> None:
             success, suggestions = result
             if success:
                 self.update_state('search_suggestions', suggestions)
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             self.update_state('search_suggestions', [])
         
         self.execute_async_operation("get_suggestions", suggestions_operation, on_success, on_error)
     
-    def _load_search_history(self):
+    def _load_search_history(self) -> Any:
         """Load search history."""
-        def history_operation():
+        def history_operation() -> Any:
             return self.search_service.get_search_history()
         
-        def on_success(result):
+        def on_success(result: Any) -> None:
             success, history = result
             if success:
                 self.update_state('search_history', history)
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             self.update_state('search_history', [])
         
         self.execute_async_operation("load_search_history", history_operation, on_success, on_error)
     
-    def _load_search_stats(self):
+    def _load_search_stats(self) -> Any:
         """Load search statistics."""
-        def stats_operation():
+        def stats_operation() -> Any:
             return self.search_service.get_search_stats()
         
-        def on_success(result):
+        def on_success(result: Any) -> None:
             success, stats = result
             if success:
                 self.update_state('search_stats', stats)
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             self.update_state('search_stats', {})
         
         self.execute_async_operation("load_search_stats", stats_operation, on_success, on_error)

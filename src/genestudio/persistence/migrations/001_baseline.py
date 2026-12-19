@@ -7,13 +7,15 @@ existence guards).
 
 from __future__ import annotations
 
+from typing import Any
 
-def _column_exists(conn, table: str, column: str) -> bool:
+
+def _column_exists(conn: Any, table: str, column: str) -> bool:
     rows = conn.execute(f"PRAGMA table_info({table})").fetchall()
     return any(row[1] == column for row in rows)
 
 
-def _table_exists(conn, table: str) -> bool:
+def _table_exists(conn: Any, table: str) -> bool:
     rows = conn.execute(
         "SELECT table_name FROM information_schema.tables WHERE table_name = ?",
         (table,),
@@ -21,7 +23,7 @@ def _table_exists(conn, table: str) -> bool:
     return bool(rows)
 
 
-def upgrade(conn) -> None:
+def upgrade(conn: Any) -> None:
     # -- Core domain tables (moved from DatabaseManager.initialize_schema) --
     conn.execute("""
         CREATE TABLE IF NOT EXISTS projects (

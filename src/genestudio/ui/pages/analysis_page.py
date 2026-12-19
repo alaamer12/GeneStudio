@@ -28,7 +28,7 @@ from genestudio.ui.viewmodels.analysis_viewmodel import AnalysisViewModel
 class AnalysisPage(ctk.CTkFrame):
     """Analysis tools page with real parameter configuration and execution."""
     
-    def __init__(self, parent):
+    def __init__(self, parent: Any) -> None:
         super().__init__(parent, fg_color="transparent")
         
         # Initialize ViewModel
@@ -36,7 +36,7 @@ class AnalysisPage(ctk.CTkFrame):
         self.viewmodel.add_observer(self._on_state_changed)
 
         # Created later by _create_results_area; observers can fire before then
-        self.progress_bar = None
+        self.progress_bar: LinearProgress | None = None
         
         # Configure grid
         self.grid_columnconfigure(1, weight=1)
@@ -49,7 +49,7 @@ class AnalysisPage(ctk.CTkFrame):
         # Load initial data
         self.after(100, self._initialize_analysis)
     
-    def _create_sidebar(self):
+    def _create_sidebar(self) -> None:
         """Create analysis types sidebar."""
         self.sidebar = ctk.CTkFrame(self, width=220)
         self.sidebar.grid(row=0, column=0, sticky="nsew", padx=(10, 5), pady=10)
@@ -87,7 +87,7 @@ class AnalysisPage(ctk.CTkFrame):
         # Initially show loading
         self._show_sidebar_loading()
     
-    def _create_main_area(self):
+    def _create_main_area(self) -> None:
         """Create main analysis configuration and results area."""
         self.main_area = ctk.CTkFrame(self)
         self.main_area.grid(row=0, column=1, sticky="nsew", padx=(5, 10), pady=10)
@@ -95,7 +95,7 @@ class AnalysisPage(ctk.CTkFrame):
         # Initially show empty state
         self._show_empty_analysis_state()
     
-    def _show_sidebar_loading(self):
+    def _show_sidebar_loading(self) -> None:
         """Show loading state in sidebar."""
         for widget in self.analysis_buttons_frame.winfo_children():
             widget.destroy()
@@ -105,7 +105,7 @@ class AnalysisPage(ctk.CTkFrame):
             skeleton = SkeletonText(self.analysis_buttons_frame, lines=1, width=180)
             skeleton.pack(fill="x", pady=2)
     
-    def _show_empty_analysis_state(self):
+    def _show_empty_analysis_state(self) -> None:
         """Show empty state when no analysis is selected."""
         # Clear main area
         for widget in self.main_area.winfo_children():
@@ -118,14 +118,14 @@ class AnalysisPage(ctk.CTkFrame):
             on_view_templates=self._handle_view_templates
         ).pack(fill="both", expand=True)
     
-    def _initialize_analysis(self):
+    def _initialize_analysis(self) -> None:
         """Initialize analysis page with available types."""
         # This would typically load available analysis types
         # For now, we'll use the types from ViewModel
         analysis_types = self.viewmodel.get_state('analysis_types', [])
         self._update_analysis_types(analysis_types)
     
-    def _on_state_changed(self, key: str | None, value: Any):
+    def _on_state_changed(self, key: str | None, value: Any) -> None:
         """Handle ViewModel state changes."""
         if key == 'analysis_types':
             self._update_analysis_types(value)
@@ -147,7 +147,7 @@ class AnalysisPage(ctk.CTkFrame):
                 value.name if value else "No project loaded"
             )
     
-    def _update_analysis_types(self, analysis_types: list[dict[str, Any]]):
+    def _update_analysis_types(self, analysis_types: list[dict[str, Any]]) -> None:
         """Update sidebar with available analysis types."""
         # Clear current buttons
         for widget in self.analysis_buttons_frame.winfo_children():
@@ -206,11 +206,11 @@ class AnalysisPage(ctk.CTkFrame):
             tooltip_text = analysis_tooltips.get(analysis_id, analysis_type.get('description', 'Click to select this analysis type'))
             create_tooltip(button, tooltip_text)
     
-    def _select_analysis_type(self, analysis_type: dict[str, Any]):
+    def _select_analysis_type(self, analysis_type: dict[str, Any]) -> None:
         """Select an analysis type."""
         self.viewmodel.select_analysis_type(analysis_type['id'])
     
-    def _update_selected_analysis(self, analysis_type: dict[str, Any] | None):
+    def _update_selected_analysis(self, analysis_type: dict[str, Any] | None) -> None:
         """Update main area with selected analysis configuration."""
         if analysis_type is None:
             self._show_empty_analysis_state()
@@ -223,7 +223,7 @@ class AnalysisPage(ctk.CTkFrame):
         # Create analysis configuration interface
         self._create_analysis_interface(analysis_type)
     
-    def _create_analysis_interface(self, analysis_type: dict[str, Any]):
+    def _create_analysis_interface(self, analysis_type: dict[str, Any]) -> None:
         """Create interface for configuring and running analysis."""
         # Header
         header_frame = ctk.CTkFrame(self.main_area, fg_color="transparent")
@@ -274,7 +274,7 @@ class AnalysisPage(ctk.CTkFrame):
         # Results area
         self._create_results_area()
     
-    def _create_sequence_selection(self):
+    def _create_sequence_selection(self) -> None:
         """Create sequence selection interface."""
         seq_frame = ctk.CTkFrame(self.main_area)
         seq_frame.pack(fill="x", padx=20, pady=(0, 20))
@@ -336,7 +336,7 @@ class AnalysisPage(ctk.CTkFrame):
                     f"Click to include this sequence in the analysis."
                 )
     
-    def _create_parameter_configuration(self, analysis_type: dict[str, Any]):
+    def _create_parameter_configuration(self, analysis_type: dict[str, Any]) -> None:
         """Create parameter configuration interface."""
         params_frame = ctk.CTkFrame(self.main_area)
         params_frame.pack(fill="x", padx=20, pady=(0, 20))
@@ -376,7 +376,7 @@ class AnalysisPage(ctk.CTkFrame):
         for param in parameters:
             self._create_parameter_widget(params_frame, param)
     
-    def _create_parameter_widget(self, parent, param: dict[str, Any]):
+    def _create_parameter_widget(self, parent: Any, param: dict[str, Any]) -> None:
         """Create a widget for a single parameter."""
         param_frame = ctk.CTkFrame(parent, fg_color="transparent")
         param_frame.pack(fill="x", padx=20, pady=5)
@@ -499,7 +499,7 @@ class AnalysisPage(ctk.CTkFrame):
             )
             desc_label.pack(anchor="w", pady=(0, 5))
     
-    def _create_results_area(self):
+    def _create_results_area(self) -> None:
         """Create results display area."""
         self.results_frame = ctk.CTkFrame(self.main_area)
         self.results_frame.pack(fill="both", expand=True, padx=20, pady=(0, 20))
@@ -565,7 +565,7 @@ class AnalysisPage(ctk.CTkFrame):
         # Initial message
         self._update_results_text("Results will appear here after running analysis...")
     
-    def _toggle_sequence_selection(self, sequence):
+    def _toggle_sequence_selection(self, sequence: Any) -> None:
         """Toggle sequence selection."""
         selected_sequences = self.viewmodel.get_state('selected_sequences', [])
         
@@ -578,13 +578,13 @@ class AnalysisPage(ctk.CTkFrame):
         
         self.viewmodel.update_state('selected_sequences', selected_sequences)
     
-    def _update_parameter(self, param_name: str, value: Any):
+    def _update_parameter(self, param_name: str, value: Any) -> None:
         """Update parameter value in ViewModel."""
         current_params = self.viewmodel.get_state('analysis_parameters', {})
         current_params[param_name] = value
         self.viewmodel.update_state('analysis_parameters', current_params)
     
-    def _update_parameter_display(self):
+    def _update_parameter_display(self) -> None:
         """Update parameter widgets with current values."""
         parameters = self.viewmodel.get_state('analysis_parameters', {})
         
@@ -606,7 +606,7 @@ class AnalysisPage(ctk.CTkFrame):
                 elif isinstance(widget, ctk.CTkOptionMenu):
                     widget.set(str(value))
     
-    def _update_parameter_errors(self, errors: dict[str, str]):
+    def _update_parameter_errors(self, errors: dict[str, str]) -> None:
         """Update parameter error display."""
         # This would highlight parameters with errors
         # For now, we'll just show error messages
@@ -617,7 +617,7 @@ class AnalysisPage(ctk.CTkFrame):
             
             show_error("Parameter errors:\n" + "\n".join(error_messages))
     
-    def _update_running_analyses(self, running_analyses: list[Any]):
+    def _update_running_analyses(self, running_analyses: list[Any]) -> None:
         """Update display of running analyses."""
         progress_bar = self.progress_bar
         if progress_bar is None:
@@ -639,7 +639,7 @@ class AnalysisPage(ctk.CTkFrame):
             if hasattr(self, 'run_button'):
                 self.run_button.configure(text="▶️ Run Analysis", state="normal")
     
-    def _update_results_display(self, results: dict[str, Any] | None):
+    def _update_results_display(self, results: dict[str, Any] | None) -> None:
         """Update results display."""
         if results is None:
             self._update_results_text("Results will appear here after running analysis...")
@@ -648,7 +648,7 @@ class AnalysisPage(ctk.CTkFrame):
             formatted_results = self._format_results(results)
             self._update_results_text(formatted_results)
     
-    def _update_results_text(self, text: str):
+    def _update_results_text(self, text: str) -> None:
         """Update results text widget."""
         self.results_text.configure(state="normal")
         self.results_text.delete("1.0", "end")
@@ -676,7 +676,7 @@ class AnalysisPage(ctk.CTkFrame):
         
         return formatted
     
-    def _update_loading_state(self, loading: bool):
+    def _update_loading_state(self, loading: bool) -> None:
         """Update loading state display."""
         progress_bar = self.progress_bar
         if progress_bar is None:
@@ -689,13 +689,13 @@ class AnalysisPage(ctk.CTkFrame):
             progress_bar.stop_indeterminate()
     
     # Event handlers
-    def _handle_select_first_analysis(self):
+    def _handle_select_first_analysis(self) -> None:
         """Handle selecting the first available analysis type."""
         analysis_types = self.viewmodel.get_state('analysis_types', [])
         if analysis_types:
             self._select_analysis_type(analysis_types[0])
     
-    def _handle_view_templates(self):
+    def _handle_view_templates(self) -> None:
         """Show analysis template presets and apply the chosen one."""
         templates = self.viewmodel.list_templates()
         if not templates:
@@ -730,7 +730,7 @@ class AnalysisPage(ctk.CTkFrame):
                 command=lambda t=tpl["id"], d=dialog: self._apply_template(t, d),
             ).pack(padx=12, pady=(4, 10), anchor="e")
     
-    def _handle_run_analysis(self):
+    def _handle_run_analysis(self) -> None:
         """Handle run analysis button click."""
         # Validate that sequences are selected
         selected_sequences = self.viewmodel.get_state('selected_sequences', [])
@@ -750,7 +750,7 @@ class AnalysisPage(ctk.CTkFrame):
                 parameters
             )
     
-    def _apply_template(self, template_id: str, dialog):
+    def _apply_template(self, template_id: str, dialog: Any) -> None:
         """Apply a template preset and close the picker."""
         if self.viewmodel.apply_template(template_id):
             show_success("Template applied")
@@ -758,7 +758,7 @@ class AnalysisPage(ctk.CTkFrame):
         else:
             show_error("Failed to apply template")
 
-    def set_current_project(self, project_id: int):
+    def set_current_project(self, project_id: int) -> None:
         """Set the current project for analysis operations."""
         self.viewmodel.set_current_project(project_id)
     
@@ -767,12 +767,12 @@ class AnalysisPage(ctk.CTkFrame):
         if context.get("project_id"):
             self.viewmodel.set_current_project(context["project_id"])
 
-    def cleanup(self):
+    def cleanup(self) -> None:
         """Cleanup resources when page is destroyed."""
         if hasattr(self, 'viewmodel'):
             self.viewmodel.cleanup()
     
-    def __del__(self):
+    def __del__(self) -> None:
         """Destructor to ensure cleanup."""
         with contextlib.suppress(Exception):
             self.cleanup()

@@ -37,7 +37,7 @@ _HISTORY_DEBOUNCE_S = 0.8
 class WorkspacePage(ctk.CTkFrame):
     """Workspace with real sequence editor and file management."""
     
-    def __init__(self, parent):
+    def __init__(self, parent: Any) -> None:
         super().__init__(parent, fg_color="transparent")
         
         # Initialize ViewModel
@@ -59,7 +59,7 @@ class WorkspacePage(ctk.CTkFrame):
         # Load initial data
         self.after(100, self._initialize_workspace)
     
-    def _create_toolbar(self):
+    def _create_toolbar(self) -> None:
         """Create toolbar with file operations."""
         self.toolbar = ctk.CTkFrame(self, height=50)
         self.toolbar.grid(row=0, column=0, columnspan=2, sticky="ew", padx=10, pady=10)
@@ -211,7 +211,7 @@ class WorkspacePage(ctk.CTkFrame):
         )
         self.status_label.pack(side="right", padx=10)
     
-    def _create_main_content(self):
+    def _create_main_content(self) -> None:
         """Create main content area with file browser and editor."""
         # File browser sidebar
         self.file_browser = ctk.CTkFrame(self, width=250)
@@ -299,11 +299,11 @@ class WorkspacePage(ctk.CTkFrame):
         # Initially show empty state
         self._show_empty_state()
     
-    def _initialize_workspace(self):
+    def _initialize_workspace(self) -> None:
         """Initialize workspace with default file browser path."""
         self.viewmodel.browse_files()
     
-    def _on_state_changed(self, key: str | None, value: Any):
+    def _on_state_changed(self, key: str | None, value: Any) -> None:
         """Handle ViewModel state changes."""
         if key == 'file_browser_path':
             self._update_path_display(value)
@@ -328,7 +328,7 @@ class WorkspacePage(ctk.CTkFrame):
         elif key == 'show_save_dialog' and value:
             self._show_save_changes_dialog()
     
-    def _update_path_display(self, path: str):
+    def _update_path_display(self, path: str) -> None:
         """Update the current path display."""
         # Truncate long paths
         display_path = path
@@ -337,7 +337,7 @@ class WorkspacePage(ctk.CTkFrame):
         
         self.path_label.configure(text=display_path)
     
-    def _update_file_list(self, files: list[dict[str, Any]]):
+    def _update_file_list(self, files: list[dict[str, Any]]) -> None:
         """Update the file browser list."""
         # Clear current file list
         for widget in self.file_list_frame.winfo_children():
@@ -360,7 +360,7 @@ class WorkspacePage(ctk.CTkFrame):
         for file_info in files:
             self._create_file_item(file_scroll, file_info)
     
-    def _create_file_item(self, parent, file_info: dict[str, Any]):
+    def _create_file_item(self, parent: Any, file_info: dict[str, Any]) -> None:
         """Create a file item in the browser."""
         item_frame = ctk.CTkFrame(parent, height=30)
         item_frame.pack(fill="x", pady=1)
@@ -395,13 +395,13 @@ class WorkspacePage(ctk.CTkFrame):
         name_label.grid(row=0, column=1, padx=(0, 10), pady=5, sticky="ew")
         
         # Make clickable
-        def on_click(event, file_path=file_info['path'], file_type=file_info['type']):
+        def on_click(event: Any, file_path: Any = file_info['path'], file_type: Any = file_info['type']) -> None:
             if file_type == 'directory':
                 self.viewmodel.browse_files(file_path)
             else:
                 self.viewmodel.select_file(file_path)
         
-        def on_double_click(event, file_path=file_info['path'], file_type=file_info['type']):
+        def on_double_click(event: Any, file_path: Any = file_info['path'], file_type: Any = file_info['type']) -> None:
             if file_type == 'file' and file_info.get('is_fasta'):
                 self._handle_import_single_file(file_path)
         
@@ -432,7 +432,7 @@ class WorkspacePage(ctk.CTkFrame):
         if file_info['path'] in selected_files:
             item_frame.configure(fg_color=("#3b82f6", "#1e40af"))
     
-    def _update_editor_content(self):
+    def _update_editor_content(self) -> None:
         """Update editor with current sequence."""
         current_sequence = self.viewmodel.get_state('current_sequence')
         
@@ -441,7 +441,7 @@ class WorkspacePage(ctk.CTkFrame):
         else:
             self._show_editor()
     
-    def _show_empty_state(self):
+    def _show_empty_state(self) -> None:
         """Show empty state in editor area."""
         # Clear editor frame
         for widget in self.editor_frame.winfo_children():
@@ -454,7 +454,7 @@ class WorkspacePage(ctk.CTkFrame):
             on_create_file=self._handle_new_sequence
         ).pack(fill="both", expand=True)
     
-    def _show_editor(self):
+    def _show_editor(self) -> None:
         """Show sequence editor interface."""
         # Clear editor frame
         for widget in self.editor_frame.winfo_children():
@@ -469,7 +469,7 @@ class WorkspacePage(ctk.CTkFrame):
         # Properties panel
         self._create_properties_panel()
     
-    def _create_editor_header(self):
+    def _create_editor_header(self) -> None:
         """Create editor header with sequence info."""
         header_frame = ctk.CTkFrame(self.editor_frame, height=40)
         header_frame.pack(fill="x", padx=5, pady=5)
@@ -566,7 +566,7 @@ class WorkspacePage(ctk.CTkFrame):
                 "Enables text editing and validation features."
             )
     
-    def _create_editor_content(self):
+    def _create_editor_content(self) -> None:
         """Create main editor content area."""
         # Editor with sequence content
         is_editing = self.viewmodel.get_state('is_editing', False)
@@ -610,7 +610,7 @@ class WorkspacePage(ctk.CTkFrame):
                         "Click Edit button to modify this sequence."
             )
     
-    def _create_properties_panel(self):
+    def _create_properties_panel(self) -> None:
         """Create properties panel showing sequence stats."""
         props_frame = ctk.CTkFrame(self.editor_frame)
         props_frame.pack(fill="x", padx=5, pady=(0, 5))
@@ -658,19 +658,19 @@ class WorkspacePage(ctk.CTkFrame):
         else:
             create_tooltip(stats_label, "Sequence properties will appear here when a sequence is loaded")
     
-    def _on_header_changed(self, event):
+    def _on_header_changed(self, event: Any) -> None:
         """Handle header text changes."""
         if hasattr(self, 'header_entry'):
             new_header = self.header_entry.get()
             self.viewmodel.update_sequence_header(new_header)
     
-    def _on_content_changed(self, event):
+    def _on_content_changed(self, event: Any) -> None:
         """Handle sequence content changes."""
         new_content = self.editor.get("1.0", "end-1c")
         self._record_history()
         self.viewmodel.update_sequence_content(new_content)
     
-    def _update_sequence_display(self):
+    def _update_sequence_display(self) -> None:
         """Update sequence display when content changes."""
         if hasattr(self, 'editor'):
             sequence_content = self.viewmodel.get_state('sequence_content', '')
@@ -686,7 +686,7 @@ class WorkspacePage(ctk.CTkFrame):
                 if self.viewmodel.get_state('is_editing', False):
                     self.editor.bind("<KeyRelease>", self._on_content_changed)
     
-    def _update_header_display(self):
+    def _update_header_display(self) -> None:
         """Update header display when header changes."""
         if hasattr(self, 'header_entry'):
             sequence_header = self.viewmodel.get_state('sequence_header', '')
@@ -696,14 +696,14 @@ class WorkspacePage(ctk.CTkFrame):
                 self.header_entry.delete(0, "end")
                 self.header_entry.insert(0, sequence_header)
     
-    def _update_editor_mode(self, is_editing: bool):
+    def _update_editor_mode(self, is_editing: bool) -> None:
         """Update editor mode (editing vs viewing)."""
         # Recreate editor interface to reflect new mode
         current_sequence = self.viewmodel.get_state('current_sequence')
         if current_sequence:
             self._show_editor()
     
-    def _update_save_button_state(self, has_changes: bool):
+    def _update_save_button_state(self, has_changes: bool) -> None:
         """Update save button state based on unsaved changes."""
         if hasattr(self, 'save_button'):
             if has_changes:
@@ -711,14 +711,14 @@ class WorkspacePage(ctk.CTkFrame):
             else:
                 self.save_button.configure(text="💾 Save")
     
-    def _update_loading_state(self, loading: bool):
+    def _update_loading_state(self, loading: bool) -> None:
         """Update UI loading state."""
         if loading:
             self.status_label.configure(text="Loading...")
         else:
             self.status_label.configure(text="Ready")
     
-    def _show_save_changes_dialog(self):
+    def _show_save_changes_dialog(self) -> None:
         """Show save changes confirmation dialog."""
         current_sequence = self.viewmodel.get_state('current_sequence')
         filename = current_sequence.header if current_sequence else "sequence"
@@ -731,20 +731,20 @@ class WorkspacePage(ctk.CTkFrame):
             on_cancel=self._handle_cancel_save_dialog
         )
     
-    def _handle_save_and_continue(self):
+    def _handle_save_and_continue(self) -> None:
         """Handle save and continue from dialog."""
         self.viewmodel.save_sequence()
     
-    def _handle_discard_changes(self):
+    def _handle_discard_changes(self) -> None:
         """Handle discard changes from dialog."""
         self.viewmodel.confirm_discard_changes()
     
-    def _handle_cancel_save_dialog(self):
+    def _handle_cancel_save_dialog(self) -> None:
         """Handle cancel from save dialog."""
         self.viewmodel.update_state('show_save_dialog', False)
     
     # Event handlers
-    def _handle_open_file(self):
+    def _handle_open_file(self) -> None:
         """Open a sequence/text file: FASTA imports, other text loads into the editor."""
         path = filedialog.askopenfilename(
             title="Open sequence file",
@@ -771,18 +771,18 @@ class WorkspacePage(ctk.CTkFrame):
         self.viewmodel.update_sequence_content(text)
         show_success(f"Opened {Path(path).name}")
     
-    def _handle_save_file(self):
+    def _handle_save_file(self) -> None:
         """Handle save file action."""
         if self.viewmodel.get_state('current_sequence'):
             self.viewmodel.save_sequence()
         else:
             show_error("No sequence to save")
     
-    def _handle_new_sequence(self):
+    def _handle_new_sequence(self) -> None:
         """Handle new sequence action."""
         self.viewmodel.create_new_sequence()
     
-    def _handle_copy(self):
+    def _handle_copy(self) -> None:
         """Handle copy action."""
         if hasattr(self, 'editor'):
             try:
@@ -793,7 +793,7 @@ class WorkspacePage(ctk.CTkFrame):
             except tk.TclError:
                 show_error("No text selected")
     
-    def _handle_cut(self):
+    def _handle_cut(self) -> None:
         """Handle cut action."""
         if hasattr(self, 'editor') and self.viewmodel.get_state('is_editing', False):
             try:
@@ -805,7 +805,7 @@ class WorkspacePage(ctk.CTkFrame):
             except tk.TclError:
                 show_error("No text selected")
     
-    def _handle_paste(self):
+    def _handle_paste(self) -> None:
         """Handle paste action."""
         if hasattr(self, 'editor') and self.viewmodel.get_state('is_editing', False):
             try:
@@ -815,7 +815,7 @@ class WorkspacePage(ctk.CTkFrame):
             except tk.TclError:
                 show_error("Nothing to paste")
     
-    def _handle_search(self):
+    def _handle_search(self) -> None:
         """Find text in the editor and highlight all occurrences."""
         term = simpledialog.askstring("Find", "Search text:", parent=self)
         if not term:
@@ -839,7 +839,7 @@ class WorkspacePage(ctk.CTkFrame):
         show_success(f"Found {count} occurrence(s)" if count
                      else "No matches found")
     
-    def _handle_undo(self):
+    def _handle_undo(self) -> None:
         """Undo: Tk edit-undo first, then content-history snapshots."""
         if not hasattr(self, "editor"):
             return
@@ -854,7 +854,7 @@ class WorkspacePage(ctk.CTkFrame):
         else:
             show_error("Nothing to undo")
 
-    def _handle_redo(self):
+    def _handle_redo(self) -> None:
         """Redo: Tk edit-redo first, then content-history snapshots."""
         if not hasattr(self, "editor"):
             return
@@ -871,7 +871,7 @@ class WorkspacePage(ctk.CTkFrame):
 
     # -- text history helpers -------------------------------------------------
 
-    def _record_history(self):
+    def _record_history(self) -> None:
         """Snapshot editor content, debounced to avoid per-keystroke spam."""
         if not hasattr(self, "editor"):
             return
@@ -885,7 +885,7 @@ class WorkspacePage(ctk.CTkFrame):
         self.text_history.record(content)
         self._last_history_record = now
 
-    def _restore_editor_content(self, content: str):
+    def _restore_editor_content(self, content: str) -> None:
         """Restore a snapshot into the editor without feedback loops."""
         was_editing = self.viewmodel.get_state("is_editing", False)
         self.editor.unbind("<KeyRelease>")
@@ -896,7 +896,7 @@ class WorkspacePage(ctk.CTkFrame):
         self.viewmodel.update_sequence_content(content)
         self._record_history()
     
-    def _handle_import_fasta(self):
+    def _handle_import_fasta(self) -> None:
         """Handle import FASTA files action."""
         selected_files = self.viewmodel.get_state('selected_files', [])
         if selected_files:
@@ -913,23 +913,23 @@ class WorkspacePage(ctk.CTkFrame):
         else:
             show_error("No files selected")
     
-    def _handle_import_single_file(self, file_path: str):
+    def _handle_import_single_file(self, file_path: str) -> None:
         """Handle import of a single FASTA file."""
         self.viewmodel.import_fasta_files([file_path])
     
-    def _handle_edit_sequence(self):
+    def _handle_edit_sequence(self) -> None:
         """Handle edit sequence action."""
         self.viewmodel.edit_sequence()
     
-    def _handle_save_sequence(self):
+    def _handle_save_sequence(self) -> None:
         """Handle save sequence action."""
         self.viewmodel.save_sequence()
     
-    def _handle_cancel_editing(self):
+    def _handle_cancel_editing(self) -> None:
         """Handle cancel editing action."""
         self.viewmodel.cancel_editing()
     
-    def set_current_project(self, project_id: int):
+    def set_current_project(self, project_id: int) -> None:
         """Set the current project for workspace operations."""
         self.viewmodel.set_current_project(project_id)
     
@@ -939,12 +939,12 @@ class WorkspacePage(ctk.CTkFrame):
         if context.get("action") == "open_sequence" and sequence_id:
             self.viewmodel.load_sequence(sequence_id)
 
-    def cleanup(self):
+    def cleanup(self) -> None:
         """Cleanup resources when page is destroyed."""
         if hasattr(self, 'viewmodel'):
             self.viewmodel.cleanup()
     
-    def __del__(self):
+    def __del__(self) -> None:
         """Destructor to ensure cleanup."""
         with contextlib.suppress(Exception):
             self.cleanup()

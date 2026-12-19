@@ -10,7 +10,7 @@ import customtkinter as ctk
 class SkeletonBase(ctk.CTkFrame):
     """Base class for skeleton loading components with shimmer animation."""
     
-    def __init__(self, parent, width: int = 200, height: int = 50, **kwargs):
+    def __init__(self, parent: Any, width: int = 200, height: int = 50, **kwargs: Any) -> None:
         super().__init__(parent, width=width, height=height, **kwargs)
         
         # Animation properties
@@ -27,13 +27,13 @@ class SkeletonBase(ctk.CTkFrame):
         # Animation disabled - no shimmer effects
         pass
     
-    def start_shimmer(self):
+    def start_shimmer(self) -> None:
         """Start the shimmer animation."""
         if self.animation_id is None:
             self.shimmer_active = True
             self._schedule_next_frame()
     
-    def stop_shimmer(self):
+    def stop_shimmer(self) -> None:
         """Stop the shimmer animation."""
         self.shimmer_active = False
         if self.animation_id is not None:
@@ -41,17 +41,17 @@ class SkeletonBase(ctk.CTkFrame):
                 self.after_cancel(self.animation_id)
             self.animation_id = None
     
-    def destroy(self):
+    def destroy(self) -> None:
         """Override destroy to ensure animation is stopped."""
         self.stop_shimmer()
         super().destroy()
     
-    def __del__(self):
+    def __del__(self) -> None:
         """Ensure animation is stopped when object is deleted."""
         with contextlib.suppress(Exception):
             self.stop_shimmer()
     
-    def _schedule_next_frame(self):
+    def _schedule_next_frame(self) -> None:
         """Schedule the next animation frame."""
         if self.shimmer_active:
             try:
@@ -75,7 +75,7 @@ class SkeletonBase(ctk.CTkFrame):
                 # Widget destroyed or error, stop animation
                 self.stop_shimmer()
     
-    def _update_shimmer(self):
+    def _update_shimmer(self) -> None:
         """Update the shimmer visual effect."""
         # Animation completely disabled to prevent widget destruction errors
         return
@@ -93,7 +93,7 @@ class SkeletonBase(ctk.CTkFrame):
 class SkeletonCard(SkeletonBase):
     """Skeleton placeholder for card components."""
     
-    def __init__(self, parent, width: int = 200, height: int = 120, **kwargs):
+    def __init__(self, parent: Any, width: int = 200, height: int = 120, **kwargs: Any) -> None:
         super().__init__(parent, width=width, height=height, **kwargs)
         
         # Configure card appearance
@@ -102,7 +102,7 @@ class SkeletonCard(SkeletonBase):
         # Add skeleton elements
         self._create_skeleton_elements()
     
-    def _create_skeleton_elements(self):
+    def _create_skeleton_elements(self) -> None:
         """Create skeleton elements that match card structure."""
         # Title placeholder
         title_skeleton = ctk.CTkFrame(
@@ -138,7 +138,7 @@ class SkeletonCard(SkeletonBase):
 class SkeletonTable(SkeletonBase):
     """Skeleton placeholder for table components."""
     
-    def __init__(self, parent, rows: int = 5, width: int = 600, height: int = 300, **kwargs):
+    def __init__(self, parent: Any, rows: int = 5, width: int = 600, height: int = 300, **kwargs: Any) -> None:
         super().__init__(parent, width=width, height=height, **kwargs)
         
         self.rows = rows
@@ -149,7 +149,7 @@ class SkeletonTable(SkeletonBase):
         # Add skeleton rows
         self._create_skeleton_rows()
     
-    def _create_skeleton_rows(self):
+    def _create_skeleton_rows(self) -> None:
         """Create skeleton rows that match table structure."""
         row_height = 40
         header_height = 35
@@ -196,7 +196,7 @@ class SkeletonTable(SkeletonBase):
 class SkeletonText(SkeletonBase):
     """Skeleton placeholder for text blocks."""
     
-    def __init__(self, parent, lines: int = 3, width: int = 400, **kwargs):
+    def __init__(self, parent: Any, lines: int = 3, width: int = 400, **kwargs: Any) -> None:
         line_height = 20
         line_spacing = 8
         total_height = (lines * line_height) + ((lines - 1) * line_spacing) + 20
@@ -211,7 +211,7 @@ class SkeletonText(SkeletonBase):
         # Add skeleton lines
         self._create_skeleton_lines()
     
-    def _create_skeleton_lines(self):
+    def _create_skeleton_lines(self) -> None:
         """Create skeleton lines that match text structure."""
         line_height = 20
         line_spacing = 8
@@ -238,7 +238,7 @@ class SkeletonText(SkeletonBase):
 class SkeletonList(SkeletonBase):
     """Skeleton placeholder for list components."""
     
-    def __init__(self, parent, items: int = 4, width: int = 300, **kwargs):
+    def __init__(self, parent: Any, items: int = 4, width: int = 300, **kwargs: Any) -> None:
         item_height = 50
         item_spacing = 5
         total_height = (items * item_height) + ((items - 1) * item_spacing) + 20
@@ -253,7 +253,7 @@ class SkeletonList(SkeletonBase):
         # Add skeleton items
         self._create_skeleton_items()
     
-    def _create_skeleton_items(self):
+    def _create_skeleton_items(self) -> None:
         """Create skeleton items that match list structure."""
         item_height = 50
         item_spacing = 5

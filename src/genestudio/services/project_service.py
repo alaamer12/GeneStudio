@@ -18,7 +18,7 @@ from genestudio.types.brands import (
 class ProjectService(BaseService[Project, ProjectId]):
     """Service for project management operations."""
     
-    def __init__(self, account_id: AccountId | None = None):
+    def __init__(self, account_id: AccountId | None = None) -> None:
         """Initialize project service scoped to ``account_id`` (None = legacy/unscoped)."""
         repo = ProjectRepository(account_id)
         super().__init__(repo)
@@ -90,21 +90,21 @@ class ProjectService(BaseService[Project, ProjectId]):
     
     def list_projects(self, filters: dict[str, Any] | None = None) -> tuple[bool, list[Project] | str]:
         """List projects with optional filters."""
-        def operation():
+        def operation() -> Any:
             return self.project_repository.list(filters)
         
         return self.execute_with_logging(operation, "list_projects")
     
     def get_active_projects(self) -> tuple[bool, list[Project] | str]:
         """Get all active projects."""
-        def operation():
+        def operation() -> Any:
             return self.project_repository.get_active_projects()
         
         return self.execute_with_logging(operation, "get_active_projects")
     
     def search_projects(self, search_term: str) -> tuple[bool, list[Project] | str]:
         """Search projects by name or description."""
-        def operation():
+        def operation() -> Any:
             if not search_term or not search_term.strip():
                 raise ValidationError("Search term cannot be empty")
             
@@ -153,7 +153,7 @@ class ProjectService(BaseService[Project, ProjectId]):
     
     def get_project_statistics(self) -> tuple[bool, dict[str, Any] | str]:
         """Get project statistics for dashboard."""
-        def operation():
+        def operation() -> Any:
             return self.project_repository.get_project_statistics()
         
         return self.execute_with_logging(operation, "get_project_statistics")
@@ -200,28 +200,28 @@ class ProjectService(BaseService[Project, ProjectId]):
     
     def increment_sequence_count(self, project_id: ProjectId) -> tuple[bool, bool | str]:
         """Increment sequence count for a project."""
-        def operation():
+        def operation() -> Any:
             return self.project_repository.update_sequence_count(project_id, 1)
         
         return self.execute_with_logging(operation, "increment_sequence_count")
     
     def decrement_sequence_count(self, project_id: ProjectId) -> tuple[bool, bool | str]:
         """Decrement sequence count for a project."""
-        def operation():
+        def operation() -> Any:
             return self.project_repository.update_sequence_count(project_id, -1)
         
         return self.execute_with_logging(operation, "decrement_sequence_count")
     
     def increment_analysis_count(self, project_id: ProjectId) -> tuple[bool, bool | str]:
         """Increment analysis count for a project."""
-        def operation():
+        def operation() -> Any:
             return self.project_repository.update_analysis_count(project_id, 1)
         
         return self.execute_with_logging(operation, "increment_analysis_count")
     
     def decrement_analysis_count(self, project_id: ProjectId) -> tuple[bool, bool | str]:
         """Decrement analysis count for a project."""
-        def operation():
+        def operation() -> Any:
             return self.project_repository.update_analysis_count(project_id, -1)
         
         return self.execute_with_logging(operation, "decrement_analysis_count")
@@ -284,14 +284,14 @@ class ProjectService(BaseService[Project, ProjectId]):
     
     def get_projects_by_type(self, project_type: str) -> tuple[bool, list[Project] | str]:
         """Get projects by type."""
-        def operation():
+        def operation() -> Any:
             return self.project_repository.list({"type": project_type})
         
         return self.execute_with_logging(operation, "get_projects_by_type")
     
     def get_projects_by_status(self, status: str) -> tuple[bool, list[Project] | str]:
         """Get projects by status."""
-        def operation():
+        def operation() -> Any:
             return self.project_repository.list({"status": status})
         
         return self.execute_with_logging(operation, "get_projects_by_status")

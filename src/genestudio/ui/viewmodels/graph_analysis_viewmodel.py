@@ -17,7 +17,7 @@ from genestudio.ui.viewmodels.base_viewmodel import BaseViewModel
 class GraphAnalysisViewModel(BaseViewModel):
     """ViewModel for overlap graph analysis and 3D visualization."""
     
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize graph analysis ViewModel."""
         super().__init__()
         self._account_id = get_session().account_id
@@ -29,12 +29,12 @@ class GraphAnalysisViewModel(BaseViewModel):
         # Initialize state
         self._initialize_graph_state()
     
-    def _initialize_state(self):
+    def _initialize_state(self) -> None:
         """Initialize default state."""
         super()._initialize_state()
         self._initialize_graph_state()
     
-    def _initialize_graph_state(self):
+    def _initialize_graph_state(self) -> None:
         """Initialize graph-specific state."""
         self.update_state('selected_sequences', [], notify=False)
         self.update_state('graph_data', None, notify=False)
@@ -49,17 +49,17 @@ class GraphAnalysisViewModel(BaseViewModel):
     
     def load_sequences_for_project(self, project_id: int) -> None:
         """Load sequences for a project."""
-        def operation():
+        def operation() -> Any:
             success, sequences = self.sequence_service.get_sequences_by_project(make_project_id(project_id))
             if not success:
                 raise Exception(f"Failed to load sequences: {sequences}")
             return sequences
         
-        def on_success(sequences):
+        def on_success(sequences: Any) -> None:
             self.update_state('available_sequences', sequences)
             self.log_action("load_sequences_for_project", {"project_id": project_id, "count": len(sequences)})
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             self.set_error(f"Failed to load sequences: {error}", "load_sequences")
         
         self.execute_async_operation("load_sequences", operation, on_success, on_error)
@@ -98,7 +98,7 @@ class GraphAnalysisViewModel(BaseViewModel):
     def generate_overlap_graph(self, overlap_threshold: int | None = None, 
                               similarity_threshold: float | None = None) -> None:
         """Generate overlap graph from selected sequences."""
-        def operation():
+        def operation() -> Any:
             sequences = self.get_state('selected_sequences', [])
             if len(sequences) < 2:
                 raise Exception("At least 2 sequences required for graph generation")
@@ -151,7 +151,7 @@ class GraphAnalysisViewModel(BaseViewModel):
             
             return graph_data
         
-        def on_success(graph_data):
+        def on_success(graph_data: Any) -> None:
             self.update_state('graph_data', graph_data)
             self.update_state('overlap_threshold', graph_data['parameters']['min_overlap'])
             self.update_state('similarity_threshold', graph_data['parameters']['similarity_threshold'])
@@ -167,7 +167,7 @@ class GraphAnalysisViewModel(BaseViewModel):
                 "min_overlap": graph_data['parameters']['min_overlap']
             })
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             self.set_error(f"Failed to generate graph: {error}", "generate_graph")
         
         self.execute_async_operation("generate_graph", operation, on_success, on_error)
@@ -260,7 +260,7 @@ class GraphAnalysisViewModel(BaseViewModel):
     
     def export_graph_data(self, format_type: str, output_path: str) -> None:
         """Export graph data in specified format."""
-        def operation():
+        def operation() -> Any:
             graph_data = self.get_state('graph_data')
             if not graph_data:
                 raise Exception("No graph data to export")
@@ -270,10 +270,10 @@ class GraphAnalysisViewModel(BaseViewModel):
             
             return self._export_graph_format(graph_data, format_type, output_path)
         
-        def on_success(export_path):
+        def on_success(export_path: Any) -> None:
             self.log_action("export_graph_data", {"format": format_type, "path": export_path})
         
-        def on_error(error):
+        def on_error(error: Any) -> None:
             self.set_error(f"Export failed: {error}", "export_graph")
         
         self.execute_async_operation("export_graph", operation, on_success, on_error)

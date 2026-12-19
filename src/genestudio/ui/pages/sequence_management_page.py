@@ -27,7 +27,7 @@ from genestudio.ui.viewmodels.sequence_management_viewmodel import SequenceManag
 class BatchOperationDialog(ctk.CTkToplevel):
     """Dialog for batch operations on sequences."""
     
-    def __init__(self, parent, operation_type: str, sequence_count: int):
+    def __init__(self, parent: Any, operation_type: str, sequence_count: int) -> None:
         super().__init__(parent)
         
         self.operation_type = operation_type
@@ -47,7 +47,7 @@ class BatchOperationDialog(ctk.CTkToplevel):
         y = parent.winfo_y() + (parent.winfo_height() // 2) - (self.winfo_height() // 2)
         self.geometry(f"+{x}+{y}")
     
-    def _setup_ui(self):
+    def _setup_ui(self) -> None:
         """Setup dialog UI."""
         # Header
         header_frame = ctk.CTkFrame(self, fg_color="transparent")
@@ -92,7 +92,7 @@ class BatchOperationDialog(ctk.CTkToplevel):
             command=self._execute
         ).pack(side="right")
     
-    def _setup_export_options(self, parent):
+    def _setup_export_options(self, parent: Any) -> None:
         """Setup export-specific options."""
         ctk.CTkLabel(parent, text="Export Format:", font=get_font("default", weight="bold", size=12)).pack(anchor="w", padx=10, pady=(10, 5))
         
@@ -125,7 +125,7 @@ class BatchOperationDialog(ctk.CTkToplevel):
         self.include_tags = ctk.CTkCheckBox(parent, text="Include tags")
         self.include_tags.pack(anchor="w", padx=10, pady=5)
     
-    def _setup_delete_options(self, parent):
+    def _setup_delete_options(self, parent: Any) -> None:
         """Setup delete-specific options."""
         warning_frame = ctk.CTkFrame(parent, fg_color=("#ffebee", "#d32f2f"))
         warning_frame.pack(fill="x", padx=10, pady=10)
@@ -152,7 +152,7 @@ class BatchOperationDialog(ctk.CTkToplevel):
         self.delete_analyses.pack(anchor="w", padx=10, pady=10)
         self.delete_analyses.select()  # Default to selected
     
-    def _setup_tag_options(self, parent):
+    def _setup_tag_options(self, parent: Any) -> None:
         """Setup tag-specific options."""
         ctk.CTkLabel(parent, text="Operation:", font=get_font("default", weight="bold", size=12)).pack(anchor="w", padx=10, pady=(10, 5))
         
@@ -168,7 +168,7 @@ class BatchOperationDialog(ctk.CTkToplevel):
         self.tag_entry = ctk.CTkEntry(parent, placeholder_text="Enter tag name...")
         self.tag_entry.pack(fill="x", padx=10, pady=(0, 10))
     
-    def _browse_output_file(self):
+    def _browse_output_file(self) -> None:
         """Browse for output file."""
         format_ext = {
             "FASTA": ".fasta",
@@ -192,12 +192,12 @@ class BatchOperationDialog(ctk.CTkToplevel):
             self.output_file.delete(0, tk.END)
             self.output_file.insert(0, filename)
     
-    def _cancel(self):
+    def _cancel(self) -> None:
         """Cancel dialog."""
         self.result = None
         self.destroy()
     
-    def _execute(self):
+    def _execute(self) -> None:
         """Execute batch operation."""
         if self.operation_type == "export":
             if not self.output_file.get().strip():
@@ -234,7 +234,7 @@ class BatchOperationDialog(ctk.CTkToplevel):
 class MetadataEditDialog(ctk.CTkToplevel):
     """Dialog for editing sequence metadata."""
     
-    def __init__(self, parent, sequence_data: dict[str, Any]):
+    def __init__(self, parent: Any, sequence_data: dict[str, Any]) -> None:
         super().__init__(parent)
         
         self.sequence_data = sequence_data
@@ -253,7 +253,7 @@ class MetadataEditDialog(ctk.CTkToplevel):
         y = parent.winfo_y() + (parent.winfo_height() // 2) - (self.winfo_height() // 2)
         self.geometry(f"+{x}+{y}")
     
-    def _setup_ui(self):
+    def _setup_ui(self) -> None:
         """Setup dialog UI."""
         # Header
         header_frame = ctk.CTkFrame(self, fg_color="transparent")
@@ -313,12 +313,12 @@ class MetadataEditDialog(ctk.CTkToplevel):
             command=self._save
         ).pack(side="right")
     
-    def _cancel(self):
+    def _cancel(self) -> None:
         """Cancel dialog."""
         self.result = None
         self.destroy()
     
-    def _save(self):
+    def _save(self) -> None:
         """Save metadata changes."""
         # Parse tags
         tags_text = self.tags_entry.get().strip()
@@ -337,7 +337,7 @@ class MetadataEditDialog(ctk.CTkToplevel):
 class SequenceManagementPage(ctk.CTkFrame):
     """Enhanced sequence library and management page."""
     
-    def __init__(self, parent):
+    def __init__(self, parent: Any) -> None:
         super().__init__(parent, fg_color="transparent")
         
         self.logger = get_logger(self.__class__.__name__)
@@ -352,7 +352,7 @@ class SequenceManagementPage(ctk.CTkFrame):
         # Load initial data
         self._load_sequences()
     
-    def _setup_ui(self):
+    def _setup_ui(self) -> None:
         """Setup the user interface."""
         # Header with statistics
         self._create_header()
@@ -366,7 +366,7 @@ class SequenceManagementPage(ctk.CTkFrame):
         # Status bar
         self._create_status_bar()
     
-    def _create_header(self):
+    def _create_header(self) -> None:
         """Create header with title and statistics."""
         header = ctk.CTkFrame(self, fg_color="transparent")
         header.pack(fill="x", padx=20, pady=20)
@@ -417,7 +417,7 @@ class SequenceManagementPage(ctk.CTkFrame):
         )
         self.refresh_btn.pack(side="right", padx=5)
     
-    def _create_toolbar(self):
+    def _create_toolbar(self) -> None:
         """Create toolbar with search and filters."""
         toolbar = ctk.CTkFrame(self)
         toolbar.pack(fill="x", padx=20, pady=(0, 20))
@@ -487,7 +487,7 @@ class SequenceManagementPage(ctk.CTkFrame):
         )
         self.edit_metadata_btn.pack(side="right", padx=5)
     
-    def _create_main_content(self):
+    def _create_main_content(self) -> None:
         """Create main content area with sequence table."""
         content_frame = ctk.CTkFrame(self)
         content_frame.pack(fill="both", expand=True, padx=20, pady=(0, 20))
@@ -548,7 +548,7 @@ class SequenceManagementPage(ctk.CTkFrame):
         self.page_size_menu.pack(side="left", padx=(10, 0))
         self.page_size_menu.set("50")
     
-    def _create_status_bar(self):
+    def _create_status_bar(self) -> None:
         """Create status bar."""
         self.status_bar = ctk.CTkFrame(self, height=30)
         self.status_bar.pack(fill="x", padx=20, pady=(0, 20))
@@ -566,13 +566,13 @@ class SequenceManagementPage(ctk.CTkFrame):
         self.progress_bar.pack(side="right", padx=10, pady=5)
         self.progress_bar.pack_forget()  # Hidden by default
     
-    def _bind_events(self):
+    def _bind_events(self) -> None:
         """Bind UI events."""
         # Table selection events
         self.sequence_table.bind_selection_change(self._on_selection_changed)
         self.sequence_table.bind_double_click(self._on_sequence_double_click)
     
-    def _on_state_change(self, key: str, value: Any):
+    def _on_state_change(self, key: str, value: Any) -> None:
         """Handle ViewModel state changes."""
         if key == "filtered_sequences":
             self._update_sequence_table(value)
@@ -589,16 +589,16 @@ class SequenceManagementPage(ctk.CTkFrame):
         elif key == "batch_operations":
             self._update_batch_operations(value)
     
-    def _load_sequences(self):
+    def _load_sequences(self) -> None:
         """Load sequences from ViewModel."""
         self._show_loading(True)
         self.viewmodel.load_sequences()
     
-    def _refresh_sequences(self):
+    def _refresh_sequences(self) -> None:
         """Refresh sequence list."""
         self.viewmodel.refresh_sequences()
     
-    def _show_loading(self, show: bool):
+    def _show_loading(self, show: bool) -> None:
         """Show or hide loading indicator."""
         if show:
             self.table_frame.pack_forget()
@@ -609,7 +609,7 @@ class SequenceManagementPage(ctk.CTkFrame):
             self.table_frame.pack(fill="both", expand=True, padx=10, pady=10)
             self.loading_indicator.stop_indeterminate()
     
-    def _update_sequence_table(self, sequences: list[Any]):
+    def _update_sequence_table(self, sequences: list[Any]) -> None:
         """Update sequence table with new data."""
         self._show_loading(False)
         
@@ -643,7 +643,7 @@ class SequenceManagementPage(ctk.CTkFrame):
             
             self.sequence_table.add_row(row_data, data={'sequence_id': seq.id})
     
-    def _update_statistics(self, stats: dict[str, Any]):
+    def _update_statistics(self, stats: dict[str, Any]) -> None:
         """Update statistics display."""
         if not stats:
             self.stats_label.configure(text="No statistics available")
@@ -661,7 +661,7 @@ class SequenceManagementPage(ctk.CTkFrame):
         
         self.stats_label.configure(text=stats_text)
     
-    def _update_selection_ui(self, selected_ids: list[int]):
+    def _update_selection_ui(self, selected_ids: list[int]) -> None:
         """Update UI based on selection."""
         count = len(selected_ids)
         
@@ -678,7 +678,7 @@ class SequenceManagementPage(ctk.CTkFrame):
         else:
             self.status_label.configure(text="Ready")
     
-    def _update_pagination_ui(self):
+    def _update_pagination_ui(self) -> None:
         """Update pagination controls."""
         current_page = self.viewmodel.get_state('current_page', 0)
         total_pages = self.viewmodel.get_state('total_pages', 0)
@@ -700,7 +700,7 @@ class SequenceManagementPage(ctk.CTkFrame):
         self.prev_btn.configure(state="normal" if current_page > 0 else "disabled")
         self.next_btn.configure(state="normal" if current_page < total_pages - 1 else "disabled")
     
-    def _update_import_progress(self, progress: float):
+    def _update_import_progress(self, progress: float) -> None:
         """Update import progress."""
         if progress > 0:
             self.progress_bar.pack(side="right", padx=10, pady=5)
@@ -709,7 +709,7 @@ class SequenceManagementPage(ctk.CTkFrame):
         else:
             self.progress_bar.pack_forget()
     
-    def _update_export_progress(self, progress: float):
+    def _update_export_progress(self, progress: float) -> None:
         """Update export progress."""
         if progress > 0:
             self.progress_bar.pack(side="right", padx=10, pady=5)
@@ -718,7 +718,7 @@ class SequenceManagementPage(ctk.CTkFrame):
         else:
             self.progress_bar.pack_forget()
     
-    def _update_batch_operations(self, operations: dict[str, Any]):
+    def _update_batch_operations(self, operations: dict[str, Any]) -> None:
         """Update batch operation status."""
         active_ops = [op for op in operations.values() if op.status == "running"]
         
@@ -730,19 +730,19 @@ class SequenceManagementPage(ctk.CTkFrame):
         else:
             self.progress_bar.pack_forget()
     
-    def _on_search_changed(self, event):
+    def _on_search_changed(self, event: Any) -> None:
         """Handle search text changes with debouncing."""
         search_term = self.search_entry.get().strip()
         debounce_call("sequence_search", self._perform_search, 0.5, search_term)
     
-    def _perform_search(self, search_term: str):
+    def _perform_search(self, search_term: str) -> None:
         """Perform the actual search."""
         if search_term:
             self.viewmodel.search_sequences(search_term)
         else:
             self.viewmodel.load_sequences()
     
-    def _on_filter_changed(self, value):
+    def _on_filter_changed(self, value: Any) -> None:
         """Handle filter changes."""
         filter_criteria = {}
         
@@ -751,7 +751,7 @@ class SequenceManagementPage(ctk.CTkFrame):
         
         self.viewmodel.apply_filters(filter_criteria)
     
-    def _on_sort_changed(self, value):
+    def _on_sort_changed(self, value: Any) -> None:
         """Handle sort changes."""
         sort_mapping = {
             "Date (Newest)": ("created_date", False),
@@ -765,7 +765,7 @@ class SequenceManagementPage(ctk.CTkFrame):
         field, ascending = sort_mapping.get(value, ("created_date", False))
         self.viewmodel.apply_sort(field, ascending)
     
-    def _on_selection_changed(self, selected_rows: list[int]):
+    def _on_selection_changed(self, selected_rows: list[int]) -> None:
         """Handle table selection changes."""
         # Get sequence IDs from selected rows
         selected_ids = []
@@ -778,14 +778,14 @@ class SequenceManagementPage(ctk.CTkFrame):
         for seq_id in selected_ids:
             self.viewmodel.select_sequence(seq_id, True)
     
-    def _on_sequence_double_click(self, row_index: int):
+    def _on_sequence_double_click(self, row_index: int) -> None:
         """Handle sequence double-click."""
         row_data = self.sequence_table.get_row_data(row_index)
         if row_data and 'sequence_id' in row_data:
             sequence_id = row_data['sequence_id']
             self._edit_sequence_metadata(sequence_id)
     
-    def _select_all(self):
+    def _select_all(self) -> None:
         """Select or deselect all sequences."""
         selected_count = len(self.viewmodel.get_state('selected_sequences', []))
         total_count = len(self.viewmodel.get_state('filtered_sequences', []))
@@ -797,20 +797,20 @@ class SequenceManagementPage(ctk.CTkFrame):
         # Update button text
         self.select_all_btn.configure(text="☐ Deselect All" if select_all else "☑️ Select All")
     
-    def _previous_page(self):
+    def _previous_page(self) -> None:
         """Go to previous page."""
         current_page = self.viewmodel.get_state('current_page', 0)
         if current_page > 0:
             self.viewmodel.set_page(current_page - 1)
     
-    def _next_page(self):
+    def _next_page(self) -> None:
         """Go to next page."""
         current_page = self.viewmodel.get_state('current_page', 0)
         total_pages = self.viewmodel.get_state('total_pages', 0)
         if current_page < total_pages - 1:
             self.viewmodel.set_page(current_page + 1)
     
-    def _on_page_size_changed(self, value):
+    def _on_page_size_changed(self, value: Any) -> None:
         """Handle page size changes."""
         try:
             page_size = int(value)
@@ -818,7 +818,7 @@ class SequenceManagementPage(ctk.CTkFrame):
         except ValueError:
             pass
     
-    def _import_sequences(self):
+    def _import_sequences(self) -> None:
         """Import sequences from files."""
         file_paths = filedialog.askopenfilenames(
             title="Select Sequence Files",
@@ -833,7 +833,7 @@ class SequenceManagementPage(ctk.CTkFrame):
             project_id = 1
             self.viewmodel.import_sequences(list(file_paths), project_id)
     
-    def _export_selected(self):
+    def _export_selected(self) -> None:
         """Export selected sequences."""
         selected_ids = self.viewmodel.get_state('selected_sequences', [])
         if not selected_ids:
@@ -851,7 +851,7 @@ class SequenceManagementPage(ctk.CTkFrame):
                 dialog.result
             )
     
-    def _batch_delete(self):
+    def _batch_delete(self) -> None:
         """Delete selected sequences."""
         selected_ids = self.viewmodel.get_state('selected_sequences', [])
         if not selected_ids:
@@ -864,7 +864,7 @@ class SequenceManagementPage(ctk.CTkFrame):
         if dialog.result:
             self.viewmodel.start_batch_operation("delete", selected_ids, dialog.result)
     
-    def _batch_tag(self):
+    def _batch_tag(self) -> None:
         """Add or remove tags from selected sequences."""
         selected_ids = self.viewmodel.get_state('selected_sequences', [])
         if not selected_ids:
@@ -879,7 +879,7 @@ class SequenceManagementPage(ctk.CTkFrame):
             parameters = {'tag': dialog.result['tag']}
             self.viewmodel.start_batch_operation(operation_type, selected_ids, parameters)
     
-    def _edit_metadata(self):
+    def _edit_metadata(self) -> None:
         """Edit metadata for selected sequence."""
         selected_ids = self.viewmodel.get_state('selected_sequences', [])
         if len(selected_ids) != 1:
@@ -888,7 +888,7 @@ class SequenceManagementPage(ctk.CTkFrame):
         
         self._edit_sequence_metadata(selected_ids[0])
     
-    def _edit_sequence_metadata(self, sequence_id: int):
+    def _edit_sequence_metadata(self, sequence_id: int) -> None:
         """Edit metadata for a specific sequence."""
         # Get sequence data
         sequences = self.viewmodel.get_state('sequences', [])
@@ -916,7 +916,7 @@ class SequenceManagementPage(ctk.CTkFrame):
                 self.viewmodel.update_metadata_form(field, value)
             self.viewmodel.save_metadata_changes()
     
-    def cleanup(self):
+    def cleanup(self) -> None:
         """Cleanup resources."""
         if hasattr(self, 'viewmodel'):
             self.viewmodel.cleanup()

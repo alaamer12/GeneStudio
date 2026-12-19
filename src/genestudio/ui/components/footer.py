@@ -1,6 +1,7 @@
 """Footer status bar component."""
 
 from datetime import datetime
+from typing import Any
 
 import customtkinter as ctk
 
@@ -11,7 +12,7 @@ from genestudio.ui.theme_manager import get_font
 class Footer(ctk.CTkFrame):
     """Status bar footer with system information."""
     
-    def __init__(self, parent):
+    def __init__(self, parent: Any) -> None:
         """Initialize footer."""
         super().__init__(parent, height=30, corner_radius=0)
         
@@ -48,17 +49,17 @@ class Footer(ctk.CTkFrame):
         # Start time update
         self._update_time()
         
-    def _update_time(self):
+    def _update_time(self) -> None:
         """Update time display."""
         current_time = format_time(datetime.now())
         self.time_label.configure(text=f"🕐 {current_time}")
         self.after(1000, self._update_time)
         
-    def set_status(self, status: str):
+    def set_status(self, status: str) -> None:
         """Update status message."""
         self.status_label.configure(text=status)
         
-    def set_info(self, info: str):
+    def set_info(self, info: str) -> None:
         """Update info message."""
         self.info_label.configure(text=info)
 

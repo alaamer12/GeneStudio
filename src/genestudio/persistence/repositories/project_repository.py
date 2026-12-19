@@ -115,7 +115,7 @@ class ProjectRepository(BaseRepository[Project, ProjectId]):
             project_name = project.name
             
             # Delete in transaction (cascading deletes handled by foreign keys)
-            def delete_operations(conn):
+            def delete_operations(conn: Any) -> None:
                 # Delete analyses first
                 conn.execute("DELETE FROM analyses WHERE project_id = ?", (project_id,))
                 # Delete sequences
@@ -317,7 +317,7 @@ class ProjectRepository(BaseRepository[Project, ProjectId]):
             self.logger.error(f"Failed to search projects: {e}")
             raise RepositoryError(f"Failed to search projects: {e}") from e
     
-    def _log_activity(self, action: str, entity_type: str, entity_id: int, description: str):
+    def _log_activity(self, action: str, entity_type: str, entity_id: int, description: str) -> None:
         """Log activity for audit trail."""
         try:
             # Get next ID for activity log

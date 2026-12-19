@@ -51,7 +51,7 @@ _COLOR_THEME_MAP = {
 class SettingsViewModel(BaseViewModel):
     """State + persistence for every settings-page control."""
 
-    def __init__(self, service: SettingsService | None = None):
+    def __init__(self, service: SettingsService | None = None) -> None:
         super().__init__()
         self._service = service or SettingsService()
         self._pending: dict[str, Any] = {}
@@ -59,7 +59,7 @@ class SettingsViewModel(BaseViewModel):
 
     # -- state -----------------------------------------------------------------
 
-    def _initialize_state(self):
+    def _initialize_state(self) -> None:
         super()._initialize_state()
         self._state.update({
             "values": {},

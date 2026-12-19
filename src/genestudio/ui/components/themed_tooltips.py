@@ -12,8 +12,8 @@ from genestudio.ui.theme_manager import get_theme_manager
 class ThemedTooltip:
     """Themed tooltip wrapper with consistent styling."""
     
-    def __init__(self, widget, message: str | Callable[..., Any], delay: float = 0.5, 
-                 tooltip_type: str = 'default', follow: bool = False):
+    def __init__(self, widget: Any, message: str | Callable[..., Any], delay: float = 0.5, 
+                 tooltip_type: str = 'default', follow: bool = False) -> None:
         """
         Initialize themed tooltip.
         
@@ -39,7 +39,7 @@ class ThemedTooltip:
         # Register for theme changes
         self._theme_manager.add_observer(self._on_theme_changed)
     
-    def _create_tooltip(self):
+    def _create_tooltip(self) -> None:
         """Create tooltip with current theme styling."""
         # Get theme configuration
         theme_config = self._get_theme_config()
@@ -119,7 +119,7 @@ class ThemedTooltip:
         
         return config
     
-    def _on_theme_changed(self):
+    def _on_theme_changed(self) -> None:
         """Handle theme change by recreating tooltip."""
         try:
             # Destroy old tooltip
@@ -131,23 +131,23 @@ class ThemedTooltip:
         except Exception as e:
             print(f"Error updating tooltip theme: {e}")
     
-    def update_message(self, message: str | Callable[..., Any]):
+    def update_message(self, message: str | Callable[..., Any]) -> None:
         """Update tooltip message."""
         self.message = message
         if hasattr(self, 'tooltip'):
             self.tooltip.msg = message
     
-    def show(self):
+    def show(self) -> None:
         """Show tooltip manually."""
         if hasattr(self, 'tooltip'):
             self.tooltip.show()
     
-    def hide(self):
+    def hide(self) -> None:
         """Hide tooltip manually."""
         if hasattr(self, 'tooltip'):
             self.tooltip.hide()
     
-    def destroy(self):
+    def destroy(self) -> None:
         """Destroy tooltip and clean up."""
         try:
             self._theme_manager.remove_observer(self._on_theme_changed)
@@ -158,7 +158,7 @@ class ThemedTooltip:
 
 
 # Tooltip creation utility functions
-def create_tooltip(widget, message: str | Callable[..., Any], delay: float = 0.5, 
+def create_tooltip(widget: Any, message: str | Callable[..., Any], delay: float = 0.5, 
                   follow: bool = False) -> ThemedTooltip:
     """
     Create a basic themed tooltip.
@@ -175,7 +175,7 @@ def create_tooltip(widget, message: str | Callable[..., Any], delay: float = 0.5
     return ThemedTooltip(widget, message, delay, 'default', follow)
 
 
-def create_help_tooltip(widget, help_text: str, delay: float = 0.1) -> ThemedTooltip:
+def create_help_tooltip(widget: Any, help_text: str, delay: float = 0.1) -> ThemedTooltip:
     """
     Create a help tooltip for explicit info buttons.
     
@@ -190,7 +190,7 @@ def create_help_tooltip(widget, help_text: str, delay: float = 0.1) -> ThemedToo
     return ThemedTooltip(widget, help_text, delay, 'help', False)
 
 
-def create_validation_tooltip(widget, validation_msg: str, delay: float = 0.3) -> ThemedTooltip:
+def create_validation_tooltip(widget: Any, validation_msg: str, delay: float = 0.3) -> ThemedTooltip:
     """
     Create a validation tooltip for input fields.
     
@@ -205,7 +205,7 @@ def create_validation_tooltip(widget, validation_msg: str, delay: float = 0.3) -
     return ThemedTooltip(widget, validation_msg, delay, 'validation', False)
 
 
-def create_status_tooltip(widget, status_func: Callable[..., Any], delay: float = 0.2) -> ThemedTooltip:
+def create_status_tooltip(widget: Any, status_func: Callable[..., Any], delay: float = 0.2) -> ThemedTooltip:
     """
     Create a status tooltip with dynamic content.
     
@@ -220,7 +220,7 @@ def create_status_tooltip(widget, status_func: Callable[..., Any], delay: float 
     return ThemedTooltip(widget, status_func, delay, 'status', False)
 
 
-def create_error_tooltip(widget, error_msg: str, delay: float = 0.1) -> ThemedTooltip:
+def create_error_tooltip(widget: Any, error_msg: str, delay: float = 0.1) -> ThemedTooltip:
     """
     Create an error tooltip with error styling.
     
@@ -235,7 +235,7 @@ def create_error_tooltip(widget, error_msg: str, delay: float = 0.1) -> ThemedTo
     return ThemedTooltip(widget, error_msg, delay, 'error', False)
 
 
-def create_warning_tooltip(widget, warning_msg: str, delay: float = 0.1) -> ThemedTooltip:
+def create_warning_tooltip(widget: Any, warning_msg: str, delay: float = 0.1) -> ThemedTooltip:
     """
     Create a warning tooltip with warning styling.
     
@@ -250,7 +250,7 @@ def create_warning_tooltip(widget, warning_msg: str, delay: float = 0.1) -> Them
     return ThemedTooltip(widget, warning_msg, delay, 'warning', False)
 
 
-def create_success_tooltip(widget, success_msg: str, delay: float = 0.1) -> ThemedTooltip:
+def create_success_tooltip(widget: Any, success_msg: str, delay: float = 0.1) -> ThemedTooltip:
     """
     Create a success tooltip with success styling.
     
@@ -265,7 +265,7 @@ def create_success_tooltip(widget, success_msg: str, delay: float = 0.1) -> Them
     return ThemedTooltip(widget, success_msg, delay, 'success', False)
 
 
-def create_info_button_tooltip(widget, info_text: str) -> ThemedTooltip:
+def create_info_button_tooltip(widget: Any, info_text: str) -> ThemedTooltip:
     """
     Create tooltip for explicit info buttons with bioinformatics explanations.
     
@@ -337,7 +337,7 @@ class TooltipTemplates:
 
 
 # Helper function to create info buttons with tooltips
-def create_info_button_with_tooltip(parent, help_text: str, **button_kwargs) -> tuple[Any, ...]:
+def create_info_button_with_tooltip(parent: Any, help_text: str, **button_kwargs: Any) -> tuple[Any, ...]:
     """
     Create an info button with tooltip.
     

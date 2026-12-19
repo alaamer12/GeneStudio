@@ -1,5 +1,7 @@
 """Settings page - fully bound to SettingsViewModel."""
 
+from typing import Any
+
 import customtkinter as ctk
 
 from genestudio.ui.components import PrimaryButton, SecondaryButton, show_error, show_success
@@ -16,7 +18,7 @@ from genestudio.ui.viewmodels.settings_viewmodel import SettingsViewModel
 class SettingsPage(ctk.CTkFrame):
     """Application settings page."""
 
-    def __init__(self, parent):
+    def __init__(self, parent: Any) -> None:
         super().__init__(parent, fg_color="transparent")
 
         self.viewmodel = SettingsViewModel()
@@ -28,7 +30,7 @@ class SettingsPage(ctk.CTkFrame):
 
     # -- chrome -----------------------------------------------------------------
 
-    def _build_header(self):
+    def _build_header(self) -> None:
         header = ctk.CTkFrame(self, fg_color="transparent")
         header.pack(fill="x", padx=20, pady=20)
 
@@ -77,8 +79,8 @@ class SettingsPage(ctk.CTkFrame):
         )
         self.bind("<Control-s>", lambda e: self._on_save())
 
-    def _bind_status(self):
-        def on_state(key, value):
+    def _bind_status(self) -> None:
+        def on_state(key: Any, value: Any) -> None:
             if key == "message" and value:
                 kind = self.viewmodel.get_state("message_kind", "info")
                 self.status_label.configure(text=value)
@@ -90,7 +92,7 @@ class SettingsPage(ctk.CTkFrame):
 
     # -- tabs ---------------------------------------------------------------------
 
-    def _build_tabs(self):
+    def _build_tabs(self) -> None:
         tabview = ctk.CTkTabview(self)
         tabview.pack(fill="both", expand=True, padx=20, pady=(0, 20))
 
@@ -100,7 +102,7 @@ class SettingsPage(ctk.CTkFrame):
 
     # -- helpers --------------------------------------------------------------------
 
-    def _bool_var(self, key: str, parent, **kwargs):
+    def _bool_var(self, key: str, parent: Any, **kwargs: Any) -> Any:
         var = ctk.BooleanVar(value=bool(self.viewmodel.value(key, False)))
         widget = ctk.CTkCheckBox(
             parent, text=kwargs.pop("text"), variable=var,
@@ -109,14 +111,14 @@ class SettingsPage(ctk.CTkFrame):
         )
         return widget, var
 
-    def _entry_var(self, key: str, parent, width=100, **kwargs):
+    def _entry_var(self, key: str, parent: Any, width: Any = 100, **kwargs: Any) -> Any:
         entry = ctk.CTkEntry(
             parent, width=width,
             placeholder_text=str(kwargs.pop("placeholder", "")),
         )
         entry.insert(0, str(self.viewmodel.value(key, "")))
 
-        def commit(_event=None):
+        def commit(_event: Any = None) -> None:
             raw = entry.get().strip()
             try:
                 self.viewmodel.set_value(key, int(raw))
@@ -128,7 +130,7 @@ class SettingsPage(ctk.CTkFrame):
 
     # -- appearance tab ---------------------------------------------------------------
 
-    def _build_appearance_tab(self, tab):
+    def _build_appearance_tab(self, tab: Any) -> None:
         ctk.CTkLabel(tab, text="Theme", font=get_font("default", weight="bold", size=12)
                      ).pack(padx=20, pady=(20, 10), anchor="w")
 
@@ -177,14 +179,14 @@ class SettingsPage(ctk.CTkFrame):
         create_tooltip(self.font_slider,
             "Font Size\n\nBase font size (10-20pt) applied across the UI.")
 
-    def _on_font_slider(self, value):
+    def _on_font_slider(self, value: Any) -> None:
         size = round(value)
         self.font_value_label.configure(text=f"{size} pt")
         self.viewmodel.set_value("font_size", size)
 
     # -- preferences tab --------------------------------------------------------------
 
-    def _build_preferences_tab(self, tab):
+    def _build_preferences_tab(self, tab: Any) -> None:
         checks = [
             ("auto_save", "Auto-save projects",
              "Automatically save project changes at regular intervals."),
@@ -208,7 +210,7 @@ class SettingsPage(ctk.CTkFrame):
 
     # -- advanced tab ------------------------------------------------------------------
 
-    def _build_advanced_tab(self, tab):
+    def _build_advanced_tab(self, tab: Any) -> None:
         perf_header = ctk.CTkFrame(tab, fg_color="transparent")
         perf_header.pack(padx=20, pady=(20, 10), anchor="w", fill="x")
         ctk.CTkLabel(perf_header, text="Performance", font=get_font("default", weight="bold", size=12)
@@ -263,12 +265,12 @@ class SettingsPage(ctk.CTkFrame):
 
     # -- actions -------------------------------------------------------------------------
 
-    def _on_save(self):
+    def _on_save(self) -> None:
         _ok, msg = self.viewmodel.save()
         # values already refreshed inside save(); reflect dirty state on controls
         self.status_label.configure(text=msg)
 
-    def _on_reset(self):
+    def _on_reset(self) -> None:
         from genestudio.ui.components import ConfirmDialog
         ConfirmDialog(
             self,
@@ -277,13 +279,13 @@ class SettingsPage(ctk.CTkFrame):
             on_confirm=self._do_reset,
         )
 
-    def _do_reset(self):
+    def _do_reset(self) -> None:
         for category in ("appearance", "preferences", "advanced", "general"):
             self.viewmodel.reset_category(category)
         self.viewmodel.load()
         self._rebuild_controls_from_state()
 
-    def _rebuild_controls_from_state(self):
+    def _rebuild_controls_from_state(self) -> None:
         "()""Re-sync control widgets after reset/load (simplest: rebuild page)."""
         for child in self.winfo_children():
             child.destroy()
@@ -291,5 +293,5 @@ class SettingsPage(ctk.CTkFrame):
         self._build_tabs()
         self._bind_status()
 
-    def cleanup(self):
+    def cleanup(self) -> None:
         pass
