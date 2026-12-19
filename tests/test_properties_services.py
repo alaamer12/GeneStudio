@@ -82,7 +82,7 @@ class TestSettingsProperties:
         # Wipe and re-import
         for key, _ in pairs:
             svc.delete_setting(key)
-        for key, val in pairs:
+        for key, _val in pairs:
             assert svc.get_int_setting(key, default=-1) == -1
 
         ok, _ = svc.import_settings(str(export_file))

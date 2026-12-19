@@ -5,7 +5,7 @@ import customtkinter as ctk
 from genestudio.services.notification_service import NotificationService
 
 _KIND_PREFIX = {
-    "info": "ℹ️",
+    "info": "ℹ️",  # noqa: RUF001 - intentional UI glyph
     "success": "✅",
     "warning": "⚠️",
     "error": "❌",
@@ -101,7 +101,7 @@ class NotificationCenter:
         row = ctk.CTkFrame(parent, fg_color="transparent")
         row.pack(fill="x", pady=2)
 
-        prefix = _KIND_PREFIX.get(item.get("kind", "info"), "ℹ️")
+        prefix = _KIND_PREFIX.get(item.get("kind", "info"), "ℹ️")  # noqa: RUF001 - intentional UI glyph
         unread = not item.get("read")
         weight = "bold" if unread else "normal"
 

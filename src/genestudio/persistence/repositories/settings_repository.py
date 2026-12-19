@@ -42,7 +42,7 @@ class SettingsRepository(BaseRepository[Setting]):
             
         except Exception as e:
             self.logger.error(f"Failed to create setting: {e}")
-            raise RepositoryError(f"Failed to create setting: {e}")
+            raise RepositoryError(f"Failed to create setting: {e}") from e
     
     def get_by_id(self, entity_id: int) -> Setting | None:
         """Get by ID not applicable for settings (key-based)."""
@@ -61,7 +61,7 @@ class SettingsRepository(BaseRepository[Setting]):
             
         except Exception as e:
             self.logger.error(f"Failed to get setting '{key}': {e}")
-            raise RepositoryError(f"Failed to get setting: {e}")
+            raise RepositoryError(f"Failed to get setting: {e}") from e
     
     def update(self, setting: Setting) -> bool:
         """Update an existing setting."""
@@ -90,7 +90,7 @@ class SettingsRepository(BaseRepository[Setting]):
             
         except Exception as e:
             self.logger.error(f"Failed to update setting '{setting.key}': {e}")
-            raise RepositoryError(f"Failed to update setting: {e}")
+            raise RepositoryError(f"Failed to update setting: {e}") from e
     
     def delete(self, entity_id: int) -> bool:
         """Delete by ID not applicable for settings (key-based)."""
@@ -114,7 +114,7 @@ class SettingsRepository(BaseRepository[Setting]):
             
         except Exception as e:
             self.logger.error(f"Failed to delete setting '{key}': {e}")
-            raise RepositoryError(f"Failed to delete setting: {e}")
+            raise RepositoryError(f"Failed to delete setting: {e}") from e
     
     def list(self, filters: dict[str, Any] | None = None) -> list[Setting]:
         """List settings with optional filters."""
@@ -131,7 +131,7 @@ class SettingsRepository(BaseRepository[Setting]):
             
         except Exception as e:
             self.logger.error(f"Failed to list settings: {e}")
-            raise RepositoryError(f"Failed to list settings: {e}")
+            raise RepositoryError(f"Failed to list settings: {e}") from e
     
     def get_by_category(self, category: str) -> builtins.list[Setting]:
         """Get all settings in a category."""
@@ -147,7 +147,7 @@ class SettingsRepository(BaseRepository[Setting]):
             
         except Exception as e:
             self.logger.error(f"Failed to get categories: {e}")
-            raise RepositoryError(f"Failed to get categories: {e}")
+            raise RepositoryError(f"Failed to get categories: {e}") from e
     
     def set_setting(self, key: str, value: Any, value_type: str = "string", category: str = "general") -> Setting:
         """Set a setting value (create or update)."""
@@ -169,7 +169,7 @@ class SettingsRepository(BaseRepository[Setting]):
                 
         except Exception as e:
             self.logger.error(f"Failed to set setting '{key}': {e}")
-            raise RepositoryError(f"Failed to set setting: {e}")
+            raise RepositoryError(f"Failed to set setting: {e}") from e
     
     def get_setting_value(self, key: str, default_value: Any = None) -> Any:
         """Get a setting value with optional default."""
@@ -263,7 +263,7 @@ class SettingsRepository(BaseRepository[Setting]):
             
         except Exception as e:
             self.logger.error(f"Failed to initialize default settings: {e}")
-            raise RepositoryError(f"Failed to initialize default settings: {e}")
+            raise RepositoryError(f"Failed to initialize default settings: {e}") from e
     
     def export_settings(self) -> dict[str, Any]:
         """Export all settings as a dictionary."""
@@ -282,7 +282,7 @@ class SettingsRepository(BaseRepository[Setting]):
             
         except Exception as e:
             self.logger.error(f"Failed to export settings: {e}")
-            raise RepositoryError(f"Failed to export settings: {e}")
+            raise RepositoryError(f"Failed to export settings: {e}") from e
     
     def import_settings(self, settings_data: dict[str, Any]) -> int:
         """Import settings from a dictionary. Returns count of imported settings."""
@@ -306,7 +306,7 @@ class SettingsRepository(BaseRepository[Setting]):
             
         except Exception as e:
             self.logger.error(f"Failed to import settings: {e}")
-            raise RepositoryError(f"Failed to import settings: {e}")
+            raise RepositoryError(f"Failed to import settings: {e}") from e
     
     def _log_activity(self, action: str, entity_type: str, entity_id: int | None, description: str):
         """Log activity for audit trail."""

@@ -85,7 +85,7 @@ class VisualizationPage(ctk.CTkFrame):
         
         self.create_btn = PrimaryButton(
             button_frame,
-            text="➕ Create Plot",
+            text="➕ Create Plot",  # noqa: RUF001 - intentional UI glyph
             width=120,
             command=self._create_new_plot
         )
@@ -481,9 +481,8 @@ class VisualizationPage(ctk.CTkFrame):
         elif key == 'error':
             if value:
                 self._show_status(value, "error")
-        elif key == 'loading':
-            if value:
-                self._show_status("Loading...", "info")
+        elif key == 'loading' and value:
+            self._show_status("Loading...", "info")
     
     def _update_current_plot_display(self, plot_id: str | None):
         """Update the display for the current plot."""

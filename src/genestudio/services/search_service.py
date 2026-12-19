@@ -383,20 +383,20 @@ class SearchService(BaseService):
                     result.relevance_score *= 1.1
                 
                 # Type-specific boosts
-                if result.type == 'projects':
+                if (result.type == 'projects'
+                        and result.metadata.get('status') == 'active'):
                     # Boost active projects
-                    if result.metadata.get('status') == 'active':
-                        result.relevance_score *= 1.1
+                    result.relevance_score *= 1.1
                 
-                elif result.type == 'sequences':
+                elif (result.type == 'sequences'
+                      and result.metadata.get('gc_percentage')):
                     # Boost sequences with more metadata
-                    if result.metadata.get('gc_percentage'):
-                        result.relevance_score *= 1.05
+                    result.relevance_score *= 1.05
                 
-                elif result.type == 'analyses':
+                elif (result.type == 'analyses'
+                      and result.metadata.get('status') == 'completed'):
                     # Boost completed analyses
-                    if result.metadata.get('status') == 'completed':
-                        result.relevance_score *= 1.1
+                    result.relevance_score *= 1.1
             
             # Sort by updated relevance score
             results.sort(key=lambda x: x.relevance_score, reverse=True)

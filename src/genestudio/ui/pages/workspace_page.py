@@ -1,5 +1,6 @@
 """Workspace page - sequence editor and file management with real data binding."""
 
+import contextlib
 import time
 import tkinter as tk
 from pathlib import Path
@@ -231,7 +232,7 @@ class WorkspacePage(ctk.CTkFrame):
         browser_label.pack(side="left")
         
         # Info button for file browser
-        browser_info_button, browser_info_tooltip = create_info_button_with_tooltip(
+        browser_info_button, _browser_info_tooltip = create_info_button_with_tooltip(
             header_container,
             "File Browser\n\n"
             "Navigate and manage sequence files:\n"
@@ -323,9 +324,8 @@ class WorkspacePage(ctk.CTkFrame):
             self._update_save_button_state(value)
         elif key == 'loading':
             self._update_loading_state(value)
-        elif key == 'show_save_dialog':
-            if value:
-                self._show_save_changes_dialog()
+        elif key == 'show_save_dialog' and value:
+            self._show_save_changes_dialog()
     
     def _update_path_display(self, path: str):
         """Update the current path display."""
@@ -474,7 +474,7 @@ class WorkspacePage(ctk.CTkFrame):
         header_frame.pack(fill="x", padx=5, pady=5)
         
         # Sequence name/header
-        current_sequence = self.viewmodel.get_state('current_sequence')
+        self.viewmodel.get_state('current_sequence')
         sequence_header = self.viewmodel.get_state('sequence_header', '')
         
         if self.viewmodel.get_state('is_editing', False):
@@ -722,7 +722,7 @@ class WorkspacePage(ctk.CTkFrame):
         current_sequence = self.viewmodel.get_state('current_sequence')
         filename = current_sequence.header if current_sequence else "sequence"
         
-        dialog = SaveChangesDialog(
+        SaveChangesDialog(
             self,
             filename=filename,
             on_save=self._handle_save_and_continue,
@@ -945,7 +945,5 @@ class WorkspacePage(ctk.CTkFrame):
     
     def __del__(self):
         """Destructor to ensure cleanup."""
-        try:
+        with contextlib.suppress(Exception):
             self.cleanup()
-        except Exception:
-            pass

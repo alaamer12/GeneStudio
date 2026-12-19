@@ -90,7 +90,7 @@ class SearchIndex:
             return str(value)
 
     def add_document(self, doc_id: str, title: str, content: str, 
-                    metadata: dict[str, Any] = None, created_date: datetime = None):
+                    metadata: dict[str, Any] | None = None, created_date: datetime | None = None):
         """Add or update a document in the index."""
         metadata = metadata or {}
         created_date = created_date or datetime.now()
@@ -123,7 +123,7 @@ class SearchIndex:
             conn.execute(f"DELETE FROM {self.data_type}_meta WHERE id = ?", (doc_id,))
             conn.commit()
     
-    def search(self, query: str, limit: int = 50, filters: dict[str, Any] = None) -> list[SearchResult]:
+    def search(self, query: str, limit: int = 50, filters: dict[str, Any] | None = None) -> list[SearchResult]:
         """Search documents in the index."""
         if not query.strip():
             return []
@@ -242,9 +242,8 @@ class SearchIndex:
         for key, value in filters.items():
             if key.startswith('meta_'):
                 meta_key = key[5:]  # Remove 'meta_' prefix
-                if meta_key in result.metadata:
-                    if result.metadata[meta_key] != value:
-                        return False
+                if meta_key in result.metadata and result.metadata[meta_key] != value:
+                    return False
         
         return True
     
@@ -363,8 +362,8 @@ class SearchEngine:
         
         self.logger.info(f"Index built for {data_type}")
     
-    def search(self, query: str, data_types: list[str] = None, 
-               filters: dict[str, Any] = None) -> list[SearchResult]:
+    def search(self, query: str, data_types: list[str] | None = None, 
+               filters: dict[str, Any] | None = None) -> list[SearchResult]:
         """Perform fuzzy search across indexed data."""
         if not query.strip():
             return []
@@ -407,7 +406,7 @@ class SearchEngine:
         return all_results
     
     def _fuzzy_search(self, query: str, data_types: list[str], 
-                     filters: dict[str, Any] = None) -> list[SearchResult]:
+                     filters: dict[str, Any] | None = None) -> list[SearchResult]:
         """Perform fuzzy search when exact search yields few results."""
         best_by_id = {}
         

@@ -266,7 +266,7 @@ class Enhanced3DVisualization(ctk.CTkFrame):
         # Add node labels if provided
         if kwargs.get('node_labels'):
             labels = kwargs['node_labels']
-            for i, (xi, yi, zi) in enumerate(zip(x, y, z)):
+            for i, (xi, yi, zi) in enumerate(zip(x, y, z, strict=False)):
                 if i < len(labels):
                     self.ax.text(xi, yi, zi, f'  {labels[i]}', fontsize=8)
         
@@ -457,9 +457,8 @@ class Enhanced3DVisualization(ctk.CTkFrame):
         if not self.interaction_config['selection_enabled'] or event.inaxes != self.ax:
             return
         
-        if event.button == 1:  # Left click
-            # 3D selection is more complex - simplified implementation
-            if self.plot_data.get('type') == '3d_graph':
+        # 3D selection is more complex - simplified implementation
+        if event.button == 1 and self.plot_data.get('type') == '3d_graph':  # Left click
                 nodes = self.plot_data.get('nodes', [])
                 if nodes:
                     # Find closest node (simplified 2D projection)
@@ -480,12 +479,41 @@ class Enhanced3DVisualization(ctk.CTkFrame):
                         self.selection_callback(selected_node)
     
     def _on_hover(self, event):
-        """Handle mouse hover events."""
-        if event.inaxes != self.ax:
+        """Handle mouse hover events - annotate the nearest graph node."""
+        annot = getattr(self, '_hover_annot', None)
+        if annot is not None:
+            annot.remove()
+            self._hover_annot = None
+
+        if event.inaxes != self.ax or event.xdata is None or event.ydata is None:
             return
-        
-        # Could implement 3D hover tooltips here
-        pass
+
+        nodes = self.plot_data.get('nodes', [])
+        if not nodes:
+            return
+
+        # Nodes are stored as [x, y, z]; hover matching uses the x/y projection,
+        # consistent with the click-selection handler.
+        best_idx, best_dist = min(
+            enumerate(nodes),
+            key=lambda item: (item[1][0] - event.xdata) ** 2
+                           + (item[1][1] - event.ydata) ** 2,
+        )
+        best_dist = best_dist ** 0.5
+        if best_dist > 0.15:  # data units - ignore far hovers
+            return
+
+        node = nodes[best_idx]
+        self._hover_annot = self.ax.annotate(
+            f"node {best_idx} ({node[0]:.3g}, {node[1]:.3g}, {node[2]:.3g})",
+            xy=(node[0], node[1]),
+            xytext=(10, 10),
+            textcoords='offset points',
+            fontsize=8,
+            bbox=dict(boxstyle='round,pad=0.3', facecolor='wheat', alpha=0.9),
+            arrowprops=dict(arrowstyle='->', connectionstyle='arc3,rad=0'),
+        )
+        self.canvas.draw_idle()
     
     def clear(self):
         """Clear the 3D plot."""

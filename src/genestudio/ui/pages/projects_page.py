@@ -1,5 +1,6 @@
 """Projects page with project management functionality and confirmation dialogs."""
 
+import contextlib
 from typing import Any
 
 import customtkinter as ctk
@@ -64,7 +65,7 @@ class ProjectsPage(ctk.CTkFrame):
         title_label.pack(side="left", anchor="w")
         
         # Info button for project management explanation
-        info_button, info_tooltip = create_info_button_with_tooltip(
+        info_button, _info_tooltip = create_info_button_with_tooltip(
             title_container,
             "Project Management\n\n"
             "Projects organize your bioinformatics work:\n"
@@ -85,7 +86,7 @@ class ProjectsPage(ctk.CTkFrame):
         
         self.create_button = PrimaryButton(
             actions_frame,
-            text="➕ Create Project",
+            text="➕ Create Project",  # noqa: RUF001 - intentional UI glyph
             width=140,
             command=self._handle_create_project
         )
@@ -445,9 +446,8 @@ class ProjectsPage(ctk.CTkFrame):
         elif key == 'show_create_dialog':
             if value:
                 self._show_create_project_dialog()
-        elif key == 'show_edit_dialog':
-            if value:
-                self._show_edit_project_dialog()
+        elif key == 'show_edit_dialog' and value:
+            self._show_edit_project_dialog()
     
     def _update_projects_display(self, projects: list):
         """Update the projects display."""
@@ -583,10 +583,8 @@ class ProjectsPage(ctk.CTkFrame):
     
     def __del__(self):
         """Destructor to ensure cleanup."""
-        try:
+        with contextlib.suppress(Exception):
             self.cleanup()
-        except Exception:
-            pass
 
 
 class CreateProjectDialog(ctk.CTkToplevel):

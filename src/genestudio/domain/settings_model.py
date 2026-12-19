@@ -43,14 +43,14 @@ class Setting:
         if self.value_type == "int":
             try:
                 int(self.value)
-            except ValueError:
-                raise ValueError(f"Value '{self.value}' is not a valid integer")
+            except ValueError as e:
+                raise ValueError(f"Value '{self.value}' is not a valid integer") from e
         
         elif self.value_type == "float":
             try:
                 float(self.value)
-            except ValueError:
-                raise ValueError(f"Value '{self.value}' is not a valid float")
+            except ValueError as e:
+                raise ValueError(f"Value '{self.value}' is not a valid float") from e
         
         elif self.value_type == "bool":
             if self.value.lower() not in ["true", "false", "1", "0"]:
@@ -59,8 +59,8 @@ class Setting:
         elif self.value_type == "json":
             try:
                 json.loads(self.value)
-            except json.JSONDecodeError:
-                raise ValueError(f"Value '{self.value}' is not valid JSON")
+            except json.JSONDecodeError as e:
+                raise ValueError(f"Value '{self.value}' is not valid JSON") from e
     
     def get_typed_value(self) -> Any:
         """Get the value converted to its proper type."""

@@ -18,7 +18,7 @@ def hamming_distance(s1: str, s2: str) -> int:
     if len(s1) != len(s2):
         raise ValueError("Strings must have equal length for Hamming distance")
     
-    return sum(c1 != c2 for c1, c2 in zip(s1, s2))
+    return sum(c1 != c2 for c1, c2 in zip(s1, s2, strict=False))
 
 
 def edit_distance(s1: str, s2: str) -> int:

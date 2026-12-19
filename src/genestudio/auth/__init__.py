@@ -16,10 +16,10 @@ from genestudio.auth.password_hasher import (
 from genestudio.auth.recovery import generate_codes, hash_code, verify_code
 
 __all__ = [
+    "MAX_ATTEMPTS",
+    "Argon2PasswordHasher",
     "AuditAction",
     "AuthAuditLog",
-    "Argon2PasswordHasher",
-    "MAX_ATTEMPTS",
     "PasswordHasherProtocol",
     "generate_codes",
     "get_password_hasher",

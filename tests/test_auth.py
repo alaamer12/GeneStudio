@@ -140,7 +140,7 @@ class TestAccountService:
     def test_change_password(self, service):
         svc, session = service
         svc.sign_up("frank", "password123")
-        ok, msg = svc.change_password(session.account_id, "password123", "newpassword9")
+        ok, _msg = svc.change_password(session.account_id, "password123", "newpassword9")
         assert ok
         session.sign_out()
         assert svc.sign_in("frank", "password123")[0] is False
@@ -154,10 +154,10 @@ class TestAccountService:
         assert ok and len(codes) == 8
         session.sign_out()
 
-        ok, msg = svc.reset_password_with_code("grace", codes[0], "brandnewpass1")
+        ok, _msg = svc.reset_password_with_code("grace", codes[0], "brandnewpass1")
         assert ok
         # single-use: same code fails now
-        ok, msg = svc.reset_password_with_code("grace", codes[0], "anotherpass1")
+        ok, _msg = svc.reset_password_with_code("grace", codes[0], "anotherpass1")
         assert not ok
         assert svc.sign_in("grace", "brandnewpass1")[0] is True
 
@@ -167,7 +167,7 @@ class TestAccountService:
         conn.execute(
             "INSERT INTO projects (id, name, owner_account_id) VALUES (900, 'old', NULL)"
         )
-        svc, session = service
+        svc, _session = service
         ok, account = svc.sign_up("first", "password123")
         assert ok
         row = conn.execute(

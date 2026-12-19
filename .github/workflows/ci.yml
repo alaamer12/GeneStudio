@@ -30,3 +30,6 @@ jobs:
 
       - name: Tests (unit + property, headless lane)
         run: uv run pytest -m "not gui" -q
+
+      - name: Tests (GUI smoke lane)
+        run: uv run pytest -m gui -q

@@ -6,6 +6,14 @@ IF YOU ARE GOING TO RUN THE GUI [ie. main.py] just compile it or RUN IT with tim
 ## Loading States & User Feedback
 
 ### Always Show Loading States
+
+> **Reconciliation note (WS-9):** `docs/` is the canonical documentation root
+> (`docs/SRS.md`, `docs/architecture/`, `docs/ENGINEERING_PLAN.md`). Where this
+> steering file disagrees with `docs/`, `docs/` wins. The codebase now lives
+> under `src/genestudio/` in tiered packages - see
+> `docs/architecture/topology.md` for the authoritative layout.
+
+
 - **Never leave users wondering** - Show immediate feedback for all actions
 - **Use skeleton screens** for known layouts (cards, tables, text blocks)
 - **Show progress indicators** for operations with known duration

@@ -1,11 +1,19 @@
 # GeneStudio Pro - UX Components Reference
 
+## Status (WS-9 update)
+
+All components listed below are **implemented** under
+`src/genestudio/ui/components/` (and `chart_engine/` for the animated
+chart canvas). `ErrorBoundary` wraps every page via `page_manager`.
+This document remains the UX grammar reference; canonical requirements
+live in `docs/SRS.md`.
+
 ## 📁 Component Structure
 
-All UX components are located in: `views/components/`
+All UX components are located in: `src/genestudio/ui/components/`
 
 ```
-views/components/
+src/genestudio/ui/components/
 ├── buttons.py              # ✅ Existing
 ├── cards.py                # ✅ Existing
 ├── tables.py               # ✅ Existing

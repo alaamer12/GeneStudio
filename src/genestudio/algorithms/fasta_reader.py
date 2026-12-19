@@ -46,8 +46,8 @@ def read_fasta(filepath: str) -> list[tuple[str, str]]:
                     raise ValueError(f"Invalid DNA sequence for {current_header}")
                 sequences.append((current_header, seq))
                 
-    except FileNotFoundError:
-        raise FileNotFoundError(f"FASTA file not found: {filepath}")
+    except FileNotFoundError as e:
+        raise FileNotFoundError(f"FASTA file not found: {filepath}") from e
     
     if not sequences:
         raise ValueError("No valid sequences found in FASTA file")

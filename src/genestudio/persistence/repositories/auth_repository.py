@@ -7,6 +7,7 @@ authentication policy (lockout, hashing, claim rules) lives in
 
 from __future__ import annotations
 
+import contextlib
 from datetime import datetime
 from typing import Any
 
@@ -57,7 +58,7 @@ class AuthRepository(BaseRepository[Account]):
             raise
         except Exception as e:
             self.logger.error(f"Failed to create account: {e}")
-            raise RepositoryError(f"Failed to create account: {e}")
+            raise RepositoryError(f"Failed to create account: {e}") from e
 
     def get_by_id(self, entity_id: int) -> Account | None:
         rows = self._execute_query(
@@ -96,7 +97,7 @@ class AuthRepository(BaseRepository[Account]):
             raise
         except Exception as e:
             self.logger.error(f"Failed to update account {account.id}: {e}")
-            raise RepositoryError(f"Failed to update account: {e}")
+            raise RepositoryError(f"Failed to update account: {e}") from e
 
     def delete(self, entity_id: int) -> bool:
         self._execute_query("DELETE FROM accounts WHERE id = ?", (entity_id,))
@@ -212,10 +213,8 @@ class AuthRepository(BaseRepository[Account]):
                 _claim(table)
             conn.execute("COMMIT")
         except Exception:
-            try:
+            with contextlib.suppress(Exception):
                 self.db_manager.get_connection().execute("ROLLBACK")
-            except Exception:
-                pass
             raise
         return counts
 

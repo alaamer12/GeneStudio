@@ -66,8 +66,8 @@ class TestAccountIsolation:
 
         p1 = ProjectService(account_id=s1.account_id)
         p2 = ProjectService(account_id=s2.account_id)
-        ok1, proj1 = p1.create_project("Alpha Project")
-        ok2, proj2 = p2.create_project("Beta Project")
+        ok1, _proj1 = p1.create_project("Alpha Project")
+        ok2, _proj2 = p2.create_project("Beta Project")
         assert ok1 and ok2
 
         _, list1 = p1.list_projects()
@@ -108,7 +108,7 @@ class TestReportExportRoundtrip:
         assert ok
 
         ss = SequenceService(account_id)
-        ok, seqs = ss.create_sequence(
+        ok, _seqs = ss.create_sequence(
             proj.id, "exp_seq", "ATGC" * 30, sequence_type="dna")
         assert ok
 

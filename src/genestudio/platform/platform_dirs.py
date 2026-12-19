@@ -1,6 +1,7 @@
 """Platform-specific directory management for GeneStudio Pro using platformdirs."""
 
 import getpass
+from contextlib import suppress
 from pathlib import Path
 
 from platformdirs import user_cache_dir, user_config_dir, user_data_dir, user_log_dir
@@ -137,17 +138,13 @@ def cleanup_temp_files(user_profile: str | None = None, max_age_days: int = 7) -
     current_time = time.time()
     max_age_seconds = max_age_days * 24 * 60 * 60
     
-    try:
+    with suppress(Exception):  # Ignore cleanup errors
         for file_path in temp_dir.rglob("*"):
             if file_path.is_file():
                 file_age = current_time - file_path.stat().st_mtime
                 if file_age > max_age_seconds:
-                    try:
+                    with suppress(OSError):  # Ignore files that can't be deleted
                         file_path.unlink()
-                    except OSError:
-                        pass  # Ignore files that can't be deleted
-    except Exception:
-        pass  # Ignore cleanup errors
 
 
 def get_directory_info(user_profile: str | None = None) -> dict:

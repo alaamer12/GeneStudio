@@ -53,7 +53,7 @@ class ProjectRepository(BaseRepository[Project]):
             
         except Exception as e:
             self.logger.error(f"Failed to create project: {e}")
-            raise RepositoryError(f"Failed to create project: {e}")
+            raise RepositoryError(f"Failed to create project: {e}") from e
     
     def get_by_id(self, project_id: int) -> Project | None:
         """Get project by ID."""
@@ -69,7 +69,7 @@ class ProjectRepository(BaseRepository[Project]):
             
         except Exception as e:
             self.logger.error(f"Failed to get project {project_id}: {e}")
-            raise RepositoryError(f"Failed to get project: {e}")
+            raise RepositoryError(f"Failed to get project: {e}") from e
     
     def update(self, project: Project) -> bool:
         """Update an existing project."""
@@ -102,7 +102,7 @@ class ProjectRepository(BaseRepository[Project]):
             
         except Exception as e:
             self.logger.error(f"Failed to update project {project.id}: {e}")
-            raise RepositoryError(f"Failed to update project: {e}")
+            raise RepositoryError(f"Failed to update project: {e}") from e
     
     def delete(self, project_id: int) -> bool:
         """Delete a project and all associated data."""
@@ -131,7 +131,7 @@ class ProjectRepository(BaseRepository[Project]):
             
         except Exception as e:
             self.logger.error(f"Failed to delete project {project_id}: {e}")
-            raise RepositoryError(f"Failed to delete project: {e}")
+            raise RepositoryError(f"Failed to delete project: {e}") from e
     
     def list(self, filters: dict[str, Any] | None = None) -> list[Project]:
         """List projects with optional filters."""
@@ -195,7 +195,7 @@ class ProjectRepository(BaseRepository[Project]):
             
         except Exception as e:
             self.logger.error(f"Failed to list projects: {e}")
-            raise RepositoryError(f"Failed to list projects: {e}")
+            raise RepositoryError(f"Failed to list projects: {e}") from e
     
     def get_by_name(self, name: str) -> Project | None:
         """Get project by name."""
@@ -211,7 +211,7 @@ class ProjectRepository(BaseRepository[Project]):
             
         except Exception as e:
             self.logger.error(f"Failed to get project by name '{name}': {e}")
-            raise RepositoryError(f"Failed to get project by name: {e}")
+            raise RepositoryError(f"Failed to get project by name: {e}") from e
     
     def get_active_projects(self) -> builtins.list[Project]:
         """Get all active projects."""
@@ -254,7 +254,7 @@ class ProjectRepository(BaseRepository[Project]):
             
         except Exception as e:
             self.logger.error(f"Failed to get project statistics: {e}")
-            raise RepositoryError(f"Failed to get project statistics: {e}")
+            raise RepositoryError(f"Failed to get project statistics: {e}") from e
     
     def update_sequence_count(self, project_id: int, delta: int) -> bool:
         """Update sequence count for a project."""
@@ -273,7 +273,7 @@ class ProjectRepository(BaseRepository[Project]):
             
         except Exception as e:
             self.logger.error(f"Failed to update sequence count for project {project_id}: {e}")
-            raise RepositoryError(f"Failed to update sequence count: {e}")
+            raise RepositoryError(f"Failed to update sequence count: {e}") from e
     
     def update_analysis_count(self, project_id: int, delta: int) -> bool:
         """Update analysis count for a project."""
@@ -292,7 +292,7 @@ class ProjectRepository(BaseRepository[Project]):
             
         except Exception as e:
             self.logger.error(f"Failed to update analysis count for project {project_id}: {e}")
-            raise RepositoryError(f"Failed to update analysis count: {e}")
+            raise RepositoryError(f"Failed to update analysis count: {e}") from e
     
     def search_projects(self, search_term: str) -> builtins.list[Project]:
         """Search projects by name or description."""
@@ -314,7 +314,7 @@ class ProjectRepository(BaseRepository[Project]):
             
         except Exception as e:
             self.logger.error(f"Failed to search projects: {e}")
-            raise RepositoryError(f"Failed to search projects: {e}")
+            raise RepositoryError(f"Failed to search projects: {e}") from e
     
     def _log_activity(self, action: str, entity_type: str, entity_id: int, description: str):
         """Log activity for audit trail."""

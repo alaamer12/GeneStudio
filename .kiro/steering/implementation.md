@@ -6,17 +6,27 @@ IF YOU ARE GOING TO RUN THE GUI [ie. main.py] just compile it or RUN IT with tim
 ## Current Status & Implementation Priority
 
 ### ✅ Completed (Enterprise UI Scaffold)
+
+> **Reconciliation note (WS-9):** `docs/` is the canonical documentation root
+> (`docs/SRS.md`, `docs/architecture/`, `docs/ENGINEERING_PLAN.md`). Where this
+> steering file disagrees with `docs/`, `docs/` wins. The codebase now lives
+> under `src/genestudio/` in tiered packages - see
+> `docs/architecture/topology.md` for the authoritative layout.
+
+
 - **Complete 12-page enterprise GUI** with professional navigation
 - **Core bioinformatics algorithms** (8 modules) implemented from scratch
 - **Reusable component library** (buttons, cards, tables, modals, plots)
 - **Page management system** with routing and navigation history
 - **Professional design system** with dark/light themes
 
-### ⚠️ Critical Gap: UI-Backend Disconnection
-- **All UI is placeholder-based** - buttons don't perform real actions
-- **No data persistence** - no database, file management, or state saving
-- **No integration layer** - UI and algorithms are completely separate
-- **No error handling** - no validation, logging, or user feedback systems
+### ✅ Gap Closed (WS-0..WS-9 program, see docs/ENGINEERING_PLAN.md)
+- All pages are bound to services/viewmodels - no placeholder actions remain
+- DuckDB persistence with versioned migrations, account-scoped repositories
+- Local account system: Argon2id, lockout, recovery codes, audit log
+- Error handling: domain error hierarchy, ErrorBoundary on all pages,
+  structured logging in logs/, resource monitoring
+- Remaining work is post-release polish - see plan's deferred list
 
 ## Implementation Milestones
 

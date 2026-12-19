@@ -7,6 +7,7 @@ callers pass only action names and non-secret detail strings.
 
 from __future__ import annotations
 
+import contextlib
 from typing import Protocol
 
 
@@ -51,7 +52,5 @@ class AuthAuditLog:
         success: bool = True,
     ) -> None:
         """Append one audit row. Never raises - audit must not break auth."""
-        try:
+        with contextlib.suppress(Exception):
             self._repo.log_auth_event(account_id, action, detail, success)
-        except Exception:
-            pass

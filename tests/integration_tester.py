@@ -325,7 +325,7 @@ class IntegrationTester:
         from genestudio.persistence.db_manager import DatabaseManager
         
         db = DatabaseManager()
-        conn = db.get_connection()
+        db.get_connection()
         
         # Test basic query
         result = db.execute_query("SELECT 1 as test")
@@ -533,11 +533,11 @@ class IntegrationTester:
         service = ProjectService()
         
         # Test invalid project creation
-        success, result = service.create_project("", "invalid_type")
+        success, _result = service.create_project("", "invalid_type")
         assert not success, "Should have failed with invalid data"
         
         # Test getting non-existent project
-        success, result = service.get_project(99999)
+        success, _result = service.get_project(99999)
         assert not success, "Should have failed for non-existent project"
     
     # File operation tests
@@ -758,7 +758,7 @@ class IntegrationTester:
         
         # Create and handle error
         test_error = GeneStudioError("Test error")
-        handled_error = handler.handle_error(test_error, suppress=True)
+        handler.handle_error(test_error, suppress=True)
         
         assert recovery_called, "Recovery strategy should have been called"
     
@@ -789,7 +789,7 @@ class IntegrationTester:
         assert success
         
         # 4. Verify project statistics
-        success, stats = project_service.get_project_statistics()
+        success, _stats = project_service.get_project_statistics()
         assert success
         
         # 5. Clean up
@@ -841,7 +841,7 @@ class IntegrationTester:
         
         # Modify project
         project.description = "Modified description"
-        success, result = service.update_project(project)
+        success, _result = service.update_project(project)
         assert success
         
         # Retrieve and verify persistence
@@ -857,7 +857,7 @@ class IntegrationTester:
         from genestudio.ui.window_state_manager import WindowStateManager
         
         # This is a simplified test since we don't have a full UI context
-        manager = WindowStateManager()
+        WindowStateManager()
         
         # Test state data structure
         test_state = {

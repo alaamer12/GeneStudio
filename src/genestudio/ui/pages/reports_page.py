@@ -1,5 +1,7 @@
 """Reports page - template-driven report generation and history."""
 
+import contextlib
+
 import customtkinter as ctk
 
 from genestudio.ui.components import (
@@ -70,7 +72,7 @@ class ReportsPage(ctk.CTkFrame):
             "quality": "Generate",
             "custom": "Generate",
         }
-        for i, (key, label) in enumerate(templates.items()):
+        for _i, (key, label) in enumerate(templates.items()):
             card = ActionCard(
                 grid, title=label,
                 description=self._template_desc(key),
@@ -104,10 +106,8 @@ class ReportsPage(ctk.CTkFrame):
     # ------------------------------------------------------------------ data
 
     def _refresh_table(self):
-        try:
+        with contextlib.suppress(Exception):
             self.table.clear()
-        except Exception:
-            pass
         self._report_rows = {}
         for row in self.viewmodel.get_state("reports", []):
             rid = row.get("id")

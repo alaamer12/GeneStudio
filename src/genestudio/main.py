@@ -5,7 +5,7 @@ A professional desktop GUI application for DNA sequence analysis implementing
 core bioinformatics algorithms with enterprise-grade multi-page interface.
 """
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 import sys
 

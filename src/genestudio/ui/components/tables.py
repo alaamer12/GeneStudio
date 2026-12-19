@@ -53,7 +53,7 @@ class DataTable(ctk.CTkFrame):
         data = [(self.tree.set(item, col), item) for item in self.tree.get_children("")]
         data.sort(reverse=self.sort_reverse)
         
-        for index, (val, item) in enumerate(data):
+        for index, (_val, item) in enumerate(data):
             self.tree.move(item, "", index)
         
         self.sort_reverse = not self.sort_reverse

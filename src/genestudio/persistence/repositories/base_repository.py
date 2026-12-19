@@ -114,10 +114,10 @@ class BaseRepository(ABC, Generic[T]):
             return self.db_manager.execute_query(query, params)
         except DatabaseError as e:
             self.logger.error(f"Database query failed: {query}, params: {params}, error: {e}")
-            raise RepositoryError(f"Database operation failed: {e}")
+            raise RepositoryError(f"Database operation failed: {e}") from e
         except Exception as e:
             self.logger.error(f"Unexpected error in query: {query}, params: {params}, error: {e}")
-            raise RepositoryError(f"Unexpected database error: {e}")
+            raise RepositoryError(f"Unexpected database error: {e}") from e
     
     def _execute_transaction(self, operations: builtins.list[callable]) -> bool:
         """Execute multiple operations in a transaction."""
@@ -125,10 +125,10 @@ class BaseRepository(ABC, Generic[T]):
             return self.db_manager.execute_transaction(operations)
         except DatabaseError as e:
             self.logger.error(f"Transaction failed: {e}")
-            raise RepositoryError(f"Transaction failed: {e}")
+            raise RepositoryError(f"Transaction failed: {e}") from e
         except Exception as e:
             self.logger.error(f"Unexpected error in transaction: {e}")
-            raise RepositoryError(f"Unexpected transaction error: {e}")
+            raise RepositoryError(f"Unexpected transaction error: {e}") from e
     
     def _build_where_clause(self, filters: dict[str, Any] | None) -> tuple[str, tuple]:
         """Build WHERE clause from filters."""

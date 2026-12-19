@@ -263,7 +263,7 @@ class SettingsPage(ctk.CTkFrame):
     # -- actions -------------------------------------------------------------------------
 
     def _on_save(self):
-        ok, msg = self.viewmodel.save()
+        _ok, msg = self.viewmodel.save()
         # values already refreshed inside save(); reflect dirty state on controls
         self.status_label.configure(text=msg)
 

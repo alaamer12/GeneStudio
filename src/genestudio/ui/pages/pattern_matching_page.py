@@ -61,7 +61,7 @@ class PatternMatchingPage(ctk.CTkFrame):
         title_label.pack(side="left")
         
         # Info button for pattern matching
-        pattern_info_button, pattern_info_tooltip = create_info_button_with_tooltip(
+        pattern_info_button, _pattern_info_tooltip = create_info_button_with_tooltip(
             title_container,
             "Pattern Matching Algorithms\n\n"
             "Find occurrences of specific patterns in biological sequences:\n\n"
@@ -134,7 +134,7 @@ class PatternMatchingPage(ctk.CTkFrame):
         config_header_label.pack(side="left", anchor="w")
         
         # Info button for search configuration
-        config_info_button, config_info_tooltip = create_info_button_with_tooltip(
+        config_info_button, _config_info_tooltip = create_info_button_with_tooltip(
             config_header_container,
             "Search Configuration\n\n"
             "Configure pattern matching parameters:\n"
@@ -320,7 +320,7 @@ class PatternMatchingPage(ctk.CTkFrame):
         results_header_label.pack(side="left", anchor="w")
         
         # Info button for search results
-        results_info_button, results_info_tooltip = create_info_button_with_tooltip(
+        results_info_button, _results_info_tooltip = create_info_button_with_tooltip(
             results_header_container,
             "Pattern Matching Results\n\n"
             "Displays all pattern occurrences found in sequences:\n\n"

@@ -322,10 +322,7 @@ class VisualizationService(BaseService):
             return False
         
         # Validate source ID
-        if not isinstance(source['source_id'], (int, str)):
-            return False
-        
-        return True
+        return isinstance(source['source_id'], (int, str))
     
     def _fetch_plot_data(self, plot_config: dict[str, Any]) -> dict[str, Any]:
         """Fetch data for a plot from its configured sources."""
@@ -742,7 +739,7 @@ class VisualizationService(BaseService):
             
         except Exception as e:
             plt.close(fig)
-            raise ServiceError(f"Failed to export plot: {e}")
+            raise ServiceError(f"Failed to export plot: {e}") from e
     
     def _start_data_monitoring(self, plot_id: str):
         """Start monitoring data changes for real-time updates."""

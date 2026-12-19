@@ -131,7 +131,7 @@ def test_genbank_roundtrip_preserves_sequences(records):
     parsed = parse_genbank(out)
     assert len(parsed) == len(records)
     import re as _re
-    for (h, s), (ph, ps) in zip(records, parsed):
+    for (h, s), (ph, ps) in zip(records, parsed, strict=False):
         assert ps == s.upper()
         # Headers are whitespace-normalized by the serializer
         def norm(t):
@@ -162,7 +162,7 @@ def test_csv_roundtrip(rows):
     parsed = parse_csv(text)
     assert len(parsed) == len(rows)
     import re as _re
-    for row, (header, seq) in zip(rows, parsed):
+    for row, (header, seq) in zip(rows, parsed, strict=False):
         assert seq == row["sequence"].upper()
         # Parser strips header whitespace
         def norm(t):

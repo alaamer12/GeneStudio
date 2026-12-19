@@ -154,9 +154,7 @@ class Validator:
             num_value = float(value)
             if rule.min_value is not None and num_value < rule.min_value:
                 return False
-            if rule.max_value is not None and num_value > rule.max_value:
-                return False
-            return True
+            return not (rule.max_value is not None and num_value > rule.max_value)
         except (ValueError, TypeError):
             return False
     
@@ -166,9 +164,7 @@ class Validator:
             length = len(value)
             if rule.min_value is not None and length < rule.min_value:
                 return False
-            if rule.max_value is not None and length > rule.max_value:
-                return False
-            return True
+            return not (rule.max_value is not None and length > rule.max_value)
         except TypeError:
             return False
     
@@ -507,9 +503,8 @@ class AnalysisValidator(Validator):
                 result.add_error('algorithm', f"Invalid algorithm. Must be one of: {valid_algorithms}")
         
         # Case sensitive
-        if 'case_sensitive' in params:
-            if not isinstance(params['case_sensitive'], bool):
-                result.add_error('case_sensitive', "case_sensitive must be a boolean")
+        if 'case_sensitive' in params and not isinstance(params['case_sensitive'], bool):
+            result.add_error('case_sensitive', "case_sensitive must be a boolean")
         
         return result
     

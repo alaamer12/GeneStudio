@@ -303,7 +303,7 @@ class TooltipTemplates:
         return f"{format_name} ({extensions})\n{description}"
     
     @staticmethod
-    def validation_format(field_name: str, format_desc: str, example: str = None) -> str:
+    def validation_format(field_name: str, format_desc: str, example: str | None = None) -> str:
         """Template for validation tooltips."""
         base = f"{field_name}: {format_desc}"
         if example:
@@ -311,7 +311,7 @@ class TooltipTemplates:
         return base
     
     @staticmethod
-    def algorithm_info(name: str, description: str, complexity: str = None) -> str:
+    def algorithm_info(name: str, description: str, complexity: str | None = None) -> str:
         """Template for algorithm explanation tooltips."""
         base = f"{name}\n\n{description}"
         if complexity:
@@ -319,7 +319,7 @@ class TooltipTemplates:
         return base
     
     @staticmethod
-    def disabled_reason(action: str, reason: str, solution: str = None) -> str:
+    def disabled_reason(action: str, reason: str, solution: str | None = None) -> str:
         """Template for disabled control tooltips."""
         base = f"{action} not available: {reason}"
         if solution:
@@ -327,7 +327,7 @@ class TooltipTemplates:
         return base
     
     @staticmethod
-    def bioinformatics_term(term: str, definition: str, context: str = None) -> str:
+    def bioinformatics_term(term: str, definition: str, context: str | None = None) -> str:
         """Template for bioinformatics terminology tooltips."""
         base = f"{term}\n\n{definition}"
         if context:
@@ -352,7 +352,7 @@ def create_info_button_with_tooltip(parent, help_text: str, **button_kwargs) -> 
     
     # Default button configuration for info buttons
     default_config = {
-        'text': 'ℹ️',
+        'text': 'ℹ️',  # noqa: RUF001 - intentional UI glyph
         'width': 24,
         'height': 24,
         'font': ('Arial', 12),

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "genestudio"
-version = "1.0.0"
+version = "1.1.0"
 description = "Local-first desktop workbench for DNA sequence analysis and bioinformatics algorithms"
 readme = "README.md"
 license = { text = "MIT" }
@@ -113,20 +113,6 @@ ignore = [
     "E501",   # line length handled by formatter
     "B008",   # function calls in defaults - common in UI/toolkit code
     "SIM108", # ternary suggestions - readability choice
-    # Legacy lint debt (159 findings at migration, tracked for incremental
-    # cleanup - see ENGINEERING_PLAN WS-9 lint sweep). New code should still
-    # follow these rules; they are ignored only until the backlog is burned down.
-    "B904",   # raise-without-from-inside-except
-    "RUF059", # unused-unpacked-variable
-    "RUF013", # implicit-optional
-    "F841",   # unused-variable
-    "SIM102", # collapsible-if
-    "RUF001", # ambiguous-unicode-character-string
-    "SIM105", # suppressible-exception
-    "B007",   # unused-loop-control-variable
-    "B905",   # zip-without-explicit-strict
-    "SIM103", # needless-bool
-    "RUF022", # unsorted-dunder-all
 ]
 
 [tool.ruff.lint.per-file-ignores]

@@ -23,6 +23,8 @@ import customtkinter as ctk
 import matplotlib
 
 matplotlib.use("TkAgg")
+import contextlib
+
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
 
@@ -349,12 +351,8 @@ class ChartCanvas(ctk.CTkFrame):
         self._destroyed = True
         self.scheduler.cancel_all("destroy")
         for cid in self._mpl_cids:
-            try:
+            with contextlib.suppress(Exception):
                 self.canvas.mpl_disconnect(cid)
-            except Exception:
-                pass
         self._mpl_cids.clear()
-        try:
+        with contextlib.suppress(Exception):
             matplotlib.pyplot.close(self.figure)
-        except Exception:
-            pass

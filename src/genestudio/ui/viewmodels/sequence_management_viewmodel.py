@@ -15,7 +15,7 @@ from genestudio.ui.viewmodels.base_viewmodel import BaseViewModel
 class BatchOperation:
     """Represents a batch operation on sequences."""
     
-    def __init__(self, operation_type: str, sequence_ids: list[int], parameters: dict[str, Any] = None):
+    def __init__(self, operation_type: str, sequence_ids: list[int], parameters: dict[str, Any] | None = None):
         self.operation_id = f"batch_{int(time.time() * 1000)}"
         self.operation_type = operation_type
         self.sequence_ids = sequence_ids
@@ -32,7 +32,7 @@ class BatchOperation:
         """Get completion percentage."""
         return self.progress * 100
     
-    def update_individual_status(self, sequence_id: int, status: str, error: str = None):
+    def update_individual_status(self, sequence_id: int, status: str, error: str | None = None):
         """Update status for individual sequence."""
         self.individual_status[sequence_id] = status
         if error:
@@ -259,7 +259,7 @@ class SequenceManagementViewModel(BaseViewModel):
         return [s for s in all_sequences if s.id in selected_ids]
     
     def import_sequences(self, file_paths: list[str], project_id: int, 
-                        import_options: dict[str, Any] = None):
+                        import_options: dict[str, Any] | None = None):
         """Import sequences from multiple files."""
         if not file_paths:
             return
@@ -308,7 +308,7 @@ class SequenceManagementViewModel(BaseViewModel):
         AsyncExecutor.run_with_progress(import_operation, progress_callback, on_success, on_error)
     
     def export_sequences(self, sequence_ids: list[int], export_format: str, 
-                        output_path: str, export_options: dict[str, Any] = None):
+                        output_path: str, export_options: dict[str, Any] | None = None):
         """Export selected sequences."""
         if not sequence_ids:
             return
@@ -351,7 +351,7 @@ class SequenceManagementViewModel(BaseViewModel):
         AsyncExecutor.run_with_progress(export_operation, progress_callback, on_success, on_error)
     
     def start_batch_operation(self, operation_type: str, sequence_ids: list[int], 
-                             parameters: dict[str, Any] = None) -> str:
+                             parameters: dict[str, Any] | None = None) -> str:
         """Start a batch operation on multiple sequences."""
         if not sequence_ids:
             raise ValueError("No sequences specified for batch operation")
@@ -426,7 +426,7 @@ class SequenceManagementViewModel(BaseViewModel):
     def _execute_batch_export(self, batch_op: BatchOperation):
         """Execute batch export operation."""
         try:
-            export_format = batch_op.parameters.get('format', 'fasta')
+            batch_op.parameters.get('format', 'fasta')
             output_path = batch_op.parameters.get('output_path')
             
             if not output_path:

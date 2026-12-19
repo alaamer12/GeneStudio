@@ -182,9 +182,8 @@ class ExportPage(ctk.CTkFrame):
     def _on_viewmodel_update(self, key: str, value):
         if key == "exports":
             self._render_history()
-        elif key == "error":
-            if value:
-                show_error(str(value))
+        elif key == "error" and value:
+            show_error(str(value))
 
     def _render_history(self):
         exports = self.viewmodel.state.get("exports", [])

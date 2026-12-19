@@ -57,7 +57,7 @@ def ref_approx_matches(text: str, pattern: str, max_dist: int) -> set[int]:
     """Independent reference: enumerate every start position and every window
     length, keep starts where ANY substring is within max_dist."""
     starts = set()
-    n, m = len(text), len(pattern)
+    n, _m = len(text), len(pattern)
     for i in range(n):
         for w in range(1, n - i + 1):
             if ref_edit_distance(text[i:i + w], pattern) <= max_dist:
@@ -131,7 +131,7 @@ class TestApproximateMatchCorrectness:
             with pytest.raises(ValueError):
                 approximate_match.hamming_distance(s1, s2)
         else:
-            expected = sum(c1 != c2 for c1, c2 in zip(s1, s2))
+            expected = sum(c1 != c2 for c1, c2 in zip(s1, s2, strict=False))
             assert approximate_match.hamming_distance(s1, s2) == expected
 
     @given(
@@ -201,7 +201,7 @@ class TestSequenceOpsCorrectness:
     def test_complement_preserves_unknown_bases(self, seq):
         comp = sequence_ops.complement(seq)
         assert len(comp) == len(seq)
-        for orig, c in zip(seq.upper(), comp):
+        for orig, c in zip(seq.upper(), comp, strict=False):
             expected = {"A": "T", "T": "A", "C": "G", "G": "C"}.get(orig, orig)
             assert c == expected
 

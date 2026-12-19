@@ -65,7 +65,7 @@ class SequenceRepository(BaseRepository[Sequence]):
             
         except Exception as e:
             self.logger.error(f"Failed to create sequence: {e}")
-            raise RepositoryError(f"Failed to create sequence: {e}")
+            raise RepositoryError(f"Failed to create sequence: {e}") from e
     
     def get_by_id(self, sequence_id: int) -> Sequence | None:
         """Get sequence by ID."""
@@ -89,7 +89,7 @@ class SequenceRepository(BaseRepository[Sequence]):
             
         except Exception as e:
             self.logger.error(f"Failed to get sequence {sequence_id}: {e}")
-            raise RepositoryError(f"Failed to get sequence: {e}")
+            raise RepositoryError(f"Failed to get sequence: {e}") from e
     
     def update(self, sequence: Sequence) -> bool:
         """Update an existing sequence."""
@@ -127,7 +127,7 @@ class SequenceRepository(BaseRepository[Sequence]):
             
         except Exception as e:
             self.logger.error(f"Failed to update sequence {sequence.id}: {e}")
-            raise RepositoryError(f"Failed to update sequence: {e}")
+            raise RepositoryError(f"Failed to update sequence: {e}") from e
     
     def delete(self, sequence_id: int) -> bool:
         """Delete a sequence and associated files."""
@@ -158,7 +158,7 @@ class SequenceRepository(BaseRepository[Sequence]):
             
         except Exception as e:
             self.logger.error(f"Failed to delete sequence {sequence_id}: {e}")
-            raise RepositoryError(f"Failed to delete sequence: {e}")
+            raise RepositoryError(f"Failed to delete sequence: {e}") from e
     
     def list(self, filters: dict[str, Any] | None = None) -> list[Sequence]:
         """List sequences with optional filters."""
@@ -194,7 +194,7 @@ class SequenceRepository(BaseRepository[Sequence]):
             
         except Exception as e:
             self.logger.error(f"Failed to list sequences: {e}")
-            raise RepositoryError(f"Failed to list sequences: {e}")
+            raise RepositoryError(f"Failed to list sequences: {e}") from e
     
     def get_by_project(self, project_id: int) -> builtins.list[Sequence]:
         """Get all sequences for a project."""
@@ -236,7 +236,7 @@ class SequenceRepository(BaseRepository[Sequence]):
             
         except Exception as e:
             self.logger.error(f"Failed to get sequence by header: {e}")
-            raise RepositoryError(f"Failed to get sequence by header: {e}")
+            raise RepositoryError(f"Failed to get sequence by header: {e}") from e
     
     def search_sequences(self, search_term: str, project_id: int | None = None) -> builtins.list[Sequence]:
         """Search sequences by header or notes."""
@@ -264,7 +264,7 @@ class SequenceRepository(BaseRepository[Sequence]):
             
         except Exception as e:
             self.logger.error(f"Failed to search sequences: {e}")
-            raise RepositoryError(f"Failed to search sequences: {e}")
+            raise RepositoryError(f"Failed to search sequences: {e}") from e
     
     def get_sequence_statistics(self, project_id: int | None = None) -> dict[str, Any]:
         """Get sequence statistics."""
@@ -309,7 +309,7 @@ class SequenceRepository(BaseRepository[Sequence]):
             
         except Exception as e:
             self.logger.error(f"Failed to get sequence statistics: {e}")
-            raise RepositoryError(f"Failed to get sequence statistics: {e}")
+            raise RepositoryError(f"Failed to get sequence statistics: {e}") from e
     
     def get_sequences_by_tag(self, tag: str, project_id: int | None = None) -> builtins.list[Sequence]:
         """Get sequences by tag."""
@@ -340,7 +340,7 @@ class SequenceRepository(BaseRepository[Sequence]):
             
         except Exception as e:
             self.logger.error(f"Failed to get sequences by tag: {e}")
-            raise RepositoryError(f"Failed to get sequences by tag: {e}")
+            raise RepositoryError(f"Failed to get sequences by tag: {e}") from e
     
     def _store_sequence_file(self, sequence: Sequence) -> Path:
         """Store sequence data in a file."""
@@ -358,7 +358,7 @@ class SequenceRepository(BaseRepository[Sequence]):
             
         except Exception as e:
             self.logger.error(f"Failed to store sequence file: {e}")
-            raise RepositoryError(f"Failed to store sequence file: {e}")
+            raise RepositoryError(f"Failed to store sequence file: {e}") from e
     
     def _load_sequence_file(self, file_path: str) -> str:
         """Load sequence data from a file."""
@@ -378,7 +378,7 @@ class SequenceRepository(BaseRepository[Sequence]):
             
         except Exception as e:
             self.logger.error(f"Failed to load sequence file {file_path}: {e}")
-            raise RepositoryError(f"Failed to load sequence file: {e}")
+            raise RepositoryError(f"Failed to load sequence file: {e}") from e
     
     def _delete_sequence_file(self, file_path: str):
         """Delete sequence file."""

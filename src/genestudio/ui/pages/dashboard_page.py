@@ -1,5 +1,6 @@
 """Dashboard page - main landing page with real data binding."""
 
+import contextlib
 from typing import Any
 
 import customtkinter as ctk
@@ -9,6 +10,7 @@ from genestudio.ui.components import (
     EmptyDashboard,
     InfoCard,
     StatCard,
+    set_footer_info,
     show_error,
     show_success,
 )
@@ -61,7 +63,7 @@ class DashboardPage(ctk.CTkFrame):
         title_label.pack(side="left", anchor="w")
         
         # Info button for dashboard explanation
-        info_button, info_tooltip = create_info_button_with_tooltip(
+        info_button, _info_tooltip = create_info_button_with_tooltip(
             header_container,
             "Dashboard Overview\n\n"
             "The dashboard provides a real-time overview of your bioinformatics work:\n"
@@ -161,7 +163,7 @@ class DashboardPage(ctk.CTkFrame):
         actions_label.pack(side="left", anchor="w")
         
         # Info button for quick actions
-        actions_info_button, actions_info_tooltip = create_info_button_with_tooltip(
+        actions_info_button, _actions_info_tooltip = create_info_button_with_tooltip(
             actions_header,
             "Quick Actions\n\n"
             "Shortcuts to common bioinformatics tasks:\n"
@@ -185,7 +187,7 @@ class DashboardPage(ctk.CTkFrame):
         activity_label.pack(side="left", anchor="w")
         
         # Info button for recent activity
-        activity_info_button, activity_info_tooltip = create_info_button_with_tooltip(
+        activity_info_button, _activity_info_tooltip = create_info_button_with_tooltip(
             activity_header,
             "Recent Activity Feed\n\n"
             "Tracks your latest bioinformatics work:\n"
@@ -212,9 +214,8 @@ class DashboardPage(ctk.CTkFrame):
                 self._show_loading_state()
             else:
                 self._hide_loading_state()
-        elif key == 'error_load_dashboard':
-            if value:
-                self._show_error_state(value)
+        elif key == 'error_load_dashboard' and value:
+            self._show_error_state(value)
     
     def _update_statistics(self, stats: dict):
         """Update statistics cards with real data."""
@@ -270,7 +271,7 @@ class DashboardPage(ctk.CTkFrame):
         ]
         
         # Update each stat card
-        for i, (frame, config) in enumerate(zip(self.stats_frames, stat_configs)):
+        for _i, (frame, config) in enumerate(zip(self.stats_frames, stat_configs, strict=False)):
             # Clear frame and stop any skeleton animations
             for widget in frame.winfo_children():
                 # Stop skeleton animations before destroying
@@ -368,12 +369,12 @@ class DashboardPage(ctk.CTkFrame):
     
     def _show_loading_state(self):
         """Show loading state for entire dashboard."""
-        # Stats already show skeleton loaders
-        pass
-    
+        # Stats already show skeleton loaders; reflect state in the footer
+        set_footer_info("Loading dashboard...")
+
     def _hide_loading_state(self):
         """Hide loading state."""
-        pass
+        set_footer_info("")
     
     def _show_error_state(self, error_message: str):
         """Show error state."""
@@ -401,7 +402,7 @@ class DashboardPage(ctk.CTkFrame):
         
         # Check if empty state should be shown
         if self.viewmodel.is_empty_state():
-            empty_config = self.viewmodel.get_empty_state_config()
+            self.viewmodel.get_empty_state_config()
             empty_dashboard = EmptyDashboard(
                 self.actions_frame,
                 on_create_project=self._handle_create_project,
@@ -532,7 +533,5 @@ class DashboardPage(ctk.CTkFrame):
     
     def __del__(self):
         """Destructor to ensure cleanup."""
-        try:
+        with contextlib.suppress(Exception):
             self.cleanup()
-        except Exception:
-            pass

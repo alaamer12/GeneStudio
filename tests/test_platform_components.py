@@ -5,7 +5,6 @@ covering cache, resource monitoring, search engine, pagination, and the
 sequence-management ViewModel.
 """
 
-import pytest
 
 
 def test_cache_manager_roundtrip():

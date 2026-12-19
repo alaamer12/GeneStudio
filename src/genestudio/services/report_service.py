@@ -60,7 +60,7 @@ class ReportService:
     # -- data gathering -----------------------------------------------------
 
     def _collect(self, project_id: int | None = None) -> dict[str, Any]:
-        report_repo, project_repo, seq_repo, analysis_repo = self._repos()
+        _report_repo, project_repo, seq_repo, analysis_repo = self._repos()
         projects = project_repo.list({"limit": 500})
         sequences = seq_repo.list({"limit": 500})
         analyses = analysis_repo.list({"limit": 500})

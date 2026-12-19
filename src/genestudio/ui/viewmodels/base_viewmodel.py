@@ -1,6 +1,7 @@
 """Base ViewModel class with observer pattern and state management."""
 
 from collections.abc import Callable
+from contextlib import suppress
 from typing import Any
 
 from genestudio.platform.logger import get_logger
@@ -184,7 +185,5 @@ class BaseViewModel:
     
     def __del__(self):
         """Destructor to ensure cleanup."""
-        try:
+        with suppress(Exception):  # Ignore errors during cleanup
             self.cleanup()
-        except Exception:
-            pass  # Ignore errors during cleanup

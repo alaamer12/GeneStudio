@@ -9,6 +9,14 @@ GeneStudio is a modern desktop GUI application for DNA sequence analysis and bio
 
 ## Target Users
 
+
+> **Reconciliation note (WS-9):** `docs/` is the canonical documentation root
+> (`docs/SRS.md`, `docs/architecture/`, `docs/ENGINEERING_PLAN.md`). Where this
+> steering file disagrees with `docs/`, `docs/` wins. The codebase now lives
+> under `src/genestudio/` in tiered packages - see
+> `docs/architecture/topology.md` for the authoritative layout.
+
+
 - **Students** learning bioinformatics and computational biology
 - **Researchers** needing quick sequence analysis without heavy bioinformatics software
 - **Developers** exploring algorithm implementations in biological contexts
@@ -73,7 +81,14 @@ All core algorithms are implemented from scratch without external bioinformatics
 
 ## Development Milestones
 
-### Current Status: UI Complete, Backend Integration Needed
+### Current Status: Feature-Complete (post WS-0..WS-9 program)
+- ✅ Complete enterprise GUI (12 pages, navigation, components)
+- ✅ Core algorithms implemented and property-tested
+- ✅ DuckDB persistence with migrations and account isolation
+- ✅ Local auth (Argon2id, lockout, recovery codes, audit)
+- ✅ Settings, notification center, search deep-links, animated chart engine
+- ✅ Reports (HTML/PDF/MD), multi-format exports, help pages
+- ℹ️ See `docs/SRS.md` for the canonical requirement set
 - ✅ **Complete enterprise GUI** (12 pages, navigation, components)
 - ✅ **Core algorithms implemented** (8 bioinformatics modules)
 - ⚠️ **UI and backend disconnected** - needs integration layer

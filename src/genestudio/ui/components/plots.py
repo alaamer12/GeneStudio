@@ -203,7 +203,7 @@ class InteractivePlotCanvas(ctk.CTkFrame):
         
         # Add value labels on bars if requested
         if kwargs.get('show_values', False):
-            for bar, value in zip(bars, values):
+            for bar, value in zip(bars, values, strict=False):
                 height = bar.get_height()
                 self.ax.text(bar.get_x() + bar.get_width()/2., height + max(values)*0.01,
                            f'{value:.1f}', ha='center', va='bottom', fontsize=9)
@@ -271,7 +271,7 @@ class InteractivePlotCanvas(ctk.CTkFrame):
         if kwargs.get('show_values', False):
             for i in range(data.shape[0]):
                 for j in range(data.shape[1]):
-                    text = self.ax.text(j, i, f'{data[i, j]:.2f}',
+                    self.ax.text(j, i, f'{data[i, j]:.2f}',
                                       ha="center", va="center", color="white", fontsize=8)
         
         self.ax.set_title(title)
@@ -411,16 +411,16 @@ class InteractivePlotCanvas(ctk.CTkFrame):
         if event.inaxes != self.ax:
             return
         
-        if self.plot_config['selection_enabled'] and event.button == 1:  # Left click
+        if (self.plot_config['selection_enabled'] and event.button == 1
+                and 'x_data' in self.plot_data and 'y_data' in self.plot_data):  # Left click
             # Find nearest data point
-            if 'x_data' in self.plot_data and 'y_data' in self.plot_data:
                 x_data = self.plot_data['x_data']
                 y_data = self.plot_data['y_data']
                 
                 if x_data and y_data:
                     # Find closest point
                     distances = [(abs(x - event.xdata) + abs(y - event.ydata)) 
-                               for x, y in zip(x_data, y_data)]
+                               for x, y in zip(x_data, y_data, strict=False)]
                     closest_idx = distances.index(min(distances))
                     
                     selected_point = {

@@ -225,7 +225,7 @@ class AnalysisService(BaseService[Analysis]):
             self.analysis_repository.update(analysis)
             
             # Execute analysis
-            success, result = self._execute_analysis_sync(analysis)
+            _success, _result = self._execute_analysis_sync(analysis)
             
             # Clean up running analyses tracking
             with self._analysis_lock:

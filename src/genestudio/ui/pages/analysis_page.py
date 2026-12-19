@@ -1,5 +1,6 @@
 """Analysis page - comprehensive analysis tools with parameter configuration and async execution."""
 
+import contextlib
 from typing import Any
 
 import customtkinter as ctk
@@ -61,7 +62,7 @@ class AnalysisPage(ctk.CTkFrame):
         header_label.pack(side="left", anchor="w")
         
         # Info button for analysis types
-        analysis_info_button, analysis_info_tooltip = create_info_button_with_tooltip(
+        analysis_info_button, _analysis_info_tooltip = create_info_button_with_tooltip(
             header_container,
             "Bioinformatics Analysis Types\n\n"
             "Available computational analyses:\n"
@@ -96,7 +97,7 @@ class AnalysisPage(ctk.CTkFrame):
             widget.destroy()
         
         # Show skeleton text for loading
-        for i in range(6):
+        for _i in range(6):
             skeleton = SkeletonText(self.analysis_buttons_frame, lines=1, width=180)
             skeleton.pack(fill="x", pady=2)
     
@@ -286,7 +287,7 @@ class AnalysisPage(ctk.CTkFrame):
         seq_header_label.pack(side="left", anchor="w")
         
         # Info button for sequence selection
-        seq_info_button, seq_info_tooltip = create_info_button_with_tooltip(
+        seq_info_button, _seq_info_tooltip = create_info_button_with_tooltip(
             seq_header_container,
             "Sequence Selection\n\n"
             "Choose which sequences to analyze:\n"
@@ -348,7 +349,7 @@ class AnalysisPage(ctk.CTkFrame):
         params_header_label.pack(side="left", anchor="w")
         
         # Info button for parameters
-        params_info_button, params_info_tooltip = create_info_button_with_tooltip(
+        params_info_button, _params_info_tooltip = create_info_button_with_tooltip(
             params_header_container,
             "Analysis Parameters\n\n"
             "Configure algorithm-specific settings:\n"
@@ -511,7 +512,7 @@ class AnalysisPage(ctk.CTkFrame):
         results_header_label.pack(side="left")
         
         # Info button for results
-        results_info_button, results_info_tooltip = create_info_button_with_tooltip(
+        results_info_button, _results_info_tooltip = create_info_button_with_tooltip(
             results_header,
             "Analysis Results\n\n"
             "View computational analysis outputs:\n"
@@ -670,8 +671,12 @@ class AnalysisPage(ctk.CTkFrame):
     
     def _update_loading_state(self, loading: bool):
         """Update loading state display."""
-        # This would show/hide loading indicators
-        pass
+        if loading:
+            self.progress_bar.pack(side="right", padx=(10, 0))
+            self.progress_bar.start_indeterminate()
+        else:
+            self.progress_bar.pack_forget()
+            self.progress_bar.stop_indeterminate()
     
     # Event handlers
     def _handle_select_first_analysis(self):
@@ -759,7 +764,5 @@ class AnalysisPage(ctk.CTkFrame):
     
     def __del__(self):
         """Destructor to ensure cleanup."""
-        try:
+        with contextlib.suppress(Exception):
             self.cleanup()
-        except Exception:
-            pass

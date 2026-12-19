@@ -90,7 +90,7 @@ class PatternMatchingViewModel(BaseViewModel):
                 'description': 'Fast pattern matching using bad character rule',
                 'complexity': 'O(n/m) average, O(nm) worst case',
                 'best_for': 'Long patterns, large texts',
-                'preprocessing': 'O(m + σ) where σ is alphabet size',
+                'preprocessing': 'O(m + σ) where σ is alphabet size',  # noqa: RUF001 - intentional UI glyph
                 'icon': '🚀',
                 'parameters': [
                     {
@@ -185,7 +185,7 @@ class PatternMatchingViewModel(BaseViewModel):
                 'id': 'approximate',
                 'name': 'Approximate Matching',
                 'description': 'Find approximate matches with edit distance',
-                'complexity': 'O(nm × k) where k is max distance',
+                'complexity': 'O(nm × k) where k is max distance',  # noqa: RUF001 - intentional UI glyph
                 'best_for': 'Fuzzy matching, sequence variants',
                 'preprocessing': 'None',
                 'icon': '🎲',
@@ -352,7 +352,7 @@ class PatternMatchingViewModel(BaseViewModel):
         running_analyses = self.get_state('running_analyses', {})
         
         for analysis_id in list(running_analyses.keys()):
-            success, result = self.analysis_service.cancel_analysis(analysis_id)
+            success, _result = self.analysis_service.cancel_analysis(analysis_id)
             if success:
                 del running_analyses[analysis_id]
         

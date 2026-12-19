@@ -90,7 +90,7 @@ class SequenceService(BaseService[Sequence]):
         return self.execute_with_logging(operation, "get_sequences_by_project")
     
     def import_sequences_from_files(self, file_paths: list[str], project_id: int, 
-                                   import_options: dict[str, Any] = None) -> tuple[bool, list[Sequence]]:
+                                   import_options: dict[str, Any] | None = None) -> tuple[bool, list[Sequence]]:
         """Import sequences from multiple files with format validation."""
         def operation():
             opts = import_options or {}
@@ -160,7 +160,7 @@ class SequenceService(BaseService[Sequence]):
             
             # Create and save sequence objects
             imported_sequences = []
-            total_sequences = len(sequences_data)
+            len(sequences_data)
             
             for i, (header, seq) in enumerate(sequences_data):
                 try:
@@ -281,7 +281,7 @@ class SequenceService(BaseService[Sequence]):
             
             # Stream process the file
             with open(file_path, encoding='utf-8') as f:
-                for line_num, line in enumerate(f, 1):
+                for _line_num, line in enumerate(f, 1):
                     line = line.strip()
                     
                     if line.startswith('>'):
@@ -397,10 +397,10 @@ class SequenceService(BaseService[Sequence]):
                 if line.startswith('>'):
                     has_header = True
                     sequence_count += 1
-                elif line and not line.startswith('>') and has_header:
+                elif (line and not line.startswith('>') and has_header
+                      and not self._is_valid_sequence_line(line)):
                     # Validate sequence characters
-                    if not self._is_valid_sequence_line(line):
-                        return {
+                    return {
                             'is_valid': False,
                             'error': f"Invalid sequence characters in line: {line[:50]}...",
                             'format': None
@@ -485,7 +485,7 @@ class SequenceService(BaseService[Sequence]):
             return sequences_data
             
         except Exception as e:
-            raise ValidationError(f"Failed to parse FASTA file: {e}")
+            raise ValidationError(f"Failed to parse FASTA file: {e}") from e
 
     def _parse_format_file(self, file_path: Path, fmt: str,
                            import_options: dict[str, Any]) -> list[tuple[str, str]]:
@@ -510,7 +510,7 @@ class SequenceService(BaseService[Sequence]):
                            if re.search(import_options['header_filter'], h)]
             return records
         except Exception as e:
-            raise ValidationError(f"Failed to parse {fmt} file: {e}")
+            raise ValidationError(f"Failed to parse {fmt} file: {e}") from e
     
     def _process_sequence(self, sequence: str, import_options: dict[str, Any]) -> str:
         """Process sequence based on import options."""

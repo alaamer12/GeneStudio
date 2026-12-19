@@ -6,6 +6,14 @@ This document describes the application state management features implemented in
 
 ### Features
 
+
+> **Reconciliation note (WS-9):** `docs/` is the canonical documentation root
+> (`docs/SRS.md`, `docs/architecture/`, `docs/ENGINEERING_PLAN.md`). Where this
+> steering file disagrees with `docs/`, `docs/` wins. The codebase now lives
+> under `src/genestudio/` in tiered packages - see
+> `docs/architecture/topology.md` for the authoritative layout.
+
+
 - **Automatic State Persistence**: Window size, position, and maximization state are automatically saved
 - **Minimum Dimensions**: Enforced minimum window size of 1200x700 pixels
 - **Smart Restoration**: Window state is restored on application startup

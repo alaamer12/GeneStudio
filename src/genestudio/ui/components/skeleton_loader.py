@@ -1,6 +1,8 @@
 """Skeleton loading components with shimmer animations."""
 
 
+import contextlib
+
 import customtkinter as ctk
 
 
@@ -34,10 +36,8 @@ class SkeletonBase(ctk.CTkFrame):
         """Stop the shimmer animation."""
         self.shimmer_active = False
         if self.animation_id is not None:
-            try:
+            with contextlib.suppress(Exception):
                 self.after_cancel(self.animation_id)
-            except Exception:
-                pass
             self.animation_id = None
     
     def destroy(self):
@@ -47,10 +47,8 @@ class SkeletonBase(ctk.CTkFrame):
     
     def __del__(self):
         """Ensure animation is stopped when object is deleted."""
-        try:
+        with contextlib.suppress(Exception):
             self.stop_shimmer()
-        except Exception:
-            pass
     
     def _schedule_next_frame(self):
         """Schedule the next animation frame."""

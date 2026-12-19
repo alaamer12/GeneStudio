@@ -1,6 +1,8 @@
 """Themed component system for consistent styling across the application."""
 
 
+import contextlib
+
 import customtkinter as ctk
 
 from genestudio.ui.theme_manager import get_theme_manager
@@ -46,10 +48,8 @@ class ThemedComponent:
     
     def destroy(self):
         """Clean up theme observer when component is destroyed."""
-        try:
+        with contextlib.suppress(Exception):
             self._theme_manager.remove_observer(self._on_theme_changed)
-        except Exception:
-            pass
         super().destroy()
 
 

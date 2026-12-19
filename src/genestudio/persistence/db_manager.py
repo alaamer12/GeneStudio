@@ -59,7 +59,7 @@ class DatabaseManager:
                     self.logger.debug(f"Created new connection for thread {thread_id}")
                 except Exception as e:
                     self.logger.error(f"Failed to create database connection: {e}")
-                    raise DatabaseError(f"Failed to connect to database: {e}")
+                    raise DatabaseError(f"Failed to connect to database: {e}") from e
             
             return self._connection_pool[thread_id]
     
@@ -79,7 +79,7 @@ class DatabaseManager:
             columns = [desc[0] for desc in conn.description] if conn.description else []
             
             # Convert to list of dictionaries
-            return [dict(zip(columns, row)) for row in result]
+            return [dict(zip(columns, row, strict=False)) for row in result]
             
         except Exception as e:
             self.logger.error(f"Query execution failed: {query}, params: {params}, error: {e}")
@@ -92,7 +92,7 @@ class DatabaseManager:
             )
             
             get_error_handler().handle_error(db_error, context, suppress=False)
-            raise db_error
+            raise db_error from e
     
     def execute_transaction(self, operations: list[Callable]) -> bool:
         """Execute multiple operations in a transaction."""
@@ -110,7 +110,7 @@ class DatabaseManager:
         except Exception as e:
             conn.rollback()
             self.logger.error(f"Transaction failed, rolled back: {e}")
-            raise DatabaseError(f"Transaction failed: {e}")    
+            raise DatabaseError(f"Transaction failed: {e}")     from e
 
     def initialize_schema(self) -> None:
         """Deprecated alias - schema is managed by run_migrations()."""
@@ -154,7 +154,7 @@ class DatabaseManager:
                     )
                 except Exception as e:
                     self.logger.error(f"Pre-migration backup failed: {e}")
-                    raise DatabaseError(f"Pre-migration backup failed, aborting: {e}")
+                    raise DatabaseError(f"Pre-migration backup failed, aborting: {e}") from e
 
         try:
             applied = migrations.run_migrations(conn)
@@ -164,7 +164,7 @@ class DatabaseManager:
                 self.logger.info("Database schema is up to date")
         except Exception as e:
             self.logger.error(f"Migration failed: {e}")
-            raise DatabaseError(f"Schema migration failed: {e}")
+            raise DatabaseError(f"Schema migration failed: {e}") from e
 
     def shutdown(self) -> None:
         """Close all pooled connections (idempotent)."""

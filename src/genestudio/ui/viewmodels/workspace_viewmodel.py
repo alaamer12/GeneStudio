@@ -130,7 +130,7 @@ class WorkspaceViewModel(BaseViewModel):
                 return path, files
                 
             except Exception as e:
-                raise Exception(f"Failed to browse directory: {e}")
+                raise Exception(f"Failed to browse directory: {e}") from e
         
         def on_success(result):
             current_path, files = result

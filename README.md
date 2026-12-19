@@ -1,143 +1,150 @@
-# 🧬 GeneStudio
+# GeneStudio Pro
 
-### A Modern GUI Toolkit for DNA Sequence Analysis & Bioinformatics Algorithms
+Local-first desktop workbench for DNA sequence analysis and bioinformatics
+algorithms, built with Python 3.11, CustomTkinter, and DuckDB.
 
-GeneStudio is a desktop application built in Python that brings powerful DNA sequence analysis tools and classical string-matching algorithms into a clean, intuitive GUI.
-
-It is designed for students, researchers, and developers who need to explore DNA sequences using both basic biological operations and advanced computational algorithms — without requiring deep bioinformatics knowledge.
-
----
-
-## 🚀 Features
-
-### 🔹 **Sequence Processing**
-- Load and parse FASTA files
-- GC% calculation
-- Reverse, Complement, Reverse-Complement
-- DNA → Amino Acid Translation using a codon table
-- Scrollable sequence viewer with colored highlighting
-
-### 🔹 **Exact Pattern Matching**
-- Boyer–Moore (Bad Character Rule)
-- Boyer–Moore (Good Suffix Rule)
-- Suffix Array construction
-- Inverse Suffix Array
-- Exact search via suffix array
-- Visual highlighting of match positions
-
-### 🔹 **Approximate Matching**
-- Hamming Distance search
-- Edit Distance (Dynamic Programming)
-- Threshold-based approximate matching
-
-### 🔹 **Graph Algorithms**
-- Overlap Graph construction from multiple FASTA sequences
-- Adjustable minimum overlap length
-- Adjacency list view + optional graphical visualization
+GeneStudio combines classical string-matching algorithms (Boyer-Moore,
+suffix arrays, edit distance) with everyday sequence operations (GC%,
+reverse/complement, translation) inside a multi-page desktop application
+with local accounts, persistent projects, reports, and exports.
 
 ---
 
-## 🖥️ GUI Overview (Screenshots)
-> (Add your screenshots here later)
+## Features
 
-```
+### Sequence analysis
 
-📂 File           🔍 Pattern Matching
-🧬 Sequence       🎯 Approximate Matching
-🧪 Operations     🕸️ Overlap Graph
+- FASTA / GenBank / CSV import, FASTA / GenBank / CSV / JSON / XLSX export
+- GC% calculation, reverse, complement, reverse-complement
+- DNA → amino-acid translation with a built-in codon table
+- Scrollable sequence viewer with in-editor search and undo/redo history
 
-```
+### Pattern matching
+
+- Exact matching: Boyer-Moore (bad-character and good-suffix rules),
+  KMP, naive search, suffix-array search
+- Approximate matching: Hamming distance, edit distance (dynamic
+  programming), threshold-based approximate matching
+- Overlap-graph construction from sequence sets
+- All match positions highlighted in the results view
+
+### Projects, accounts, and persistence
+
+- Local account system (Argon2id password hashing, lockout, recovery
+  codes, audit log, session lock)
+- Per-account data isolation on every domain table
+- DuckDB persistence with versioned migrations and pre-migration
+  backups (`EXPORT DATABASE`)
+- Single-instance lock; window state restored between sessions
+
+### Visualization
+
+- Animated chart engine (matplotlib + TkAgg blitting, tween scheduler,
+  hover crosshair, clamped tooltip, legend toggle, zoom/pan,
+  PNG/SVG/PDF export)
+- 2D plots, pie/donut charts, heatmaps, and 3D visualizations
+
+### Reports, exports, and help
+
+- Report generation (HTML / PDF / Markdown) from built-in templates
+- Export history with completion notifications
+- Contextual help pages and algorithm documentation
+
+### Platform
+
+- Dark/light themes, font scaling, reduced-motion support
+- Notification center, global search with deep-links, footer status
+- Async execution for heavy work; resource monitoring and streaming
+  for large files
 
 ---
 
-## 🧩 Algorithms Implemented
+## Requirements
 
-| Category | Algorithms |
-|----------|------------|
-| Sequence Ops | GC%, Reverse, Complement, Reverse-Complement |
-| Translation | DNA → Amino Acids |
-| Exact Matching | Boyer–Moore (Bad Char), Boyer–Moore (Good Suffix), Suffix Array, Inverse SA |
-| Approx Matching | Hamming Distance, Edit Distance (DP) |
-| Graphs | Overlap Graph |
-
-All algorithms are implemented from scratch — no external bioinformatics libraries.
+- Python 3.11
+- Windows, macOS, or Linux (developed on Windows)
 
 ---
 
-## 🏗️ Project Structure
+## Installation
 
-```
+This project uses [uv](https://docs.astral.sh/uv/) as its only package
+manager.
 
-GeneStudio/
-│
-├── gui/                     # GUI components
-├── algorithms/              # Core algorithms
-├── assets/                  # Icons & images
-├── main.py                  # Application entry point
-└── README.md
-
-````
-
----
-
-## 📦 Installation
-
-### 1. Clone the repository:
 ```bash
-git clone https://github.com/<your-username>/GeneStudio.git
+git clone <repo-url>
 cd GeneStudio
-````
+uv sync --extra dev
+```
 
-### 2. Install dependencies:
+For a packaged build:
 
 ```bash
-pip install -r requirements.txt
+uv build
 ```
 
-### 3. Run the app:
+---
+
+## Running
 
 ```bash
-python main.py
+uv run python -m genestudio
 ```
 
----
-
-## ⚙️ Technologies Used
-
-* **Python 3.10+**
-* **PyQt5 / PySide6** (GUI)
-* **NetworkX** (optional graph visualization)
-* **Standard Python algorithms (no heavy external libraries)**
+The first launch creates the application database under the platform
+user-data directory (via `platformdirs`) and runs all migrations.
 
 ---
 
-## 📘 Documentation
+## Testing
 
-A full **Software Requirements Specification (SRS)** is included, covering:
+```bash
+# Headless lanes: unit + property + integration
+uv run pytest -m "not gui" -q
 
-* System statement
-* Functional requirements
-* Non-functional requirements
-* Formal algorithmic properties
+# GUI smoke lane (requires a display)
+uv run pytest -m gui -q
+```
 
----
-
-## 🎯 Purpose of the Project
-
-GeneStudio is an educational yet powerful tool that demonstrates how classical data-structure and string-matching algorithms can be applied to real biological sequences.
+CI (`.github/workflows/ci.yml`) runs ruff, import-linter boundary
+contracts, and the headless test lane on `windows-latest`.
 
 ---
 
-## 🤝 Contributing
-
-Contributions, issues, and feature requests are welcome!
-
----
-
-## 📄 License
-
-This project is licensed under the MIT License.
-
----
+## Project structure
 
 ```
+src/genestudio/
+├── algorithms/    # pure compute - no I/O (sequence ops, matching, formats)
+├── auth/          # Argon2 hashing, lockout, recovery codes, audit
+├── domain/        # entities, branded types, errors, validators
+├── persistence/   # DuckDB manager, migrations, account-scoped repositories
+├── services/      # business workflows (projects, sequences, reports...)
+├── types/         # shared primitives and branded types
+├── platform/      # logger, async executor, cache, pagination, dirs
+├── config/        # package data: default settings + themes
+└── ui/            # CustomTkinter shell, pages, components, viewmodels
+
+tests/             # unit / property / integration / gui lanes
+docs/              # SRS, architecture pillars, ADRs, engineering plan
+```
+
+Tier boundaries are enforced by `import-linter` contracts and an AST
+boundary test - see `docs/architecture/topology.md` and `AGENTS.md`.
+
+---
+
+## Documentation
+
+- `docs/SRS.md` - software requirements specification (v1.1)
+- `docs/ENGINEERING_PLAN.md` - workstreams WS-0..WS-9 and milestones
+- `docs/architecture/` - topology, DB, UI, error, testing, and other
+  pillar specifications
+- `docs/decisions/` - architecture decision records
+- `AGENTS.md` - agent rulebook and tier contracts
+
+---
+
+## License
+
+MIT

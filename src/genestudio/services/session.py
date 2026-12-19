@@ -7,6 +7,7 @@ composition root and viewmodels acting as callers).
 
 from __future__ import annotations
 
+import contextlib
 import time
 from collections.abc import Callable
 from typing import TYPE_CHECKING
@@ -87,10 +88,8 @@ class SessionContext:
 
     def _notify(self, key: str, value: object) -> None:
         for callback in self._observers:
-            try:
+            with contextlib.suppress(Exception):
                 callback(key, value)
-            except Exception:
-                pass
 
 
 _session: SessionContext | None = None

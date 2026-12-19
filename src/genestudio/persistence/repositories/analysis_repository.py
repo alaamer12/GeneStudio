@@ -66,7 +66,7 @@ class AnalysisRepository(BaseRepository[Analysis]):
             
         except Exception as e:
             self.logger.error(f"Failed to create analysis: {e}")
-            raise RepositoryError(f"Failed to create analysis: {e}")
+            raise RepositoryError(f"Failed to create analysis: {e}") from e
     
     def get_by_id(self, analysis_id: int) -> Analysis | None:
         """Get analysis by ID."""
@@ -90,7 +90,7 @@ class AnalysisRepository(BaseRepository[Analysis]):
             
         except Exception as e:
             self.logger.error(f"Failed to get analysis {analysis_id}: {e}")
-            raise RepositoryError(f"Failed to get analysis: {e}")
+            raise RepositoryError(f"Failed to get analysis: {e}") from e
     
     def update(self, analysis: Analysis) -> bool:
         """Update an existing analysis."""
@@ -126,7 +126,7 @@ class AnalysisRepository(BaseRepository[Analysis]):
             
         except Exception as e:
             self.logger.error(f"Failed to update analysis {analysis.id}: {e}")
-            raise RepositoryError(f"Failed to update analysis: {e}")
+            raise RepositoryError(f"Failed to update analysis: {e}") from e
     
     def delete(self, analysis_id: int) -> bool:
         """Delete an analysis and associated files."""
@@ -155,7 +155,7 @@ class AnalysisRepository(BaseRepository[Analysis]):
             
         except Exception as e:
             self.logger.error(f"Failed to delete analysis {analysis_id}: {e}")
-            raise RepositoryError(f"Failed to delete analysis: {e}")
+            raise RepositoryError(f"Failed to delete analysis: {e}") from e
     
     def list(self, filters: dict[str, Any] | None = None) -> list[Analysis]:
         """List analyses with optional filters."""
@@ -187,7 +187,7 @@ class AnalysisRepository(BaseRepository[Analysis]):
             
         except Exception as e:
             self.logger.error(f"Failed to list analyses: {e}")
-            raise RepositoryError(f"Failed to list analyses: {e}")
+            raise RepositoryError(f"Failed to list analyses: {e}") from e
     
     def get_by_project(self, project_id: int) -> builtins.list[Analysis]:
         """Get all analyses for a project."""
@@ -277,7 +277,7 @@ class AnalysisRepository(BaseRepository[Analysis]):
             
         except Exception as e:
             self.logger.error(f"Failed to get analysis statistics: {e}")
-            raise RepositoryError(f"Failed to get analysis statistics: {e}")
+            raise RepositoryError(f"Failed to get analysis statistics: {e}") from e
     
     def get_recent_analyses(self, limit: int = 10, project_id: int | None = None) -> builtins.list[Analysis]:
         """Get recent analyses."""
@@ -305,7 +305,7 @@ class AnalysisRepository(BaseRepository[Analysis]):
             
         except Exception as e:
             self.logger.error(f"Failed to get recent analyses: {e}")
-            raise RepositoryError(f"Failed to get recent analyses: {e}")
+            raise RepositoryError(f"Failed to get recent analyses: {e}") from e
     
     def search_analyses(self, search_term: str, project_id: int | None = None) -> builtins.list[Analysis]:
         """Search analyses by type or error message."""
@@ -333,7 +333,7 @@ class AnalysisRepository(BaseRepository[Analysis]):
             
         except Exception as e:
             self.logger.error(f"Failed to search analyses: {e}")
-            raise RepositoryError(f"Failed to search analyses: {e}")
+            raise RepositoryError(f"Failed to search analyses: {e}") from e
     
     def _store_results_file(self, analysis: Analysis) -> Path:
         """Store analysis results in a file."""
@@ -347,7 +347,7 @@ class AnalysisRepository(BaseRepository[Analysis]):
             
         except Exception as e:
             self.logger.error(f"Failed to store results file: {e}")
-            raise RepositoryError(f"Failed to store results file: {e}")
+            raise RepositoryError(f"Failed to store results file: {e}") from e
     
     def _load_results_file(self, file_path: str) -> dict[str, Any]:
         """Load analysis results from a file."""
@@ -361,7 +361,7 @@ class AnalysisRepository(BaseRepository[Analysis]):
             
         except Exception as e:
             self.logger.error(f"Failed to load results file {file_path}: {e}")
-            raise RepositoryError(f"Failed to load results file: {e}")
+            raise RepositoryError(f"Failed to load results file: {e}") from e
     
     def _delete_results_file(self, file_path: str):
         """Delete results file."""

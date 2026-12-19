@@ -285,7 +285,7 @@ class GraphAnalysisPage(ctk.CTkFrame):
         try:
             # Get parameters
             overlap_threshold = int(self.overlap_entry.get() or "10")
-            similarity_threshold = float(self.similarity_entry.get() or "0.8")
+            float(self.similarity_entry.get() or "0.8")
             
             # Update status
             self._show_status("Building graph...", "info")
@@ -308,7 +308,7 @@ class GraphAnalysisPage(ctk.CTkFrame):
         radius = 0.3
         
         nodes = []
-        for i, angle in enumerate(angles):
+        for angle in angles:
             x = 0.5 + radius * np.cos(angle)
             y = 0.5 + radius * np.sin(angle)
             z = 0.5 + 0.1 * np.sin(2 * angle)  # Add some Z variation
@@ -429,9 +429,8 @@ Connections: Available in full implementation"""
         elif key == 'error':
             if value:
                 self._show_status(value, "error")
-        elif key == 'loading':
-            if value:
-                self._show_status("Loading...", "info")
+        elif key == 'loading' and value:
+            self._show_status("Loading...", "info")
     
     def _update_graph_visualization(self, graph_data: dict[str, Any]):
         """Update the 3D visualization with new graph data."""

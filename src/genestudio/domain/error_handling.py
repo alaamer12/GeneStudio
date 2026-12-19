@@ -437,7 +437,7 @@ def handle_error(error: Exception, context: ErrorContext | None = None,
     return _error_handler.handle_error(error, context, suppress)
 
 
-def with_error_handling(operation: str = None, component: str = None,
+def with_error_handling(operation: str | None = None, component: str | None = None,
                        suppress: bool = False, reraise: bool = True):
     """Decorator for automatic error handling."""
     def decorator(func: Callable) -> Callable:
@@ -453,7 +453,7 @@ def with_error_handling(operation: str = None, component: str = None,
             except Exception as e:
                 gs_error = handle_error(e, context, suppress)
                 if reraise and not suppress:
-                    raise gs_error
+                    raise gs_error from e
                 return None
         
         return wrapper

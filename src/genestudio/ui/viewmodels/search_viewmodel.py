@@ -333,7 +333,7 @@ class SearchViewModel(BaseViewModel):
         
         return len([r for r in results if r.type == category])
     
-    def get_filtered_results(self, category: str = None) -> list[SearchResult]:
+    def get_filtered_results(self, category: str | None = None) -> list[SearchResult]:
         """Get results filtered by category."""
         results = self.get_state('search_results', [])
         

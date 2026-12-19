@@ -6,6 +6,7 @@ Stages control values as pending changes; ``save()`` flushes them through
 
 from __future__ import annotations
 
+import contextlib
 import json
 from pathlib import Path
 from typing import Any, ClassVar
@@ -181,16 +182,12 @@ class SettingsViewModel(BaseViewModel):
         import customtkinter as ctk
 
         theme = str(self.value("theme", "dark") or "dark").lower()
-        try:
+        with contextlib.suppress(Exception):
             ctk.set_appearance_mode(theme if theme in ("dark", "light", "system") else "dark")
-        except Exception:
-            pass
 
         scheme = str(self.value("color_scheme", "blue") or "blue").lower()
-        try:
+        with contextlib.suppress(Exception):
             ctk.set_default_color_theme(_COLOR_THEME_MAP.get(scheme, "blue"))
-        except Exception:
-            pass
 
         try:
             from genestudio.ui.theme_manager import get_theme_manager

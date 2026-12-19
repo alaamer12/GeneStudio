@@ -1,5 +1,7 @@
 """Enterprise main window with multi-page navigation."""
 
+import contextlib
+
 import customtkinter as ctk
 
 from genestudio.services.session import get_session
@@ -125,9 +127,9 @@ class MainWindowPro(ctk.CTk):
             )
         except Exception:
             timeout_minutes = 15
-        if self.session.is_signed_in and not self.session.is_locked:
-            if self.session.idle_seconds > timeout_minutes * 60:
-                self.account_viewmodel.lock()
+        if (self.session.is_signed_in and not self.session.is_locked
+                and self.session.idle_seconds > timeout_minutes * 60):
+            self.account_viewmodel.lock()
         self.after(30_000, self._poll_idle_lock)
 
     def _on_account_vm_state(self, key: str, value) -> None:
@@ -147,10 +149,8 @@ class MainWindowPro(ctk.CTk):
         """Rebuild all pages so viewmodels pick up the new account scope."""
         current = self.page_manager.current_page or "dashboard"
         for page in self.page_manager.pages.values():
-            try:
+            with contextlib.suppress(Exception):
                 page.destroy()
-            except Exception:
-                pass
         self.page_manager.pages.clear()
         self.page_manager.current_page = None
         self.page_manager.show_page(current)

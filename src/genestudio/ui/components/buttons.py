@@ -74,7 +74,7 @@ class ButtonGroup(ctk.CTkFrame):
     def __init__(self, parent, buttons: list, **kwargs):
         super().__init__(parent, fg_color="transparent", **kwargs)
         
-        for i, btn_config in enumerate(buttons):
+        for _i, btn_config in enumerate(buttons):
             btn = ctk.CTkButton(
                 self,
                 text=btn_config.get("text", ""),

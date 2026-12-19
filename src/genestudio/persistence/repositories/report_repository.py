@@ -46,7 +46,7 @@ class ReportRepository(BaseRepository[dict]):
             raise
         except Exception as e:
             self.logger.error(f"Failed to create report record: {e}")
-            raise RepositoryError(f"Failed to create report record: {e}")
+            raise RepositoryError(f"Failed to create report record: {e}") from e
 
     def get_by_id(self, entity_id: int) -> dict | None:
         frag, params = self._account_scope()

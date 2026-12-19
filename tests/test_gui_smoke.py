@@ -79,3 +79,55 @@ def test_help_page_instantiates(tk_root):
     assert len(page.viewmodel.state["results"]) >= 1
     page.destroy()
     tk_root.update()
+
+
+ALL_PAGES = [
+    ("dashboard", "genestudio.ui.pages.dashboard_page", "DashboardPage"),
+    ("projects", "genestudio.ui.pages.projects_page", "ProjectsPage"),
+    ("workspace", "genestudio.ui.pages.workspace_page", "WorkspacePage"),
+    ("analysis", "genestudio.ui.pages.analysis_page", "AnalysisPage"),
+    ("pattern_matching", "genestudio.ui.pages.pattern_matching_page",
+     "PatternMatchingPage"),
+    ("sequence_management", "genestudio.ui.pages.sequence_management_page",
+     "SequenceManagementPage"),
+    ("visualization", "genestudio.ui.pages.visualization_page",
+     "VisualizationPage"),
+    ("graph_analysis", "genestudio.ui.pages.graph_analysis_page",
+     "GraphAnalysisPage"),
+    ("reports", "genestudio.ui.pages.reports_page", "ReportsPage"),
+    ("export", "genestudio.ui.pages.export_page", "ExportPage"),
+    ("settings", "genestudio.ui.pages.settings_page", "SettingsPage"),
+    ("help", "genestudio.ui.pages.help_page", "HelpPage"),
+]
+
+
+@pytest.mark.parametrize("page_id,module_path,class_name", ALL_PAGES)
+def test_every_page_constructs(tk_root, tmp_path, monkeypatch, page_id,
+                               module_path, class_name):
+    """Every registered page must construct inside an ErrorBoundary.
+
+    Uses an isolated DuckDB so page services never touch the real DB.
+    """
+    import importlib
+
+    from genestudio.persistence.db_manager import DatabaseManager
+    from genestudio.services.session import reset_session
+    from genestudio.ui.shell.page_manager import PageManager
+
+    monkeypatch.setattr(
+        "genestudio.platform.platform_dirs.get_database_dir", lambda: tmp_path
+    )
+    DatabaseManager._instance = None
+    reset_session()
+
+    cls = getattr(importlib.import_module(module_path), class_name)
+    pm = PageManager(tk_root)
+    pm.register_page(page_id, cls)
+    pm.show_page(page_id)  # must not raise; ErrorBoundary covers failures
+    tk_root.update_idletasks()
+
+    page = pm.pages.get(page_id)
+    assert page is not None, f"{page_id} did not instantiate"
+
+    DatabaseManager._instance = None
+    reset_session()

@@ -78,7 +78,7 @@ class Toast(ctk.CTkFrame):
         icons = {
             ToastType.SUCCESS: "✓",
             ToastType.ERROR: "✗", 
-            ToastType.INFO: "ℹ",
+            ToastType.INFO: "ℹ",  # noqa: RUF001 - intentional UI glyph
             ToastType.WARNING: "⚠"
         }
         
@@ -95,7 +95,7 @@ class Toast(ctk.CTkFrame):
         
         self.icon_label = ctk.CTkLabel(
             self.icon_frame,
-            text=icons.get(self.toast_type, "ℹ"),
+            text=icons.get(self.toast_type, "ℹ"),  # noqa: RUF001 - intentional UI glyph
             font=(self.toast_config['font'][0], 12, "bold"),
             text_color="white"
         )
@@ -116,7 +116,7 @@ class Toast(ctk.CTkFrame):
         # Close button with themed styling
         self.close_button = ctk.CTkButton(
             self,
-            text="×",
+            text="×",  # noqa: RUF001 - intentional UI glyph
             font=(self.toast_config['font'][0], 16, "bold"),
             text_color=("gray40", "gray60"),
             fg_color="transparent",

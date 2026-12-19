@@ -164,7 +164,6 @@ class ThemeManager:
         
         try:
             # Load theme settings
-            theme_data = {}
             
             # Font settings
             font_family = self._get_setting('theme.font.family', self._config.default_font_family)
