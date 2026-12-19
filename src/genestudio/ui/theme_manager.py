@@ -258,32 +258,36 @@ class ThemeManager:
             print(f"Failed to save theme to settings: {e}")
     
     # Font methods with caching
-    def get_font(self, font_type: str = 'default', weight: str = 'normal') -> tuple[str, int, str]:
+    def get_font(self, font_type: str = 'default', weight: str = 'normal',
+                 size: int | None = None) -> tuple[str, int, str]:
         """
         Get font configuration with caching.
-        
+
         Args:
             font_type: 'default', 'header', 'monospace'
             weight: 'normal', 'bold'
-        
+            size: optional point-size override; ``None`` uses the configured
+                size for ``font_type``. Call sites keep their typographic
+                step while family/weight come from the theme.
+
         Returns:
             Tuple of (family, size, weight)
         """
-        cache_key = f"{font_type}_{weight}"
-        
+        cache_key = f"{font_type}_{weight}_{size}"
+
         if cache_key not in self._font_cache:
             if font_type == 'header':
                 family = self._config.header_font_family
-                size = self._config.header_font_size
+                base_size = self._config.header_font_size
             elif font_type == 'monospace':
                 family = self._config.monospace_font_family
-                size = self._config.monospace_font_size
+                base_size = self._config.monospace_font_size
             else:  # default
                 family = self._config.default_font_family
-                size = self._config.default_font_size
-            
-            self._font_cache[cache_key] = (family, size, weight)
-        
+                base_size = self._config.default_font_size
+
+            self._font_cache[cache_key] = (family, size if size is not None else base_size, weight)
+
         return self._font_cache[cache_key]
     
     def get_ctk_font(self, font_type: str = 'default', weight: str = 'normal') -> tuple[str, int, str]:
@@ -399,9 +403,10 @@ def get_theme_manager() -> ThemeManager:
 
 
 # Convenience functions for easy access
-def get_font(font_type: str = 'default', weight: str = 'normal') -> tuple[str, int, str]:
+def get_font(font_type: str = 'default', weight: str = 'normal',
+             size: int | None = None) -> tuple[str, int, str]:
     """Get font configuration."""
-    return get_theme_manager().get_font(font_type, weight)
+    return get_theme_manager().get_font(font_type, weight, size)
 
 
 def get_color(color_type: str) -> tuple[str, str]:

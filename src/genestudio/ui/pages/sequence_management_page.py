@@ -6,6 +6,12 @@ from typing import Any
 
 import customtkinter as ctk
 
+from genestudio.platform.formatting import (
+    format_date,
+    format_grouped,
+    format_percent,
+    format_quantity,
+)
 from genestudio.platform.logger import get_logger
 from genestudio.platform.pagination import debounce_call
 from genestudio.ui.components import (
@@ -14,6 +20,7 @@ from genestudio.ui.components import (
     PrimaryButton,
     SecondaryButton,
 )
+from genestudio.ui.theme_manager import get_font
 from genestudio.ui.viewmodels.sequence_management_viewmodel import SequenceManagementViewModel
 
 
@@ -49,13 +56,13 @@ class BatchOperationDialog(ctk.CTkToplevel):
         ctk.CTkLabel(
             header_frame,
             text=f"Batch {self.operation_type.title()}",
-            font=("Arial", 18, "bold")
+            font=get_font("default", weight="bold", size=18)
         ).pack()
         
         ctk.CTkLabel(
             header_frame,
             text=f"Selected {self.sequence_count} sequences",
-            font=("Arial", 12)
+            font=get_font("default", size=12)
         ).pack(pady=(5, 0))
         
         # Options frame
@@ -87,7 +94,7 @@ class BatchOperationDialog(ctk.CTkToplevel):
     
     def _setup_export_options(self, parent):
         """Setup export-specific options."""
-        ctk.CTkLabel(parent, text="Export Format:", font=("Arial", 12, "bold")).pack(anchor="w", padx=10, pady=(10, 5))
+        ctk.CTkLabel(parent, text="Export Format:", font=get_font("default", weight="bold", size=12)).pack(anchor="w", padx=10, pady=(10, 5))
         
         self.export_format = ctk.CTkOptionMenu(
             parent,
@@ -96,7 +103,7 @@ class BatchOperationDialog(ctk.CTkToplevel):
         )
         self.export_format.pack(anchor="w", padx=10, pady=(0, 10))
         
-        ctk.CTkLabel(parent, text="Output File:", font=("Arial", 12, "bold")).pack(anchor="w", padx=10, pady=(10, 5))
+        ctk.CTkLabel(parent, text="Output File:", font=get_font("default", weight="bold", size=12)).pack(anchor="w", padx=10, pady=(10, 5))
         
         file_frame = ctk.CTkFrame(parent, fg_color="transparent")
         file_frame.pack(fill="x", padx=10, pady=(0, 10))
@@ -126,28 +133,28 @@ class BatchOperationDialog(ctk.CTkToplevel):
         ctk.CTkLabel(
             warning_frame,
             text="⚠️ Warning",
-            font=("Arial", 14, "bold"),
+            font=get_font("default", weight="bold", size=14),
             text_color=("#d32f2f", "#ffcdd2")
         ).pack(pady=(10, 5))
         
         ctk.CTkLabel(
             warning_frame,
             text="This action cannot be undone. All selected sequences\nand their associated data will be permanently deleted.",
-            font=("Arial", 11),
+            font=get_font("default", size=11),
             text_color=("#d32f2f", "#ffcdd2")
         ).pack(pady=(0, 10))
         
         self.delete_analyses = ctk.CTkCheckBox(
             parent, 
             text="Also delete associated analyses",
-            font=("Arial", 11)
+            font=get_font("default", size=11)
         )
         self.delete_analyses.pack(anchor="w", padx=10, pady=10)
         self.delete_analyses.select()  # Default to selected
     
     def _setup_tag_options(self, parent):
         """Setup tag-specific options."""
-        ctk.CTkLabel(parent, text="Operation:", font=("Arial", 12, "bold")).pack(anchor="w", padx=10, pady=(10, 5))
+        ctk.CTkLabel(parent, text="Operation:", font=get_font("default", weight="bold", size=12)).pack(anchor="w", padx=10, pady=(10, 5))
         
         self.tag_operation = ctk.CTkOptionMenu(
             parent,
@@ -156,7 +163,7 @@ class BatchOperationDialog(ctk.CTkToplevel):
         )
         self.tag_operation.pack(anchor="w", padx=10, pady=(0, 10))
         
-        ctk.CTkLabel(parent, text="Tag:", font=("Arial", 12, "bold")).pack(anchor="w", padx=10, pady=(10, 5))
+        ctk.CTkLabel(parent, text="Tag:", font=get_font("default", weight="bold", size=12)).pack(anchor="w", padx=10, pady=(10, 5))
         
         self.tag_entry = ctk.CTkEntry(parent, placeholder_text="Enter tag name...")
         self.tag_entry.pack(fill="x", padx=10, pady=(0, 10))
@@ -255,7 +262,7 @@ class MetadataEditDialog(ctk.CTkToplevel):
         ctk.CTkLabel(
             header_frame,
             text="Edit Sequence Metadata",
-            font=("Arial", 18, "bold")
+            font=get_font("default", weight="bold", size=18)
         ).pack()
         
         # Form frame
@@ -263,25 +270,25 @@ class MetadataEditDialog(ctk.CTkToplevel):
         form_frame.pack(fill="both", expand=True, padx=20, pady=(0, 20))
         
         # Header field
-        ctk.CTkLabel(form_frame, text="Header:", font=("Arial", 12, "bold")).pack(anchor="w", padx=10, pady=(10, 5))
+        ctk.CTkLabel(form_frame, text="Header:", font=get_font("default", weight="bold", size=12)).pack(anchor="w", padx=10, pady=(10, 5))
         self.header_entry = ctk.CTkEntry(form_frame, width=400)
         self.header_entry.pack(fill="x", padx=10, pady=(0, 10))
         self.header_entry.insert(0, self.sequence_data.get('header', ''))
         
         # Sequence type
-        ctk.CTkLabel(form_frame, text="Type:", font=("Arial", 12, "bold")).pack(anchor="w", padx=10, pady=(10, 5))
+        ctk.CTkLabel(form_frame, text="Type:", font=get_font("default", weight="bold", size=12)).pack(anchor="w", padx=10, pady=(10, 5))
         self.type_menu = ctk.CTkOptionMenu(form_frame, values=["dna", "rna", "protein"], width=200)
         self.type_menu.pack(anchor="w", padx=10, pady=(0, 10))
         self.type_menu.set(self.sequence_data.get('sequence_type', 'dna'))
         
         # Notes field
-        ctk.CTkLabel(form_frame, text="Notes:", font=("Arial", 12, "bold")).pack(anchor="w", padx=10, pady=(10, 5))
+        ctk.CTkLabel(form_frame, text="Notes:", font=get_font("default", weight="bold", size=12)).pack(anchor="w", padx=10, pady=(10, 5))
         self.notes_text = ctk.CTkTextbox(form_frame, height=80)
         self.notes_text.pack(fill="x", padx=10, pady=(0, 10))
         self.notes_text.insert("1.0", self.sequence_data.get('notes', ''))
         
         # Tags field
-        ctk.CTkLabel(form_frame, text="Tags (comma-separated):", font=("Arial", 12, "bold")).pack(anchor="w", padx=10, pady=(10, 5))
+        ctk.CTkLabel(form_frame, text="Tags (comma-separated):", font=get_font("default", weight="bold", size=12)).pack(anchor="w", padx=10, pady=(10, 5))
         self.tags_entry = ctk.CTkEntry(form_frame, width=400)
         self.tags_entry.pack(fill="x", padx=10, pady=(0, 10))
         tags = self.sequence_data.get('tags', [])
@@ -371,13 +378,13 @@ class SequenceManagementPage(ctk.CTkFrame):
         ctk.CTkLabel(
             title_frame,
             text="Sequence Management",
-            font=("Arial", 24, "bold")
+            font=get_font("default", weight="bold", size=24)
         ).pack(anchor="w")
         
         self.stats_label = ctk.CTkLabel(
             title_frame,
             text="Loading statistics...",
-            font=("Arial", 12),
+            font=get_font("default", size=12),
             text_color=("gray60", "gray40")
         )
         self.stats_label.pack(anchor="w", pady=(5, 0))
@@ -508,7 +515,7 @@ class SequenceManagementPage(ctk.CTkFrame):
         self.page_info_label = ctk.CTkLabel(
             pagination_frame,
             text="Page 1 of 1 (0 sequences)",
-            font=("Arial", 11)
+            font=get_font("default", size=11)
         )
         self.page_info_label.pack(side="left")
         
@@ -550,7 +557,7 @@ class SequenceManagementPage(ctk.CTkFrame):
         self.status_label = ctk.CTkLabel(
             self.status_bar,
             text="Ready",
-            font=("Arial", 10)
+            font=get_font("default", size=10)
         )
         self.status_label.pack(side="left", padx=10, pady=5)
         
@@ -620,15 +627,15 @@ class SequenceManagementPage(ctk.CTkFrame):
             if len(seq.tags) > 3:
                 tags_str += f" (+{len(seq.tags) - 3})"
             
-            gc_str = f"{seq.gc_percentage:.1f}%" if seq.gc_percentage else "N/A"
-            date_str = seq.created_date.strftime("%Y-%m-%d") if seq.created_date else "N/A"
+            gc_str = format_percent(seq.gc_percentage) if seq.gc_percentage else "N/A"
+            date_str = format_date(seq.created_date)
             
             row_data = [
                 checkbox_value,
                 str(seq.id),
                 seq.header[:30] + "..." if len(seq.header) > 30 else seq.header,
                 seq.sequence_type.upper(),
-                f"{seq.length:,} bp",
+                format_quantity(seq.length, "bp"),
                 gc_str,
                 tags_str,
                 date_str
@@ -648,9 +655,9 @@ class SequenceManagementPage(ctk.CTkFrame):
         protein = stats.get('protein_sequences', 0)
         avg_length = stats.get('avg_length', 0)
         
-        stats_text = f"{total:,} sequences • DNA: {dna} • RNA: {rna} • Protein: {protein}"
+        stats_text = f"{format_grouped(total)} sequences • DNA: {dna} • RNA: {rna} • Protein: {protein}"
         if avg_length > 0:
-            stats_text += f" • Avg length: {avg_length:,.0f} bp"
+            stats_text += f" • Avg length: {format_grouped(round(avg_length))} bp"
         
         self.stats_label.configure(text=stats_text)
     
@@ -683,7 +690,7 @@ class SequenceManagementPage(ctk.CTkFrame):
         total_sequences = self.viewmodel.get_state('sequence_statistics', {}).get('total_sequences', 0)
         
         if total_sequences > 0:
-            page_text = f"Page {current_page + 1} of {total_pages} ({start_idx}-{end_idx} of {total_sequences:,} sequences)"
+            page_text = f"Page {current_page + 1} of {total_pages} ({start_idx}-{end_idx} of {format_grouped(total_sequences)} sequences)"
         else:
             page_text = "No sequences"
         

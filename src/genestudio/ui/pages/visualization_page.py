@@ -13,6 +13,7 @@ from genestudio.ui.components import (
     PrimaryButton,
     SecondaryButton,
 )
+from genestudio.ui.theme_manager import get_font
 from genestudio.ui.viewmodels.visualization_viewmodel import VisualizationViewModel
 
 
@@ -50,14 +51,14 @@ class VisualizationPage(ctk.CTkFrame):
         ctk.CTkLabel(
             header,
             text="Data Visualization",
-            font=("Arial", 24, "bold")
+            font=get_font("default", weight="bold", size=24)
         ).pack(side="left")
         
         # Status label
         self.status_label = ctk.CTkLabel(
             header,
             text="Ready",
-            font=("Arial", 12),
+            font=get_font("default", size=12),
             text_color="gray"
         )
         self.status_label.pack(side="left", padx=(20, 0))
@@ -101,7 +102,7 @@ class VisualizationPage(ctk.CTkFrame):
         ctk.CTkLabel(
             sidebar,
             text="Active Plots",
-            font=("Arial", 14, "bold")
+            font=get_font("default", weight="bold", size=14)
         ).pack(padx=15, pady=(15, 10), anchor="w")
         
         # Scrollable frame for active plots
@@ -112,7 +113,7 @@ class VisualizationPage(ctk.CTkFrame):
         ctk.CTkLabel(
             sidebar,
             text="Plot Types",
-            font=("Arial", 14, "bold")
+            font=get_font("default", weight="bold", size=14)
         ).pack(padx=15, pady=(20, 10), anchor="w")
         
         plot_types = [
@@ -144,7 +145,7 @@ class VisualizationPage(ctk.CTkFrame):
         ctk.CTkLabel(
             sidebar,
             text="Data Sources",
-            font=("Arial", 14, "bold")
+            font=get_font("default", weight="bold", size=14)
         ).pack(padx=15, pady=(20, 10), anchor="w")
         
         # Data source selector
@@ -154,7 +155,7 @@ class VisualizationPage(ctk.CTkFrame):
         ctk.CTkLabel(
             self.data_source_frame,
             text="Source Type:",
-            font=("Arial", 10)
+            font=get_font("default", size=10)
         ).pack(anchor="w")
         
         self.source_type_selector = ctk.CTkOptionMenu(
@@ -169,7 +170,7 @@ class VisualizationPage(ctk.CTkFrame):
         ctk.CTkLabel(
             self.data_source_frame,
             text="Data Item:",
-            font=("Arial", 10)
+            font=get_font("default", size=10)
         ).pack(anchor="w", pady=(10, 0))
         
         self.source_item_selector = ctk.CTkOptionMenu(
@@ -183,7 +184,7 @@ class VisualizationPage(ctk.CTkFrame):
         ctk.CTkLabel(
             sidebar,
             text="Configuration",
-            font=("Arial", 14, "bold")
+            font=get_font("default", weight="bold", size=14)
         ).pack(padx=15, pady=(20, 10), anchor="w")
         
         config_frame = ctk.CTkFrame(sidebar, fg_color="transparent")
@@ -193,7 +194,7 @@ class VisualizationPage(ctk.CTkFrame):
         ctk.CTkLabel(
             config_frame,
             text="Plot Title:",
-            font=("Arial", 10)
+            font=get_font("default", size=10)
         ).pack(anchor="w")
         
         self.title_entry = ctk.CTkEntry(
@@ -209,7 +210,7 @@ class VisualizationPage(ctk.CTkFrame):
             config_frame,
             text="Interactive controls",
             variable=self.interactive_var,
-            font=("Arial", 10)
+            font=get_font("default", size=10)
         )
         self.interactive_checkbox.pack(anchor="w", pady=(10, 2))
         
@@ -219,7 +220,7 @@ class VisualizationPage(ctk.CTkFrame):
             config_frame,
             text="Real-time updates",
             variable=self.realtime_var,
-            font=("Arial", 10)
+            font=get_font("default", size=10)
         )
         self.realtime_checkbox.pack(anchor="w", pady=2)
     
@@ -251,7 +252,7 @@ class VisualizationPage(ctk.CTkFrame):
         self.welcome_label = ctk.CTkLabel(
             self.plot_container,
             text="Create a new plot to get started",
-            font=("Arial", 16),
+            font=get_font("default", size=16),
             text_color="gray"
         )
         self.welcome_label.pack(expand=True)
@@ -366,7 +367,7 @@ class VisualizationPage(ctk.CTkFrame):
             no_plots_label = ctk.CTkLabel(
                 self.plots_frame,
                 text="No active plots",
-                font=("Arial", 10),
+                font=get_font("default", size=10),
                 text_color="gray"
             )
             no_plots_label.pack(pady=10)
@@ -384,7 +385,7 @@ class VisualizationPage(ctk.CTkFrame):
                 fg_color="transparent",
                 hover_color=("gray70", "gray30"),
                 command=lambda pid=plot_id: self._show_plot(pid),
-                font=("Arial", 10)
+                font=get_font("default", size=10)
             )
             plot_btn.pack(side="left", fill="x", expand=True)
             

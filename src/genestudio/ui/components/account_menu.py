@@ -9,6 +9,7 @@ from genestudio.ui.components.auth_dialog import (
     SignUpDialog,
     SwitchAccountDialog,
 )
+from genestudio.ui.theme_manager import get_font
 from genestudio.ui.viewmodels.account_viewmodel import AccountViewModel
 
 
@@ -89,7 +90,7 @@ class AccountMenu:
 
     def _signed_out_content(self) -> None:
         ctk.CTkLabel(self._menu, text="Not signed in",
-                     font=("Arial", 12, "bold")).pack(pady=(10, 4))
+                     font=get_font("default", weight="bold", size=12)).pack(pady=(10, 4))
         has_accounts = bool(self.viewmodel.get_state("accounts"))
         self._item("Sign In…", lambda: self._dialog(SignInDialog))
         self._item("Create Account…", lambda: self._dialog(SignUpDialog))
@@ -99,7 +100,7 @@ class AccountMenu:
     def _signed_in_content(self) -> None:
         name = self.viewmodel.get_state("display_name")
         ctk.CTkLabel(self._menu, text=name,
-                     font=("Arial", 13, "bold")).pack(pady=(10, 2))
+                     font=get_font("default", weight="bold", size=13)).pack(pady=(10, 2))
         ctk.CTkLabel(self._menu, text="Signed in",
                      text_color="gray").pack(pady=(0, 6))
 

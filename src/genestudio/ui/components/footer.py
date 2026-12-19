@@ -4,6 +4,9 @@ from datetime import datetime
 
 import customtkinter as ctk
 
+from genestudio.platform.formatting import format_time
+from genestudio.ui.theme_manager import get_font
+
 
 class Footer(ctk.CTkFrame):
     """Status bar footer with system information."""
@@ -19,7 +22,7 @@ class Footer(ctk.CTkFrame):
         self.status_label = ctk.CTkLabel(
             self,
             text="Ready",
-            font=("Arial", 10),
+            font=get_font("default", size=10),
             anchor="w"
         )
         self.status_label.grid(row=0, column=0, padx=10, sticky="w")
@@ -28,7 +31,7 @@ class Footer(ctk.CTkFrame):
         self.info_label = ctk.CTkLabel(
             self,
             text="No project loaded",
-            font=("Arial", 10),
+            font=get_font("default", size=10),
             text_color="gray"
         )
         self.info_label.grid(row=0, column=1, sticky="ew")
@@ -37,7 +40,7 @@ class Footer(ctk.CTkFrame):
         self.time_label = ctk.CTkLabel(
             self,
             text="",
-            font=("Arial", 10),
+            font=get_font("default", size=10),
             anchor="e"
         )
         self.time_label.grid(row=0, column=2, padx=10, sticky="e")
@@ -47,7 +50,7 @@ class Footer(ctk.CTkFrame):
         
     def _update_time(self):
         """Update time display."""
-        current_time = datetime.now().strftime("%H:%M:%S")
+        current_time = format_time(datetime.now())
         self.time_label.configure(text=f"🕐 {current_time}")
         self.after(1000, self._update_time)
         

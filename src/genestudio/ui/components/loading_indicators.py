@@ -7,6 +7,8 @@ from collections.abc import Callable
 
 import customtkinter as ctk
 
+from genestudio.ui.theme_manager import get_font
+
 
 class LinearProgress(ctk.CTkProgressBar):
     """Enhanced progress bar for determinate and indeterminate operations."""
@@ -210,7 +212,7 @@ class LoadingOverlay(ctk.CTkFrame):
         self.message_label = ctk.CTkLabel(
             container,
             text=self.message,
-            font=("Arial", 16)
+            font=get_font("default", size=16)
         )
         self.message_label.pack(pady=(0, 20))
         
@@ -305,7 +307,7 @@ class ProgressDialog(ctk.CTkToplevel):
         self.message_label = ctk.CTkLabel(
             main_frame,
             text=self.message,
-            font=("Arial", 14),
+            font=get_font("default", size=14),
             wraplength=350
         )
         self.message_label.pack(pady=(0, 20))

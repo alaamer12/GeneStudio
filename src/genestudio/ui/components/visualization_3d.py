@@ -8,6 +8,7 @@ import numpy as np
 
 from genestudio.ui.components.chart_engine import ChartCanvas
 from genestudio.ui.components.chart_engine.animation import LINEAR
+from genestudio.ui.theme_manager import get_font
 
 
 class Enhanced3DVisualization(ctk.CTkFrame):
@@ -64,7 +65,7 @@ class Enhanced3DVisualization(ctk.CTkFrame):
         ctk.CTkLabel(
             self.control_panel,
             text="Rotation:",
-            font=("Arial", 10)
+            font=get_font("default", size=10)
         ).pack(side="left", padx=5)
         
         self.rotate_x_btn = ctk.CTkButton(
@@ -98,7 +99,7 @@ class Enhanced3DVisualization(ctk.CTkFrame):
         ctk.CTkLabel(
             self.control_panel,
             text="View:",
-            font=("Arial", 10)
+            font=get_font("default", size=10)
         ).pack(side="left", padx=(20, 5))
         
         self.top_view_btn = ctk.CTkButton(

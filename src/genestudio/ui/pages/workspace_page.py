@@ -26,6 +26,7 @@ from genestudio.ui.components.themed_tooltips import (
     create_tooltip,
     create_validation_tooltip,
 )
+from genestudio.ui.theme_manager import get_font
 from genestudio.ui.viewmodels.workspace_viewmodel import WorkspaceViewModel
 
 _FASTA_EXTS = (".fasta", ".fa", ".fas", ".fna", ".ffn",
@@ -205,7 +206,7 @@ class WorkspacePage(ctk.CTkFrame):
         self.status_label = ctk.CTkLabel(
             self.toolbar,
             text="Ready",
-            font=("Arial", 10),
+            font=get_font("default", size=10),
             text_color="gray"
         )
         self.status_label.pack(side="right", padx=10)
@@ -227,7 +228,7 @@ class WorkspacePage(ctk.CTkFrame):
         browser_label = ctk.CTkLabel(
             header_container,
             text="File Browser",
-            font=("Arial", 14, "bold")
+            font=get_font("default", weight="bold", size=14)
         )
         browser_label.pack(side="left")
         
@@ -273,7 +274,7 @@ class WorkspacePage(ctk.CTkFrame):
         self.path_label = ctk.CTkLabel(
             self.path_frame,
             text="",
-            font=("Arial", 10),
+            font=get_font("default", size=10),
             anchor="w"
         )
         self.path_label.pack(fill="x", padx=10, pady=5)
@@ -379,7 +380,7 @@ class WorkspacePage(ctk.CTkFrame):
         icon_label = ctk.CTkLabel(
             item_frame,
             text=icon,
-            font=("Arial", 12),
+            font=get_font("default", size=12),
             width=20
         )
         icon_label.grid(row=0, column=0, padx=(10, 5), pady=5, sticky="w")
@@ -388,7 +389,7 @@ class WorkspacePage(ctk.CTkFrame):
         name_label = ctk.CTkLabel(
             item_frame,
             text=file_info['name'],
-            font=("Arial", 10),
+            font=get_font("default", size=10),
             anchor="w"
         )
         name_label.grid(row=0, column=1, padx=(0, 10), pady=5, sticky="ew")
@@ -481,7 +482,7 @@ class WorkspacePage(ctk.CTkFrame):
             # Editable header
             self.header_entry = ctk.CTkEntry(
                 header_frame,
-                font=("Arial", 12, "bold"),
+                font=get_font("default", weight="bold", size=12),
                 placeholder_text="Sequence header"
             )
             self.header_entry.pack(side="left", fill="x", expand=True, padx=10, pady=5)
@@ -502,7 +503,7 @@ class WorkspacePage(ctk.CTkFrame):
             header_label = ctk.CTkLabel(
                 header_frame,
                 text=sequence_header or "Untitled Sequence",
-                font=("Arial", 12, "bold"),
+                font=get_font("default", weight="bold", size=12),
                 anchor="w"
             )
             header_label.pack(side="left", fill="x", expand=True, padx=10, pady=5)
@@ -573,7 +574,7 @@ class WorkspacePage(ctk.CTkFrame):
         
         self.editor = ctk.CTkTextbox(
             self.editor_frame,
-            font=("Courier", 11),
+            font=get_font("monospace", size=11),
             wrap="char"
         )
         self.editor.pack(fill="both", expand=True, padx=5, pady=(0, 5))
@@ -635,7 +636,7 @@ class WorkspacePage(ctk.CTkFrame):
         stats_label = ctk.CTkLabel(
             props_frame,
             text=stats_text,
-            font=("Arial", 10)
+            font=get_font("default", size=10)
         )
         stats_label.pack(padx=10, pady=10)
         

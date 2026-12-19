@@ -4,6 +4,8 @@ from collections.abc import Callable
 
 import customtkinter as ctk
 
+from genestudio.ui.theme_manager import get_font
+
 
 class NavigationSidebar(ctk.CTkFrame):
     """Professional navigation sidebar with icons and collapsible menu."""
@@ -32,7 +34,7 @@ class NavigationSidebar(ctk.CTkFrame):
         ctk.CTkLabel(
             title_frame,
             text="🧬 GeneStudio Pro",
-            font=("Arial", 20, "bold")
+            font=get_font("default", weight="bold", size=20)
         ).pack()
         
         # Navigation items
@@ -65,7 +67,7 @@ class NavigationSidebar(ctk.CTkFrame):
         ctk.CTkLabel(
             footer,
             text="v2.0 Enterprise",
-            font=("Arial", 10),
+            font=get_font("default", size=10),
             text_color="gray"
         ).pack()
         
@@ -74,7 +76,7 @@ class NavigationSidebar(ctk.CTkFrame):
         label = ctk.CTkLabel(
             self,
             text=title,
-            font=("Arial", 10, "bold"),
+            font=get_font("default", weight="bold", size=10),
             text_color="gray",
             anchor="w"
         )

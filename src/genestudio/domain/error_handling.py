@@ -30,6 +30,7 @@ class ErrorCategory(Enum):
     CONFIGURATION = "configuration"
     USER_INPUT = "user_input"
     SYSTEM = "system"
+    SERVICE = "service"
 
 
 @dataclass
@@ -50,8 +51,15 @@ class ErrorContext:
 
 
 class GeneStudioError(Exception):
-    """Base exception for all GeneStudio errors."""
-    
+    """Base exception for all GeneStudio errors.
+
+    ``code`` is the machine-readable registry key (``{DOMAIN}-{NNN}``);
+    subclasses override it. Codes are stable identifiers for logs, metrics,
+    support, and tests - never rename an allocated code.
+    """
+
+    code = "ERR-000"
+
     def __init__(self, message: str, category: ErrorCategory = ErrorCategory.SYSTEM,
                  severity: ErrorSeverity = ErrorSeverity.MEDIUM,
                  context: ErrorContext | None = None,
@@ -67,7 +75,7 @@ class GeneStudioError(Exception):
         self.user_message = user_message or self._generate_user_message()
         self.recovery_suggestions = recovery_suggestions or []
         self.timestamp = datetime.now()
-    
+
     def _generate_user_message(self) -> str:
         """Generate user-friendly message based on category."""
         category_messages = {
@@ -80,13 +88,15 @@ class GeneStudioError(Exception):
             ErrorCategory.PERMISSION: "Permission denied. Please check your access rights.",
             ErrorCategory.CONFIGURATION: "Configuration error. Please check application settings.",
             ErrorCategory.USER_INPUT: "Invalid input provided. Please correct and try again.",
-            ErrorCategory.SYSTEM: "A system error occurred. Please contact support if this persists."
+            ErrorCategory.SYSTEM: "A system error occurred. Please contact support if this persists.",
+            ErrorCategory.SERVICE: "The operation could not be completed. Please try again."
         }
         return category_messages.get(self.category, "An error occurred. Please try again.")
     
     def to_dict(self) -> dict[str, Any]:
         """Convert error to dictionary for logging/serialization."""
         return {
+            'code': self.code,
             'message': self.message,
             'user_message': self.user_message,
             'category': self.category.value,
@@ -107,6 +117,7 @@ class GeneStudioError(Exception):
 
 # Specific error types
 class ValidationError(GeneStudioError):
+    code = "VAL-001"
     """Error for validation failures."""
     
     def __init__(self, message: str, field: str | None = None, 
@@ -128,6 +139,7 @@ class ValidationError(GeneStudioError):
 
 
 class DatabaseError(GeneStudioError):
+    code = "DB-001"
     """Error for database operations."""
     
     def __init__(self, message: str, query: str | None = None, 
@@ -156,6 +168,7 @@ class DatabaseError(GeneStudioError):
 
 
 class FileSystemError(GeneStudioError):
+    code = "FS-001"
     """Error for file system operations."""
     
     def __init__(self, message: str, filepath: str | None = None, 
@@ -184,6 +197,7 @@ class FileSystemError(GeneStudioError):
 
 
 class NetworkError(GeneStudioError):
+    code = "NET-001"
     """Error for network operations."""
     
     def __init__(self, message: str, url: str | None = None, 
@@ -212,6 +226,7 @@ class NetworkError(GeneStudioError):
 
 
 class AlgorithmError(GeneStudioError):
+    code = "ALG-001"
     """Error for algorithm execution."""
     
     def __init__(self, message: str, algorithm: str | None = None, 
@@ -240,6 +255,7 @@ class AlgorithmError(GeneStudioError):
 
 
 class MemoryError(GeneStudioError):
+    code = "MEM-001"
     """Error for memory-related issues."""
     
     def __init__(self, message: str, memory_usage: int | None = None, 
@@ -268,6 +284,7 @@ class MemoryError(GeneStudioError):
 
 
 class PermissionError(GeneStudioError):
+    code = "PERM-001"
     """Error for permission-related issues."""
     
     def __init__(self, message: str, resource: str | None = None, 
@@ -296,6 +313,7 @@ class PermissionError(GeneStudioError):
 
 
 class ConfigurationError(GeneStudioError):
+    code = "CFG-001"
     """Error for configuration issues."""
     
     def __init__(self, message: str, config_key: str | None = None, 

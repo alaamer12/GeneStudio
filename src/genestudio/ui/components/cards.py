@@ -2,6 +2,8 @@
 
 import customtkinter as ctk
 
+from genestudio.ui.theme_manager import get_font
+
 
 class StatCard(ctk.CTkFrame):
     """Card displaying a statistic with icon and value."""
@@ -13,7 +15,7 @@ class StatCard(ctk.CTkFrame):
         icon_label = ctk.CTkLabel(
             self,
             text=icon,
-            font=("Arial", 32)
+            font=get_font("default", size=32)
         )
         icon_label.pack(pady=(15, 5))
         
@@ -21,7 +23,7 @@ class StatCard(ctk.CTkFrame):
         value_label = ctk.CTkLabel(
             self,
             text=value,
-            font=("Arial", 24, "bold")
+            font=get_font("default", weight="bold", size=24)
         )
         value_label.pack(pady=5)
         
@@ -29,7 +31,7 @@ class StatCard(ctk.CTkFrame):
         title_label = ctk.CTkLabel(
             self,
             text=title,
-            font=("Arial", 12),
+            font=get_font("default", size=12),
             text_color="gray"
         )
         title_label.pack(pady=(5, 15))
@@ -52,7 +54,7 @@ class InfoCard(ctk.CTkFrame):
         title_label = ctk.CTkLabel(
             self,
             text=title,
-            font=("Arial", 14, "bold"),
+            font=get_font("default", weight="bold", size=14),
             anchor="w"
         )
         title_label.pack(fill="x", padx=15, pady=(15, 5))
@@ -61,7 +63,7 @@ class InfoCard(ctk.CTkFrame):
         self.content_label = ctk.CTkLabel(
             self,
             text=content,
-            font=("Arial", 11),
+            font=get_font("default", size=11),
             anchor="w",
             justify="left"
         )
@@ -83,7 +85,7 @@ class ActionCard(ctk.CTkFrame):
         ctk.CTkLabel(
             self,
             text=title,
-            font=("Arial", 14, "bold"),
+            font=get_font("default", weight="bold", size=14),
             anchor="w"
         ).pack(fill="x", padx=15, pady=(15, 5))
         
@@ -91,7 +93,7 @@ class ActionCard(ctk.CTkFrame):
         ctk.CTkLabel(
             self,
             text=description,
-            font=("Arial", 11),
+            font=get_font("default", size=11),
             text_color="gray",
             anchor="w",
             wraplength=250

@@ -21,6 +21,7 @@ from genestudio.ui.components.themed_tooltips import (
     create_tooltip,
     create_validation_tooltip,
 )
+from genestudio.ui.theme_manager import get_font
 from genestudio.ui.viewmodels.analysis_viewmodel import AnalysisViewModel
 
 
@@ -57,7 +58,7 @@ class AnalysisPage(ctk.CTkFrame):
         header_label = ctk.CTkLabel(
             header_container,
             text="Analysis Types",
-            font=("Arial", 14, "bold")
+            font=get_font("default", weight="bold", size=14)
         )
         header_label.pack(side="left", anchor="w")
         
@@ -229,7 +230,7 @@ class AnalysisPage(ctk.CTkFrame):
         title_label = ctk.CTkLabel(
             header_frame,
             text=f"{analysis_type.get('icon', '🔬')} {analysis_type['name']}",
-            font=("Arial", 20, "bold")
+            font=get_font("default", weight="bold", size=20)
         )
         title_label.pack(side="left")
         
@@ -254,7 +255,7 @@ class AnalysisPage(ctk.CTkFrame):
             desc_label = ctk.CTkLabel(
                 self.main_area,
                 text=analysis_type['description'],
-                font=("Arial", 12),
+                font=get_font("default", size=12),
                 text_color="gray",
                 wraplength=600,
                 justify="left"
@@ -282,7 +283,7 @@ class AnalysisPage(ctk.CTkFrame):
         seq_header_label = ctk.CTkLabel(
             seq_header_container,
             text="Sequence Selection",
-            font=("Arial", 14, "bold")
+            font=get_font("default", weight="bold", size=14)
         )
         seq_header_label.pack(side="left", anchor="w")
         
@@ -344,7 +345,7 @@ class AnalysisPage(ctk.CTkFrame):
         params_header_label = ctk.CTkLabel(
             params_header_container,
             text="Parameters",
-            font=("Arial", 14, "bold")
+            font=get_font("default", weight="bold", size=14)
         )
         params_header_label.pack(side="left", anchor="w")
         
@@ -385,7 +386,7 @@ class AnalysisPage(ctk.CTkFrame):
         param_label = ctk.CTkLabel(
             param_frame,
             text=label_text,
-            font=("Arial", 11)
+            font=get_font("default", size=11)
         )
         param_label.pack(anchor="w", pady=(0, 2))
         
@@ -490,7 +491,7 @@ class AnalysisPage(ctk.CTkFrame):
             desc_label = ctk.CTkLabel(
                 param_frame,
                 text=param['description'],
-                font=("Arial", 9),
+                font=get_font("default", size=9),
                 text_color="gray"
             )
             desc_label.pack(anchor="w", pady=(0, 5))
@@ -507,7 +508,7 @@ class AnalysisPage(ctk.CTkFrame):
         results_header_label = ctk.CTkLabel(
             results_header,
             text="Results",
-            font=("Arial", 14, "bold")
+            font=get_font("default", weight="bold", size=14)
         )
         results_header_label.pack(side="left")
         
@@ -544,7 +545,7 @@ class AnalysisPage(ctk.CTkFrame):
         # Results content
         self.results_text = ctk.CTkTextbox(
             self.results_frame,
-            font=("Courier", 11),
+            font=get_font("monospace", size=11),
             state="disabled"
         )
         self.results_text.pack(fill="both", expand=True, padx=20, pady=(0, 20))
@@ -699,7 +700,7 @@ class AnalysisPage(ctk.CTkFrame):
         dialog.grab_set()
 
         ctk.CTkLabel(dialog, text="Analysis Templates",
-                     font=("Arial", 16, "bold")
+                     font=get_font("default", weight="bold", size=16)
                      ).pack(padx=20, pady=(15, 5), anchor="w")
 
         scroll = ctk.CTkScrollableFrame(dialog)
@@ -709,11 +710,11 @@ class AnalysisPage(ctk.CTkFrame):
             card = ctk.CTkFrame(scroll)
             card.pack(fill="x", pady=6, padx=5)
             ctk.CTkLabel(card, text=tpl["name"],
-                         font=("Arial", 12, "bold"), anchor="w"
+                         font=get_font("default", weight="bold", size=12), anchor="w"
                          ).pack(fill="x", padx=12, pady=(8, 0))
             ctk.CTkLabel(card, text=(
                 f"{tpl['description']}  •  type: {tpl['analysis_type']}"
-            ), font=("Arial", 10), anchor="w", justify="left",
+            ), font=get_font("default", size=10), anchor="w", justify="left",
                 text_color="gray").pack(fill="x", padx=12)
             PrimaryButton(
                 card, text="Apply", width=90,

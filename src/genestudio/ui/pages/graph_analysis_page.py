@@ -6,6 +6,7 @@ import customtkinter as ctk
 import numpy as np
 
 from genestudio.ui.components import Enhanced3DVisualization, PrimaryButton, SecondaryButton
+from genestudio.ui.theme_manager import get_font
 from genestudio.ui.viewmodels.graph_analysis_viewmodel import GraphAnalysisViewModel
 
 
@@ -43,14 +44,14 @@ class GraphAnalysisPage(ctk.CTkFrame):
         ctk.CTkLabel(
             header,
             text="Graph Analysis",
-            font=("Arial", 24, "bold")
+            font=get_font("default", weight="bold", size=24)
         ).pack(side="left")
         
         # Status label
         self.status_label = ctk.CTkLabel(
             header,
             text="Ready",
-            font=("Arial", 12),
+            font=get_font("default", size=12),
             text_color="gray"
         )
         self.status_label.pack(side="left", padx=(20, 0))
@@ -86,7 +87,7 @@ class GraphAnalysisPage(ctk.CTkFrame):
         ctk.CTkLabel(
             sidebar,
             text="Sequence Selection",
-            font=("Arial", 14, "bold")
+            font=get_font("default", weight="bold", size=14)
         ).pack(padx=15, pady=(15, 10), anchor="w")
         
         # Project selector
@@ -96,7 +97,7 @@ class GraphAnalysisPage(ctk.CTkFrame):
         ctk.CTkLabel(
             project_frame,
             text="Project:",
-            font=("Arial", 10)
+            font=get_font("default", size=10)
         ).pack(anchor="w")
         
         self.project_selector = ctk.CTkOptionMenu(
@@ -111,7 +112,7 @@ class GraphAnalysisPage(ctk.CTkFrame):
         ctk.CTkLabel(
             sidebar,
             text="Available Sequences:",
-            font=("Arial", 10)
+            font=get_font("default", size=10)
         ).pack(padx=15, pady=(10, 5), anchor="w")
         
         # Scrollable frame for sequences
@@ -122,7 +123,7 @@ class GraphAnalysisPage(ctk.CTkFrame):
         ctk.CTkLabel(
             sidebar,
             text="Parameters",
-            font=("Arial", 14, "bold")
+            font=get_font("default", weight="bold", size=14)
         ).pack(padx=15, pady=(20, 10), anchor="w")
         
         # Min overlap parameter
@@ -132,7 +133,7 @@ class GraphAnalysisPage(ctk.CTkFrame):
         ctk.CTkLabel(
             param_frame,
             text="Min Overlap Length:",
-            font=("Arial", 10)
+            font=get_font("default", size=10)
         ).pack(anchor="w")
         
         self.overlap_entry = ctk.CTkEntry(
@@ -150,7 +151,7 @@ class GraphAnalysisPage(ctk.CTkFrame):
         ctk.CTkLabel(
             sim_frame,
             text="Similarity Threshold:",
-            font=("Arial", 10)
+            font=get_font("default", size=10)
         ).pack(anchor="w")
         
         self.similarity_entry = ctk.CTkEntry(
@@ -165,7 +166,7 @@ class GraphAnalysisPage(ctk.CTkFrame):
         ctk.CTkLabel(
             sidebar,
             text="Graph Metrics",
-            font=("Arial", 14, "bold")
+            font=get_font("default", weight="bold", size=14)
         ).pack(padx=15, pady=(20, 10), anchor="w")
         
         self.metrics_frame = ctk.CTkFrame(sidebar)
@@ -174,7 +175,7 @@ class GraphAnalysisPage(ctk.CTkFrame):
         self.metrics_label = ctk.CTkLabel(
             self.metrics_frame,
             text="No graph generated",
-            font=("Arial", 10),
+            font=get_font("default", size=10),
             justify="left"
         )
         self.metrics_label.pack(padx=10, pady=10)
@@ -198,7 +199,7 @@ class GraphAnalysisPage(ctk.CTkFrame):
         self.selection_label = ctk.CTkLabel(
             self.selection_frame,
             text="Click on nodes or edges to view details",
-            font=("Arial", 10),
+            font=get_font("default", size=10),
             justify="left"
         )
         self.selection_label.pack(padx=10, pady=10)
@@ -250,7 +251,7 @@ class GraphAnalysisPage(ctk.CTkFrame):
                 frame,
                 text=f"{seq['header']} ({seq['length']} bp)",
                 variable=var,
-                font=("Arial", 10),
+                font=get_font("default", size=10),
                 command=self._on_sequence_selection_changed
             )
             checkbox.pack(anchor="w")

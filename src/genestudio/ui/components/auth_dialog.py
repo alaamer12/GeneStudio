@@ -3,6 +3,7 @@
 import customtkinter as ctk
 
 from genestudio.ui.components.modals import Modal
+from genestudio.ui.theme_manager import get_font
 from genestudio.ui.viewmodels.account_viewmodel import AccountViewModel
 
 
@@ -180,13 +181,13 @@ class RecoveryCodesDialog(Modal):
             self.content_frame,
             text="Save these codes in a safe place. Each can be used once "
                  "to reset your password. They will not be shown again.",
-            wraplength=420, font=("Arial", 11),
+            wraplength=420, font=get_font("default", size=11),
         ).pack(pady=(10, 10))
         codes_frame = ctk.CTkScrollableFrame(self.content_frame, height=200)
         codes_frame.pack(fill="both", expand=True)
         for code in result:
             ctk.CTkLabel(codes_frame, text=code,
-                         font=("Consolas", 13)).pack(anchor="w", padx=10, pady=2)
+                         font=get_font("monospace", size=13)).pack(anchor="w", padx=10, pady=2)
         ctk.CTkButton(self.content_frame, text="I have saved them",
                       command=self.close).pack(pady=10)
 

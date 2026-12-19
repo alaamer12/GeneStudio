@@ -3,6 +3,7 @@
 import customtkinter as ctk
 
 from genestudio.ui.components import SecondaryButton, show_info
+from genestudio.ui.theme_manager import get_font
 from genestudio.ui.viewmodels.help_viewmodel import HelpViewModel
 
 
@@ -25,7 +26,7 @@ class HelpPage(ctk.CTkFrame):
         header.pack(fill="x", padx=20, pady=20)
 
         ctk.CTkLabel(header, text="Help & Documentation",
-                     font=("Arial", 24, "bold")).pack(side="left")
+                     font=get_font("default", weight="bold", size=24)).pack(side="left")
 
         self.search_entry = ctk.CTkEntry(
             header, placeholder_text="🔍 Search help topics...", width=300,
@@ -42,7 +43,7 @@ class HelpPage(ctk.CTkFrame):
         left.pack(side="left", fill="y", padx=(0, 10), pady=10)
         left.pack_propagate(False)
 
-        ctk.CTkLabel(left, text="Topics", font=("Arial", 13, "bold")
+        ctk.CTkLabel(left, text="Topics", font=get_font("default", weight="bold", size=13)
                      ).pack(padx=10, pady=(10, 5), anchor="w")
 
         self.topic_list = ctk.CTkScrollableFrame(left)
@@ -53,7 +54,7 @@ class HelpPage(ctk.CTkFrame):
         right = ctk.CTkFrame(content_frame)
         right.pack(side="left", fill="both", expand=True, pady=10)
 
-        self.topic_body = ctk.CTkTextbox(right, font=("Arial", 11),
+        self.topic_body = ctk.CTkTextbox(right, font=get_font("default", size=11),
                                          state="disabled")
         self.topic_body.pack(fill="both", expand=True, padx=10, pady=(10, 5))
 

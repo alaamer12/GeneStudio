@@ -5,6 +5,7 @@ from typing import Any
 
 import customtkinter as ctk
 
+from genestudio.platform.formatting import format_date
 from genestudio.ui.components import (
     DestructiveActionDialog,
     EmptyProjects,
@@ -22,6 +23,7 @@ from genestudio.ui.components.themed_tooltips import (
     create_tooltip,
     create_validation_tooltip,
 )
+from genestudio.ui.theme_manager import get_font
 from genestudio.ui.viewmodels.project_viewmodel import ProjectViewModel
 
 
@@ -60,7 +62,7 @@ class ProjectsPage(ctk.CTkFrame):
         title_label = ctk.CTkLabel(
             title_container,
             text="Project Management",
-            font=("Arial", 24, "bold")
+            font=get_font("default", weight="bold", size=24)
         )
         title_label.pack(side="left", anchor="w")
         
@@ -296,7 +298,7 @@ class ProjectsPage(ctk.CTkFrame):
         name_label = ctk.CTkLabel(
             header_frame,
             text=project.name,
-            font=("Arial", 14, "bold"),
+            font=get_font("default", weight="bold", size=14),
             anchor="w"
         )
         name_label.grid(row=0, column=0, sticky="ew")
@@ -312,7 +314,7 @@ class ProjectsPage(ctk.CTkFrame):
         status_label = ctk.CTkLabel(
             header_frame,
             text=project.status.title(),
-            font=("Arial", 10, "bold"),
+            font=get_font("default", weight="bold", size=10),
             fg_color=status_color,
             corner_radius=12,
             width=60,
@@ -336,7 +338,7 @@ class ProjectsPage(ctk.CTkFrame):
             desc_label = ctk.CTkLabel(
                 card,
                 text=project.description[:100] + ("..." if len(project.description) > 100 else ""),
-                font=("Arial", 10),
+                font=get_font("default", size=10),
                 text_color="gray",
                 anchor="w",
                 justify="left",
@@ -352,20 +354,20 @@ class ProjectsPage(ctk.CTkFrame):
         stats_label = ctk.CTkLabel(
             stats_frame,
             text=stats_text,
-            font=("Arial", 9),
+            font=get_font("default", size=9),
             text_color="gray"
         )
         stats_label.pack(anchor="w")
         
         # Dates
-        dates_text = f"Created: {project.created_date.strftime('%Y-%m-%d')}"
+        dates_text = f"Created: {format_date(project.created_date)}"
         if project.modified_date != project.created_date:
-            dates_text += f" • Modified: {project.modified_date.strftime('%Y-%m-%d')}"
+            dates_text += f" • Modified: {format_date(project.modified_date)}"
         
         dates_label = ctk.CTkLabel(
             stats_frame,
             text=dates_text,
-            font=("Arial", 8),
+            font=get_font("default", size=8),
             text_color="gray"
         )
         dates_label.pack(anchor="w", pady=(2, 0))
@@ -380,7 +382,7 @@ class ProjectsPage(ctk.CTkFrame):
             text="Open",
             width=60,
             height=25,
-            font=("Arial", 10),
+            font=get_font("default", size=10),
             command=lambda p=project: self._handle_open_project(p)
         )
         open_button.pack(side="left")
@@ -391,7 +393,7 @@ class ProjectsPage(ctk.CTkFrame):
             text="⋯",
             width=30,
             height=25,
-            font=("Arial", 12),
+            font=get_font("default", size=12),
             command=lambda p=project: self._show_project_menu(p)
         )
         more_button.pack(side="right")
@@ -636,7 +638,7 @@ class CreateProjectDialog(ctk.CTkToplevel):
         title_label = ctk.CTkLabel(
             main_frame,
             text="Create New Project",
-            font=("Arial", 18, "bold")
+            font=get_font("default", weight="bold", size=18)
         )
         title_label.pack(pady=(0, 20))
         

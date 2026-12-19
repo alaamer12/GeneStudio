@@ -4,6 +4,8 @@ from collections.abc import Callable
 
 import customtkinter as ctk
 
+from genestudio.ui.theme_manager import get_font
+
 
 class EmptyState(ctk.CTkFrame):
     """Generic empty state component with icon, message, and action."""
@@ -38,7 +40,7 @@ class EmptyState(ctk.CTkFrame):
         icon_label = ctk.CTkLabel(
             container,
             text=self.icon,
-            font=("Arial", 64)
+            font=get_font("default", size=64)
         )
         icon_label.pack(pady=(0, 20))
         
@@ -46,7 +48,7 @@ class EmptyState(ctk.CTkFrame):
         title_label = ctk.CTkLabel(
             container,
             text=self.title,
-            font=("Arial", 20, "bold")
+            font=get_font("default", weight="bold", size=20)
         )
         title_label.pack(pady=(0, 10))
         
@@ -54,7 +56,7 @@ class EmptyState(ctk.CTkFrame):
         message_label = ctk.CTkLabel(
             container,
             text=self.message,
-            font=("Arial", 14),
+            font=get_font("default", size=14),
             text_color="gray",
             wraplength=400,
             justify="center"
@@ -71,7 +73,7 @@ class EmptyState(ctk.CTkFrame):
                 actions_frame,
                 text=self.action_text,
                 command=self.action_callback,
-                font=("Arial", 14, "bold"),
+                font=get_font("default", weight="bold", size=14),
                 height=40,
                 fg_color="#1f6aa5",
                 hover_color="#1a5a8a"
@@ -84,7 +86,7 @@ class EmptyState(ctk.CTkFrame):
                     actions_frame,
                     text=self.secondary_action_text,
                     command=self.secondary_action_callback,
-                    font=("Arial", 14),
+                    font=get_font("default", size=14),
                     height=40,
                     fg_color="transparent",
                     border_width=1,

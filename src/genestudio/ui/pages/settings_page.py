@@ -9,6 +9,7 @@ from genestudio.ui.components.themed_tooltips import (
     create_tooltip,
     create_validation_tooltip,
 )
+from genestudio.ui.theme_manager import get_font
 from genestudio.ui.viewmodels.settings_viewmodel import SettingsViewModel
 
 
@@ -35,7 +36,7 @@ class SettingsPage(ctk.CTkFrame):
         title_container.pack(side="left", fill="x", expand=True)
 
         ctk.CTkLabel(
-            title_container, text="Settings", font=("Arial", 24, "bold")
+            title_container, text="Settings", font=get_font("default", weight="bold", size=24)
         ).pack(side="left")
 
         _, _ = create_info_button_with_tooltip(
@@ -59,7 +60,7 @@ class SettingsPage(ctk.CTkFrame):
         self.reset_button.pack(side="right", padx=5)
 
         self.status_label = ctk.CTkLabel(
-            header, text="", font=("Arial", 10), text_color="gray"
+            header, text="", font=get_font("default", size=10), text_color="gray"
         )
         self.status_label.pack(side="right", padx=10)
 
@@ -128,7 +129,7 @@ class SettingsPage(ctk.CTkFrame):
     # -- appearance tab ---------------------------------------------------------------
 
     def _build_appearance_tab(self, tab):
-        ctk.CTkLabel(tab, text="Theme", font=("Arial", 12, "bold")
+        ctk.CTkLabel(tab, text="Theme", font=get_font("default", weight="bold", size=12)
                      ).pack(padx=20, pady=(20, 10), anchor="w")
 
         theme_values = ["Dark", "Light", "System"]
@@ -140,7 +141,7 @@ class SettingsPage(ctk.CTkFrame):
         self.theme_menu.set(current_theme if current_theme in theme_values else "Dark")
         self.theme_menu.pack(padx=20, pady=(0, 20), anchor="w")
 
-        ctk.CTkLabel(tab, text="Color Scheme", font=("Arial", 12, "bold")
+        ctk.CTkLabel(tab, text="Color Scheme", font=get_font("default", weight="bold", size=12)
                      ).pack(padx=20, pady=(10, 10), anchor="w")
 
         color_values = ["Blue", "Green", "Purple", "Red"]
@@ -154,10 +155,10 @@ class SettingsPage(ctk.CTkFrame):
 
         font_frame = ctk.CTkFrame(tab, fg_color="transparent")
         font_frame.pack(padx=20, pady=(10, 10), anchor="w", fill="x")
-        ctk.CTkLabel(font_frame, text="Font Size", font=("Arial", 12, "bold")
+        ctk.CTkLabel(font_frame, text="Font Size", font=get_font("default", weight="bold", size=12)
                      ).pack(anchor="w")
 
-        self.font_value_label = ctk.CTkLabel(font_frame, text="", font=("Arial", 10))
+        self.font_value_label = ctk.CTkLabel(font_frame, text="", font=get_font("default", size=10))
         self.font_value_label.pack(anchor="w")
 
         font_size = int(self.viewmodel.value("font_size", 12) or 12)
@@ -210,7 +211,7 @@ class SettingsPage(ctk.CTkFrame):
     def _build_advanced_tab(self, tab):
         perf_header = ctk.CTkFrame(tab, fg_color="transparent")
         perf_header.pack(padx=20, pady=(20, 10), anchor="w", fill="x")
-        ctk.CTkLabel(perf_header, text="Performance", font=("Arial", 12, "bold")
+        ctk.CTkLabel(perf_header, text="Performance", font=get_font("default", weight="bold", size=12)
                      ).pack(side="left", anchor="w")
         _, _ = create_info_button_with_tooltip(
             perf_header,
@@ -218,18 +219,18 @@ class SettingsPage(ctk.CTkFrame):
             "computational throughput vs. resource usage.",
         )
 
-        threads_label = ctk.CTkLabel(tab, text="Max threads:", font=("Arial", 10))
+        threads_label = ctk.CTkLabel(tab, text="Max threads:", font=get_font("default", size=10))
         threads_label.pack(padx=20, pady=(5, 2), anchor="w")
         self.threads_entry = self._entry_var("max_threads", tab, width=100, placeholder="4")
         self.threads_entry.pack(padx=20, pady=(0, 15), anchor="w")
 
-        cache_label = ctk.CTkLabel(tab, text="Cache size (MB):", font=("Arial", 10))
+        cache_label = ctk.CTkLabel(tab, text="Cache size (MB):", font=get_font("default", size=10))
         cache_label.pack(padx=20, pady=(5, 2), anchor="w")
         self.cache_entry = self._entry_var("cache_size_mb", tab, width=100, placeholder="512")
         self.cache_entry.pack(padx=20, pady=(0, 15), anchor="w")
 
         idle_label = ctk.CTkLabel(
-            tab, text="Idle lock timeout (minutes):", font=("Arial", 10)
+            tab, text="Idle lock timeout (minutes):", font=get_font("default", size=10)
         )
         idle_label.pack(padx=20, pady=(5, 2), anchor="w")
         self.idle_entry = self._entry_var(

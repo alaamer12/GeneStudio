@@ -21,6 +21,7 @@ from genestudio.ui.components.themed_tooltips import (
     create_tooltip,
 )
 from genestudio.ui.shell.navigation import navigate
+from genestudio.ui.theme_manager import get_font
 from genestudio.ui.viewmodels.dashboard_viewmodel import DashboardViewModel
 
 
@@ -58,7 +59,7 @@ class DashboardPage(ctk.CTkFrame):
         title_label = ctk.CTkLabel(
             header_container,
             text="Welcome to GeneStudio Pro",
-            font=("Arial", 28, "bold")
+            font=get_font("default", weight="bold", size=28)
         )
         title_label.pack(side="left", anchor="w")
         
@@ -77,7 +78,7 @@ class DashboardPage(ctk.CTkFrame):
         subtitle_label = ctk.CTkLabel(
             self.welcome_frame,
             text="Enterprise-grade DNA sequence analysis platform",
-            font=("Arial", 14),
+            font=get_font("default", size=14),
             text_color="gray"
         )
         subtitle_label.pack(anchor="w", pady=(5, 0))
@@ -158,7 +159,7 @@ class DashboardPage(ctk.CTkFrame):
         actions_label = ctk.CTkLabel(
             actions_header,
             text="Quick Actions",
-            font=("Arial", 16, "bold")
+            font=get_font("default", weight="bold", size=16)
         )
         actions_label.pack(side="left", anchor="w")
         
@@ -182,7 +183,7 @@ class DashboardPage(ctk.CTkFrame):
         activity_label = ctk.CTkLabel(
             activity_header,
             text="Recent Activity",
-            font=("Arial", 16, "bold")
+            font=get_font("default", weight="bold", size=16)
         )
         activity_label.pack(side="left", anchor="w")
         
@@ -332,7 +333,7 @@ class DashboardPage(ctk.CTkFrame):
         icon_label = ctk.CTkLabel(
             item_frame,
             text=item.get('icon', '📝'),
-            font=("Arial", 16)
+            font=get_font("default", size=16)
         )
         icon_label.grid(row=0, column=0, padx=(15, 10), pady=15, sticky="w")
         
@@ -344,7 +345,7 @@ class DashboardPage(ctk.CTkFrame):
         title_label = ctk.CTkLabel(
             content_frame,
             text=item.get('title', 'Unknown Activity'),
-            font=("Arial", 12, "bold"),
+            font=get_font("default", weight="bold", size=12),
             anchor="w"
         )
         title_label.pack(anchor="w")
@@ -353,7 +354,7 @@ class DashboardPage(ctk.CTkFrame):
         desc_label = ctk.CTkLabel(
             content_frame,
             text=item.get('description', ''),
-            font=("Arial", 10),
+            font=get_font("default", size=10),
             text_color="gray",
             anchor="w"
         )
@@ -386,7 +387,7 @@ class DashboardPage(ctk.CTkFrame):
             error_label = ctk.CTkLabel(
                 frame,
                 text="⚠️\nError loading",
-                font=("Arial", 12),
+                font=get_font("default", size=12),
                 text_color="#d42f2f",
                 justify="center"
             )

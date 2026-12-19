@@ -2,6 +2,8 @@
 
 import customtkinter as ctk
 
+from genestudio.ui.theme_manager import get_font
+
 
 class Modal(ctk.CTkToplevel):
     """Base modal dialog."""
@@ -39,7 +41,7 @@ class ConfirmDialog(Modal):
             self.content_frame,
             text=message,
             wraplength=350,
-            font=("Arial", 12)
+            font=get_font("default", size=12)
         ).pack(pady=20)
         
         # Buttons
@@ -78,7 +80,7 @@ class InputDialog(Modal):
         ctk.CTkLabel(
             self.content_frame,
             text=prompt,
-            font=("Arial", 12)
+            font=get_font("default", size=12)
         ).pack(pady=10)
         
         # Input
@@ -119,7 +121,7 @@ class ProgressDialog(Modal):
         ctk.CTkLabel(
             self.content_frame,
             text=message,
-            font=("Arial", 12)
+            font=get_font("default", size=12)
         ).pack(pady=20)
         
         # Progress bar

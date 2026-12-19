@@ -2,6 +2,7 @@
 
 import customtkinter as ctk
 
+from genestudio.ui.theme_manager import get_font
 from genestudio.ui.viewmodels.account_viewmodel import AccountViewModel
 
 
@@ -18,9 +19,9 @@ class LockScreen(ctk.CTkFrame):
         card.place(relx=0.5, rely=0.5, anchor="center")
 
         name = self.viewmodel.get_state("display_name", "Account")
-        ctk.CTkLabel(card, text="🔒", font=("Arial", 40)).pack(pady=(20, 4))
+        ctk.CTkLabel(card, text="🔒", font=get_font("default", size=40)).pack(pady=(20, 4))
         ctk.CTkLabel(card, text=f"{name} is locked",
-                     font=("Arial", 16, "bold")).pack()
+                     font=get_font("default", weight="bold", size=16)).pack()
         ctk.CTkLabel(card, text="Enter your password to continue",
                      text_color="gray").pack(pady=(0, 12))
 

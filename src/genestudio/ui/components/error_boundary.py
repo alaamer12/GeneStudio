@@ -7,6 +7,7 @@ from typing import Any
 import customtkinter as ctk
 
 from genestudio.platform.logger import get_logger
+from genestudio.ui.theme_manager import get_font
 
 
 class ErrorFallback(ctk.CTkFrame):
@@ -36,7 +37,7 @@ class ErrorFallback(ctk.CTkFrame):
         icon_label = ctk.CTkLabel(
             container,
             text="⚠️",
-            font=("Arial", 48)
+            font=get_font("default", size=48)
         )
         icon_label.pack(pady=(0, 20))
         
@@ -44,7 +45,7 @@ class ErrorFallback(ctk.CTkFrame):
         title_label = ctk.CTkLabel(
             container,
             text=f"Something went wrong in {self.context}",
-            font=("Arial", 18, "bold")
+            font=get_font("default", weight="bold", size=18)
         )
         title_label.pack(pady=(0, 10))
         
@@ -53,7 +54,7 @@ class ErrorFallback(ctk.CTkFrame):
         message_label = ctk.CTkLabel(
             container,
             text=error_message,
-            font=("Arial", 12),
+            font=get_font("default", size=12),
             wraplength=400,
             justify="center"
         )
@@ -162,7 +163,7 @@ class ErrorDetailsDialog(ctk.CTkToplevel):
         title_label = ctk.CTkLabel(
             main_frame,
             text=f"Error in {self.context}",
-            font=("Arial", 16, "bold")
+            font=get_font("default", weight="bold", size=16)
         )
         title_label.pack(anchor="w", pady=(0, 10))
         
@@ -170,7 +171,7 @@ class ErrorDetailsDialog(ctk.CTkToplevel):
         error_type_label = ctk.CTkLabel(
             main_frame,
             text=f"Error Type: {type(self.error).__name__}",
-            font=("Arial", 12, "bold")
+            font=get_font("default", weight="bold", size=12)
         )
         error_type_label.pack(anchor="w", pady=(0, 5))
         
@@ -178,7 +179,7 @@ class ErrorDetailsDialog(ctk.CTkToplevel):
         error_msg_label = ctk.CTkLabel(
             main_frame,
             text=f"Message: {self.error!s}",
-            font=("Arial", 12),
+            font=get_font("default", size=12),
             wraplength=550,
             justify="left"
         )
@@ -188,14 +189,14 @@ class ErrorDetailsDialog(ctk.CTkToplevel):
         trace_label = ctk.CTkLabel(
             main_frame,
             text="Stack Trace:",
-            font=("Arial", 12, "bold")
+            font=get_font("default", weight="bold", size=12)
         )
         trace_label.pack(anchor="w", pady=(10, 5))
         
         # Stack trace text
         trace_text = ctk.CTkTextbox(
             main_frame,
-            font=("Courier", 10),
+            font=get_font("monospace", size=10),
             wrap="word"
         )
         trace_text.pack(fill="both", expand=True, pady=(0, 10))

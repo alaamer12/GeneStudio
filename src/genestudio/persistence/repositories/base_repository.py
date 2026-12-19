@@ -5,7 +5,12 @@ import logging
 from abc import ABC, abstractmethod
 from typing import Any, Generic, TypeVar
 
-from genestudio.domain.error_handling import DatabaseError
+from genestudio.domain.error_handling import (
+    DatabaseError,
+    ErrorCategory,
+    ErrorSeverity,
+    GeneStudioError,
+)
 from genestudio.persistence.db_manager import DatabaseManager
 from genestudio.types.brands import AccountId
 
@@ -171,6 +176,16 @@ class BaseRepository(ABC, Generic[T, IdT]):
         return clause
 
 
-class RepositoryError(Exception):
-    """Custom exception for repository operations."""
-    pass
+class RepositoryError(GeneStudioError):
+    """Persistence-boundary failure. Wraps driver/SQL errors with ``cause``.
+
+    Part of the single ``GeneStudioError`` tree (error-architecture §1):
+    repositories raise this, services translate it into ``tuple[bool, ...]``.
+    """
+
+    code = "DB-002"
+
+    def __init__(self, message: str, **kwargs):
+        kwargs.setdefault("category", ErrorCategory.DATABASE)
+        kwargs.setdefault("severity", ErrorSeverity.HIGH)
+        super().__init__(message, **kwargs)

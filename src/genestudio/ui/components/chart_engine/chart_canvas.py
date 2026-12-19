@@ -30,6 +30,7 @@ from matplotlib.figure import Figure
 
 from genestudio.platform.logger import get_logger
 from genestudio.ui.components.chart_engine.animation import AnimationScheduler
+from genestudio.ui.theme_manager import get_font
 
 _ZOOM_FACTOR = 0.8
 _EXPORT_FORMATS = {"png", "svg", "pdf"}
@@ -92,14 +93,18 @@ class ChartCanvas(ctk.CTkFrame):
         return "#1e1e1e" if dark else "#ffffff"
 
     def _apply_axes_theme(self) -> None:
+        bg = fg = None
         try:
-            from genestudio.ui.theme.theme_manager import ThemeManager
+            from genestudio.ui.theme_manager import get_theme_manager
 
-            tm = ThemeManager()
-            bg = tm.get_color("plot_bg") if hasattr(tm, "get_color") else None
-            fg = tm.get_color("text_primary") if hasattr(tm, "get_color") else None
+            tm = get_theme_manager()
+            # get_color returns (light, dark) - pick the active mode's value.
+            bg_pair = tm.get_color("background")
+            fg_pair = tm.get_color("text")
+            bg = bg_pair[1] if self._dark else bg_pair[0]
+            fg = fg_pair[1] if self._dark else fg_pair[0]
         except Exception:
-            bg = fg = None
+            pass
         self.ax.set_facecolor(bg or self._facecolor(self._dark))
         for spine in self.ax.spines.values():
             spine.set_color("#666666" if self._dark else "#cccccc")
@@ -206,7 +211,7 @@ class ChartCanvas(ctk.CTkFrame):
                 fg_color=("#2b2b2b", "#e8e8e8"),
                 text_color=("#dddddd", "#222222"),
                 corner_radius=6,
-                font=("Consolas", 10),
+                font=get_font("monospace", size=10),
             )
             self._tooltip.lift()
         return self._tooltip
@@ -311,7 +316,7 @@ class ChartCanvas(ctk.CTkFrame):
 
         def btn(text, cmd):
             b = ctk.CTkButton(bar, text=text, width=64, height=24,
-                              font=("Segoe UI", 10), command=cmd)
+                              font=get_font("default", size=10), command=cmd)
             b.pack(side="left", padx=2)
 
         btn("Zoom +", lambda: self._zoom_at(*self._center(), 0.7))

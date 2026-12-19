@@ -3,6 +3,7 @@
 import customtkinter as ctk
 
 from genestudio.services.notification_service import NotificationService
+from genestudio.ui.theme_manager import get_font
 
 _KIND_PREFIX = {
     "info": "ℹ️",  # noqa: RUF001 - intentional UI glyph
@@ -75,9 +76,9 @@ class NotificationCenter:
         header = ctk.CTkFrame(self._panel, fg_color="transparent")
         header.pack(fill="x", padx=10, pady=(10, 4))
         ctk.CTkLabel(header, text="Notifications",
-                     font=("Arial", 13, "bold")).pack(side="left")
+                     font=get_font("default", weight="bold", size=13)).pack(side="left")
         ctk.CTkButton(header, text="Mark all read", width=90, height=24,
-                      font=("Arial", 10), fg_color="transparent",
+                      font=get_font("default", size=10), fg_color="transparent",
                       text_color="gray",
                       command=self._mark_all_read).pack(side="right")
 
@@ -110,18 +111,18 @@ class NotificationCenter:
         ctk.CTkLabel(
             text_frame,
             text=f"{prefix} {item.get('title', '')}",
-            font=("Arial", 11, weight), anchor="w",
+            font=get_font("default", weight=weight, size=11), anchor="w",
         ).pack(anchor="w")
         body = item.get("body") or ""
         if body:
-            ctk.CTkLabel(text_frame, text=body, font=("Arial", 10),
+            ctk.CTkLabel(text_frame, text=body, font=get_font("default", size=10),
                          text_color="gray", anchor="w",
                          wraplength=self.WIDTH - 80).pack(anchor="w")
 
         if unread:
             ctk.CTkButton(
                 row, text="✓", width=28, height=24,
-                font=("Arial", 11), fg_color="transparent", text_color="gray",
+                font=get_font("default", size=11), fg_color="transparent", text_color="gray",
                 command=lambda i=item: self._mark_one(i),
             ).pack(side="right", padx=2)
 

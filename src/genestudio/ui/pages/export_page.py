@@ -5,6 +5,7 @@ from tkinter import filedialog
 import customtkinter as ctk
 
 from genestudio.ui.components import PrimaryButton, SecondaryButton, show_error, show_success
+from genestudio.ui.theme_manager import get_font
 from genestudio.ui.viewmodels.export_viewmodel import ExportViewModel
 
 
@@ -28,7 +29,7 @@ class ExportPage(ctk.CTkFrame):
         header.pack(fill="x", padx=20, pady=20)
 
         ctk.CTkLabel(header, text="Export Data",
-                     font=("Arial", 24, "bold")).pack(side="left")
+                     font=get_font("default", weight="bold", size=24)).pack(side="left")
 
         PrimaryButton(header, text="📤 Export", width=120,
                       command=self._run_export).pack(side="right")
@@ -38,12 +39,12 @@ class ExportPage(ctk.CTkFrame):
         config_frame.pack(fill="x", padx=20, pady=(0, 15))
 
         ctk.CTkLabel(config_frame, text="Export Configuration",
-                     font=("Arial", 14, "bold")
+                     font=get_font("default", weight="bold", size=14)
                      ).pack(padx=20, pady=(20, 15), anchor="w")
 
         # Data source
         ctk.CTkLabel(config_frame, text="Data Source:",
-                     font=("Arial", 11)).pack(padx=20, pady=(10, 5), anchor="w")
+                     font=get_font("default", size=11)).pack(padx=20, pady=(10, 5), anchor="w")
 
         self.kind_menu = ctk.CTkOptionMenu(
             config_frame,
@@ -62,7 +63,7 @@ class ExportPage(ctk.CTkFrame):
 
         # Format
         ctk.CTkLabel(config_frame, text="Export Format:",
-                     font=("Arial", 11)).pack(padx=20, pady=(10, 5), anchor="w")
+                     font=get_font("default", size=11)).pack(padx=20, pady=(10, 5), anchor="w")
 
         self.format_var = ctk.IntVar(value=0)
         self.format_buttons = {}
@@ -78,7 +79,7 @@ class ExportPage(ctk.CTkFrame):
 
         # Options
         ctk.CTkLabel(config_frame, text="Options:",
-                     font=("Arial", 11)).pack(padx=20, pady=(15, 5), anchor="w")
+                     font=get_font("default", size=11)).pack(padx=20, pady=(15, 5), anchor="w")
 
         self.meta_var = ctk.BooleanVar(value=True)
         ctk.CTkCheckBox(config_frame, text="Include metadata",
@@ -98,7 +99,7 @@ class ExportPage(ctk.CTkFrame):
 
         # Output location
         ctk.CTkLabel(config_frame, text="Output Location:",
-                     font=("Arial", 11)).pack(padx=20, pady=(15, 5), anchor="w")
+                     font=get_font("default", size=11)).pack(padx=20, pady=(15, 5), anchor="w")
 
         location_frame = ctk.CTkFrame(config_frame, fg_color="transparent")
         location_frame.pack(fill="x", padx=20, pady=(0, 20))
@@ -119,10 +120,10 @@ class ExportPage(ctk.CTkFrame):
         frame.pack(fill="both", expand=True, padx=20, pady=(0, 20))
 
         ctk.CTkLabel(frame, text="Recent Exports",
-                     font=("Arial", 14, "bold")
+                     font=get_font("default", weight="bold", size=14)
                      ).pack(padx=20, pady=(15, 10), anchor="w")
 
-        self.history_box = ctk.CTkTextbox(frame, font=("Consolas", 10),
+        self.history_box = ctk.CTkTextbox(frame, font=get_font("monospace", size=10),
                                           height=160, state="disabled")
         self.history_box.pack(fill="both", expand=True, padx=20, pady=(0, 10))
 

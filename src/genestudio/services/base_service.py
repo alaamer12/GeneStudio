@@ -7,7 +7,9 @@ from collections.abc import Callable
 from typing import Any, Generic, TypeVar
 
 from genestudio.domain.error_handling import (
+    ErrorCategory,
     ErrorContext,
+    ErrorSeverity,
     GeneStudioError,
     ValidationError,
     get_error_handler,
@@ -263,11 +265,25 @@ class BaseService(ABC, Generic[T, IdT]):
         return self.execute_with_logging(operation, f"delete {self.__class__.__name__.replace('Service', '').lower()}")
 
 
-class ServiceError(Exception):
-    """Custom exception for service operations."""
-    pass
+class ServiceError(GeneStudioError):
+    """Business-logic failure inside a service operation.
+
+    Part of the single ``GeneStudioError`` tree (error-architecture §1).
+    """
+
+    code = "SVC-001"
+
+    def __init__(self, message: str, **kwargs):
+        kwargs.setdefault("category", ErrorCategory.SERVICE)
+        kwargs.setdefault("severity", ErrorSeverity.MEDIUM)
+        super().__init__(message, **kwargs)
 
 
-class EntityNotFoundError(Exception):
-    """Custom exception for entity not found errors."""
-    pass
+class EntityNotFoundError(ServiceError):
+    """Expected not-found outcome inside a service operation."""
+
+    code = "SVC-002"
+
+    def __init__(self, message: str, **kwargs):
+        kwargs.setdefault("severity", ErrorSeverity.LOW)
+        super().__init__(message, **kwargs)

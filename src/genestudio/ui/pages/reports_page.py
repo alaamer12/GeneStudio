@@ -12,6 +12,7 @@ from genestudio.ui.components import (
     show_error,
     show_success,
 )
+from genestudio.ui.theme_manager import get_font
 from genestudio.ui.viewmodels.report_viewmodel import ReportViewModel
 
 
@@ -36,11 +37,11 @@ class ReportsPage(ctk.CTkFrame):
         header.pack(fill="x", padx=20, pady=20)
 
         ctk.CTkLabel(header, text="Reports",
-                     font=("Arial", 24, "bold")).pack(side="left")
+                     font=get_font("default", weight="bold", size=24)).pack(side="left")
 
         fmt_frame = ctk.CTkFrame(header, fg_color="transparent")
         fmt_frame.pack(side="right", padx=5)
-        ctk.CTkLabel(fmt_frame, text="Format:", font=("Arial", 11)).pack(side="left")
+        ctk.CTkLabel(fmt_frame, text="Format:", font=get_font("default", size=11)).pack(side="left")
         self.format_menu = ctk.CTkOptionMenu(
             fmt_frame, values=["html", "md", "pdf"], width=90,
             command=lambda v: self.viewmodel.update_state("selected_format", v),
@@ -60,7 +61,7 @@ class ReportsPage(ctk.CTkFrame):
         templates_frame.pack(fill="x", padx=20, pady=(0, 20))
 
         ctk.CTkLabel(templates_frame, text="Report Templates",
-                     font=("Arial", 14, "bold")
+                     font=get_font("default", weight="bold", size=14)
                      ).pack(padx=20, pady=(15, 10), anchor="w")
 
         grid = ctk.CTkFrame(templates_frame, fg_color="transparent")
@@ -94,7 +95,7 @@ class ReportsPage(ctk.CTkFrame):
         frame.pack(fill="both", expand=True, padx=20, pady=(0, 20))
 
         ctk.CTkLabel(frame, text="Recent Reports",
-                     font=("Arial", 14, "bold")
+                     font=get_font("default", weight="bold", size=14)
                      ).pack(padx=20, pady=(15, 10), anchor="w")
 
         self.table = DataTable(

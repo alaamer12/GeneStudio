@@ -4,6 +4,8 @@ from collections.abc import Callable
 
 import customtkinter as ctk
 
+from genestudio.ui.theme_manager import get_font
+
 
 class ConfirmDialog(ctk.CTkToplevel):
     """Standard confirmation dialog."""
@@ -80,7 +82,7 @@ class ConfirmDialog(ctk.CTkToplevel):
         icon_label = ctk.CTkLabel(
             content_frame,
             text=icon,
-            font=("Arial", 32)
+            font=get_font("default", size=32)
         )
         icon_label.pack(pady=(10, 15))
         
@@ -88,7 +90,7 @@ class ConfirmDialog(ctk.CTkToplevel):
         message_label = ctk.CTkLabel(
             content_frame,
             text=self.message,
-            font=("Arial", 14),
+            font=get_font("default", size=14),
             wraplength=350,
             justify="center"
         )
@@ -309,7 +311,7 @@ class InputDialog(ctk.CTkToplevel):
         message_label = ctk.CTkLabel(
             main_frame,
             text=self.message,
-            font=("Arial", 14),
+            font=get_font("default", size=14),
             wraplength=350,
             justify="left"
         )
@@ -319,7 +321,7 @@ class InputDialog(ctk.CTkToplevel):
         self.input_entry = ctk.CTkEntry(
             main_frame,
             placeholder_text=self.placeholder,
-            font=("Arial", 12),
+            font=get_font("default", size=12),
             height=35
         )
         self.input_entry.pack(fill="x", pady=(0, 10))
@@ -333,7 +335,7 @@ class InputDialog(ctk.CTkToplevel):
         self.error_label = ctk.CTkLabel(
             main_frame,
             text="",
-            font=("Arial", 11),
+            font=get_font("default", size=11),
             text_color="#d42f2f"
         )
         self.error_label.pack(anchor="w", pady=(0, 15))

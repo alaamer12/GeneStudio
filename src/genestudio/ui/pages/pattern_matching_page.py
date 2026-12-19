@@ -13,6 +13,7 @@ from genestudio.ui.components.themed_tooltips import (
     create_validation_tooltip,
 )
 from genestudio.ui.components.toast_notifications import show_error, show_info
+from genestudio.ui.theme_manager import get_font
 from genestudio.ui.viewmodels.pattern_matching_viewmodel import PatternMatchingViewModel
 
 
@@ -56,7 +57,7 @@ class PatternMatchingPage(ctk.CTkFrame):
         title_label = ctk.CTkLabel(
             title_container,
             text="Pattern Matching",
-            font=("Arial", 24, "bold")
+            font=get_font("default", weight="bold", size=24)
         )
         title_label.pack(side="left")
         
@@ -129,7 +130,7 @@ class PatternMatchingPage(ctk.CTkFrame):
         config_header_label = ctk.CTkLabel(
             config_header_container,
             text="Search Configuration",
-            font=("Arial", 14, "bold")
+            font=get_font("default", weight="bold", size=14)
         )
         config_header_label.pack(side="left", anchor="w")
         
@@ -315,7 +316,7 @@ class PatternMatchingPage(ctk.CTkFrame):
         results_header_label = ctk.CTkLabel(
             results_header_container,
             text="Search Results",
-            font=("Arial", 14, "bold")
+            font=get_font("default", weight="bold", size=14)
         )
         results_header_label.pack(side="left", anchor="w")
         
@@ -365,7 +366,7 @@ class PatternMatchingPage(ctk.CTkFrame):
         ctk.CTkLabel(
             export_frame,
             text="Export Results:",
-            font=("Arial", 12, "bold")
+            font=get_font("default", weight="bold", size=12)
         ).pack(side="left", padx=(0, 10))
         
         export_formats = ["CSV", "JSON", "TXT", "HTML"]

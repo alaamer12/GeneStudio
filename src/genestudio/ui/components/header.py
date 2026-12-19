@@ -7,6 +7,7 @@ import customtkinter as ctk
 from genestudio.services.notification_service import NotificationService
 from genestudio.ui.components.account_menu import AccountMenu
 from genestudio.ui.components.notification_center import NotificationCenter
+from genestudio.ui.theme_manager import get_font
 from genestudio.ui.viewmodels.account_viewmodel import AccountViewModel
 from genestudio.ui.viewmodels.search_viewmodel import SearchViewModel
 
@@ -46,7 +47,7 @@ class Header(ctk.CTkFrame):
         self.breadcrumb_label = ctk.CTkLabel(
             self,
             text="Dashboard",
-            font=("Arial", 16, "bold"),
+            font=get_font("default", weight="bold", size=16),
             anchor="w"
         )
         self.breadcrumb_label.grid(row=0, column=0, padx=20, pady=15, sticky="w")
@@ -212,7 +213,7 @@ class Header(ctk.CTkFrame):
             ctk.CTkLabel(
                 self.search_scroll,
                 text="Suggestions:",
-                font=("Arial", 12, "bold"),
+                font=get_font("default", weight="bold", size=12),
                 anchor="w"
             ).pack(fill="x", pady=(0, 5))
             
@@ -242,7 +243,7 @@ class Header(ctk.CTkFrame):
                 ctk.CTkLabel(
                     self.search_scroll,
                     text=f"{category.title()} ({len(category_results)})",
-                    font=("Arial", 12, "bold"),
+                    font=get_font("default", weight="bold", size=12),
                     anchor="w"
                 ).pack(fill="x", pady=(10, 5))
                 
@@ -267,7 +268,7 @@ class Header(ctk.CTkFrame):
                         result_frame,
                         text=f"{result.relevance_score:.1f}",
                         width=40,
-                        font=("Arial", 10)
+                        font=get_font("default", size=10)
                     )
                     score_label.pack(side="right", padx=(5, 0))
     
