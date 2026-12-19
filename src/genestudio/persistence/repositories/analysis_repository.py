@@ -7,12 +7,19 @@ from typing import Any
 
 from genestudio.domain.analysis_model import Analysis
 from genestudio.persistence.repositories.base_repository import BaseRepository, RepositoryError
+from genestudio.types.brands import (
+    AccountId,
+    AnalysisId,
+    ProjectId,
+    SequenceId,
+    make_analysis_id,
+)
 
 
-class AnalysisRepository(BaseRepository[Analysis]):
+class AnalysisRepository(BaseRepository[Analysis, AnalysisId]):
     """Repository for analysis data access operations."""
     
-    def __init__(self, account_id: int | None = None):
+    def __init__(self, account_id: AccountId | None = None):
         """Initialize analysis repository scoped to ``account_id``."""
         super().__init__(account_id)
         self.results_dir = Path("data/analyses")
@@ -46,7 +53,7 @@ class AnalysisRepository(BaseRepository[Analysis]):
             )
             
             conn.execute(query, params)
-            analysis.id = next_id
+            analysis.id = make_analysis_id(next_id)
             
             # Store large results in file if needed
             if len(data['results']) > 50000:  # Store results > 50KB in files
@@ -68,7 +75,7 @@ class AnalysisRepository(BaseRepository[Analysis]):
             self.logger.error(f"Failed to create analysis: {e}")
             raise RepositoryError(f"Failed to create analysis: {e}") from e
     
-    def get_by_id(self, analysis_id: int) -> Analysis | None:
+    def get_by_id(self, analysis_id: AnalysisId) -> Analysis | None:
         """Get analysis by ID."""
         try:
             scope_sql, scope_params = self._scope_and()
@@ -128,7 +135,7 @@ class AnalysisRepository(BaseRepository[Analysis]):
             self.logger.error(f"Failed to update analysis {analysis.id}: {e}")
             raise RepositoryError(f"Failed to update analysis: {e}") from e
     
-    def delete(self, analysis_id: int) -> bool:
+    def delete(self, analysis_id: AnalysisId) -> bool:
         """Delete an analysis and associated files."""
         try:
             # Get analysis info for cleanup
@@ -189,11 +196,11 @@ class AnalysisRepository(BaseRepository[Analysis]):
             self.logger.error(f"Failed to list analyses: {e}")
             raise RepositoryError(f"Failed to list analyses: {e}") from e
     
-    def get_by_project(self, project_id: int) -> builtins.list[Analysis]:
+    def get_by_project(self, project_id: ProjectId) -> builtins.list[Analysis]:
         """Get all analyses for a project."""
         return self.list({"project_id": project_id})
     
-    def get_by_sequence(self, sequence_id: int) -> builtins.list[Analysis]:
+    def get_by_sequence(self, sequence_id: SequenceId) -> builtins.list[Analysis]:
         """Get all analyses for a sequence."""
         return self.list({"sequence_id": sequence_id})
     
@@ -213,7 +220,7 @@ class AnalysisRepository(BaseRepository[Analysis]):
         """Get all failed analyses."""
         return self.get_by_status("failed")
     
-    def get_analysis_statistics(self, project_id: int | None = None) -> dict[str, Any]:
+    def get_analysis_statistics(self, project_id: ProjectId | None = None) -> dict[str, Any]:
         """Get analysis statistics."""
         try:
             base_query = """
@@ -279,7 +286,7 @@ class AnalysisRepository(BaseRepository[Analysis]):
             self.logger.error(f"Failed to get analysis statistics: {e}")
             raise RepositoryError(f"Failed to get analysis statistics: {e}") from e
     
-    def get_recent_analyses(self, limit: int = 10, project_id: int | None = None) -> builtins.list[Analysis]:
+    def get_recent_analyses(self, limit: int = 10, project_id: ProjectId | None = None) -> builtins.list[Analysis]:
         """Get recent analyses."""
         try:
             base_query = "SELECT * FROM analyses"
@@ -307,7 +314,7 @@ class AnalysisRepository(BaseRepository[Analysis]):
             self.logger.error(f"Failed to get recent analyses: {e}")
             raise RepositoryError(f"Failed to get recent analyses: {e}") from e
     
-    def search_analyses(self, search_term: str, project_id: int | None = None) -> builtins.list[Analysis]:
+    def search_analyses(self, search_term: str, project_id: ProjectId | None = None) -> builtins.list[Analysis]:
         """Search analyses by type or error message."""
         try:
             base_query = """

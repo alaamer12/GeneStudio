@@ -10,7 +10,7 @@ from genestudio.persistence.repositories.base_repository import (
 )
 
 
-class ExportRepository(BaseRepository[dict]):
+class ExportRepository(BaseRepository[dict, int]):
     """Row access for ``exports``; rows scoped by ``account_id``."""
 
     def _account_scope(self, alias: str = "") -> tuple[str, tuple]:

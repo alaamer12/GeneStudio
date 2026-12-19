@@ -7,14 +7,16 @@ from typing import Any, Generic, TypeVar
 
 from genestudio.domain.error_handling import DatabaseError
 from genestudio.persistence.db_manager import DatabaseManager
+from genestudio.types.brands import AccountId
 
 T = TypeVar('T')
+IdT = TypeVar('IdT')  # entity id brand (ProjectId, SequenceId, ...)
 
 
-class BaseRepository(ABC, Generic[T]):
+class BaseRepository(ABC, Generic[T, IdT]):
     """Abstract base class for all repositories."""
-    
-    def __init__(self, account_id: int | None = None):
+
+    def __init__(self, account_id: AccountId | None = None):
         """Initialize repository with database manager.
 
         ``account_id`` scopes all queries to one account's rows once auth
@@ -71,26 +73,26 @@ class BaseRepository(ABC, Generic[T]):
         pass
     
     @abstractmethod
-    def get_by_id(self, entity_id: int) -> T | None:
+    def get_by_id(self, entity_id: IdT) -> T | None:
         """Get entity by ID."""
         pass
-    
+
     @abstractmethod
     def update(self, entity: T) -> bool:
         """Update an existing entity."""
         pass
-    
+
     @abstractmethod
-    def delete(self, entity_id: int) -> bool:
+    def delete(self, entity_id: IdT) -> bool:
         """Delete an entity by ID."""
         pass
-    
+
     @abstractmethod
     def list(self, filters: dict[str, Any] | None = None) -> list[T]:
         """List entities with optional filters."""
         pass
-    
-    def exists(self, entity_id: int) -> bool:
+
+    def exists(self, entity_id: IdT) -> bool:
         """Check if entity exists."""
         try:
             entity = self.get_by_id(entity_id)

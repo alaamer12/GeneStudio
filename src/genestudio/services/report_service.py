@@ -20,6 +20,7 @@ from genestudio.persistence.repositories.sequence_repository import SequenceRepo
 from genestudio.platform.logger import get_logger
 from genestudio.platform.platform_dirs import get_app_data_dir
 from genestudio.services.session import get_session
+from genestudio.types.brands import AccountId, ProjectId
 
 REPORT_FORMATS = ("html", "md", "pdf")
 
@@ -33,14 +34,14 @@ class ReportService:
         "custom": "Custom Report",
     }
 
-    def __init__(self, account_id: int | None = None):
+    def __init__(self, account_id: AccountId | None = None):
         self._account_id = account_id
         self._logger = get_logger("ReportService")
 
     # -- scope helpers ------------------------------------------------------
 
     @property
-    def _scope_id(self) -> int | None:
+    def _scope_id(self) -> AccountId | None:
         return self._account_id if self._account_id is not None else get_session().account_id
 
     def _repos(self):
@@ -59,7 +60,7 @@ class ReportService:
 
     # -- data gathering -----------------------------------------------------
 
-    def _collect(self, project_id: int | None = None) -> dict[str, Any]:
+    def _collect(self, project_id: ProjectId | None = None) -> dict[str, Any]:
         _report_repo, project_repo, seq_repo, analysis_repo = self._repos()
         projects = project_repo.list({"limit": 500})
         sequences = seq_repo.list({"limit": 500})
@@ -205,7 +206,7 @@ class ReportService:
         return repo.list({"limit": limit})
 
     def generate_report(self, template: str, fmt: str = "html",
-                        project_id: int | None = None,
+                        project_id: ProjectId | None = None,
                         title: str | None = None) -> dict:
         """Generate a report file and record it. Returns the row + path."""
         if template not in self.TEMPLATES:

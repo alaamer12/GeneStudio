@@ -5,22 +5,34 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
+from genestudio.types.brands import (
+    AccountId,
+    AnalysisId,
+    ProjectId,
+    SequenceId,
+    make_account_id,
+    make_analysis_id,
+    make_project_id,
+    make_sequence_id,
+)
+from genestudio.types.primitives import JsonObject
+
 
 @dataclass
 class Analysis:
     """Analysis model with validation."""
-    
-    id: int | None = None
-    project_id: int = 0
-    sequence_id: int = 0
+
+    id: AnalysisId | None = None
+    project_id: ProjectId = field(kw_only=True)   # required: analyses are project-scoped
+    sequence_id: SequenceId = field(kw_only=True)  # required: analyses run on a sequence
     analysis_type: str = ""  # gc_content, pattern_match, translation, etc.
-    parameters: dict[str, Any] = field(default_factory=dict)
-    results: dict[str, Any] = field(default_factory=dict)
+    parameters: JsonObject = field(default_factory=dict)
+    results: JsonObject = field(default_factory=dict)
     status: str = "pending"  # pending, running, completed, failed
     error_message: str | None = None
     execution_time: float = 0.0
     created_date: datetime = field(default_factory=datetime.now)
-    owner_account_id: int | None = None
+    owner_account_id: AccountId | None = None
     
     def __post_init__(self):
         """Validate analysis data after initialization."""
@@ -78,7 +90,17 @@ class Analysis:
             data['parameters'] = json.loads(data['parameters'])
         if isinstance(data.get('results'), str):
             data['results'] = json.loads(data['results'])
-        
+
+        # Boundary creation points: raw DB ints become branded ids.
+        if data.get('id') is not None:
+            data['id'] = make_analysis_id(int(data['id']))
+        if data.get('project_id') is not None:
+            data['project_id'] = make_project_id(int(data['project_id']))
+        if data.get('sequence_id') is not None:
+            data['sequence_id'] = make_sequence_id(int(data['sequence_id']))
+        if data.get('owner_account_id') is not None:
+            data['owner_account_id'] = make_account_id(int(data['owner_account_id']))
+
         return cls(**data)
     
     def start_execution(self):
@@ -86,7 +108,7 @@ class Analysis:
         self.status = "running"
         self.error_message = None
     
-    def complete_execution(self, results: dict[str, Any], execution_time: float):
+    def complete_execution(self, results: JsonObject, execution_time: float):
         """Mark analysis as completed with results."""
         self.status = "completed"
         self.results = results

@@ -20,12 +20,13 @@ from genestudio.platform.resource_manager import (
 )
 
 T = TypeVar('T')
+IdT = TypeVar('IdT')  # entity id brand
 
 
-class BaseService(ABC, Generic[T]):
+class BaseService(ABC, Generic[T, IdT]):
     """Abstract base class for all services."""
     
-    def __init__(self, repository: BaseRepository[T]):
+    def __init__(self, repository: BaseRepository[T, IdT]):
         """Initialize service with repository."""
         self.repository = repository
         self.logger = logging.getLogger(self.__class__.__name__)
@@ -174,7 +175,7 @@ class BaseService(ABC, Generic[T]):
         }
         self.logger.info(f"Operation: {operation}", extra=extra_info)
     
-    def handle_not_found(self, entity_type: str, entity_id: int) -> tuple[bool, str]:
+    def handle_not_found(self, entity_type: str, entity_id: IdT) -> tuple[bool, str]:
         """Handle not found scenarios consistently."""
         message = f"{entity_type} with ID {entity_id} not found"
         self.logger.warning(message)
@@ -214,7 +215,7 @@ class BaseService(ABC, Generic[T]):
         
         return self.execute_with_logging(operation, f"create {self.__class__.__name__.replace('Service', '').lower()}")
     
-    def get_entity(self, entity_id: int) -> tuple[bool, T | None]:
+    def get_entity(self, entity_id: IdT) -> tuple[bool, T | None]:
         """Get an entity by ID with error handling."""
         def operation():
             entity = self.repository.get_by_id(entity_id)
@@ -244,7 +245,7 @@ class BaseService(ABC, Generic[T]):
         
         return self.execute_with_logging(operation, f"update {self.__class__.__name__.replace('Service', '').lower()}")
     
-    def delete_entity(self, entity_id: int) -> tuple[bool, bool]:
+    def delete_entity(self, entity_id: IdT) -> tuple[bool, bool]:
         """Delete an entity with error handling."""
         def operation():
             # Check if entity exists

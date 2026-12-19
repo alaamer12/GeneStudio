@@ -6,6 +6,7 @@ from genestudio.persistence.repositories.notification_repository import (
     NotificationRepository,
 )
 from genestudio.services.session import get_session
+from genestudio.types.brands import AccountId
 
 
 class NotificationService:
@@ -13,7 +14,7 @@ class NotificationService:
 
     KINDS = ("info", "success", "warning", "error")
 
-    def __init__(self, account_id: int | None = None,
+    def __init__(self, account_id: AccountId | None = None,
                  repository: NotificationRepository | None = None):
         # account_id None = follow the live session so pre-sign-in events
         # still land somewhere sensible (global scope).
@@ -23,7 +24,7 @@ class NotificationService:
         )
 
     @property
-    def _scope_id(self) -> int | None:
+    def _scope_id(self) -> AccountId | None:
         return self._account_id if self._account_id is not None else get_session().account_id
 
     def _effective_repo(self) -> NotificationRepository:

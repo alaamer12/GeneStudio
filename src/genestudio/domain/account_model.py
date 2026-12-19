@@ -3,12 +3,18 @@
 from dataclasses import dataclass
 from datetime import datetime
 
+from genestudio.types.brands import AccountId
+
 
 @dataclass
 class Account:
-    """A local user account. Password material lives only as a hash."""
+    """A local user account. Password material lives only as a hash.
 
-    id: int = 0
+    ``id`` is ``None`` until the account is persisted (``AuthRepository.create``
+    assigns it); persisted accounts always carry a positive ``AccountId``.
+    """
+
+    id: AccountId | None = None
     username: str = ""
     password_hash: str = ""
     display_name: str = ""
@@ -49,7 +55,7 @@ class RecoveryCode:
     """A single-use password recovery code (hash stored, plaintext shown once)."""
 
     id: int = 0
-    account_id: int = 0
+    account_id: AccountId | None = None
     code_hash: str = ""
     used: bool = False
     created_at: datetime | None = None

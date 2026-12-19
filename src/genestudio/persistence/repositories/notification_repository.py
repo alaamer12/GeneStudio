@@ -10,7 +10,7 @@ from genestudio.persistence.repositories.base_repository import (
 )
 
 
-class NotificationRepository(BaseRepository[dict]):
+class NotificationRepository(BaseRepository[dict, int]):
     """Row access for ``notifications``; rows scoped by ``account_id``.
 
     Unlike domain tables this one has no legacy NULL-owner claim semantics:

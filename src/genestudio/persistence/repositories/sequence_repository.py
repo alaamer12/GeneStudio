@@ -6,12 +6,13 @@ from typing import Any
 
 from genestudio.domain.sequence_model_enhanced import Sequence
 from genestudio.persistence.repositories.base_repository import BaseRepository, RepositoryError
+from genestudio.types.brands import AccountId, ProjectId, SequenceId, make_sequence_id
 
 
-class SequenceRepository(BaseRepository[Sequence]):
+class SequenceRepository(BaseRepository[Sequence, SequenceId]):
     """Repository for sequence data access operations."""
     
-    def __init__(self, account_id: int | None = None):
+    def __init__(self, account_id: AccountId | None = None):
         """Initialize sequence repository scoped to ``account_id``."""
         super().__init__(account_id)
         self.data_dir = Path("data/sequences")
@@ -45,7 +46,7 @@ class SequenceRepository(BaseRepository[Sequence]):
             )
             
             conn.execute(query, params)
-            sequence.id = next_id
+            sequence.id = make_sequence_id(next_id)
             
             # For large sequences, store in file and update file_path
             if len(sequence.sequence) > 10000:  # Store sequences > 10KB in files
@@ -67,7 +68,7 @@ class SequenceRepository(BaseRepository[Sequence]):
             self.logger.error(f"Failed to create sequence: {e}")
             raise RepositoryError(f"Failed to create sequence: {e}") from e
     
-    def get_by_id(self, sequence_id: int) -> Sequence | None:
+    def get_by_id(self, sequence_id: SequenceId) -> Sequence | None:
         """Get sequence by ID."""
         try:
             scope_sql, scope_params = self._scope_and()
@@ -129,7 +130,7 @@ class SequenceRepository(BaseRepository[Sequence]):
             self.logger.error(f"Failed to update sequence {sequence.id}: {e}")
             raise RepositoryError(f"Failed to update sequence: {e}") from e
     
-    def delete(self, sequence_id: int) -> bool:
+    def delete(self, sequence_id: SequenceId) -> bool:
         """Delete a sequence and associated files."""
         try:
             # Get sequence info for cleanup
@@ -196,7 +197,7 @@ class SequenceRepository(BaseRepository[Sequence]):
             self.logger.error(f"Failed to list sequences: {e}")
             raise RepositoryError(f"Failed to list sequences: {e}") from e
     
-    def get_by_project(self, project_id: int) -> builtins.list[Sequence]:
+    def get_by_project(self, project_id: ProjectId) -> builtins.list[Sequence]:
         """Get all sequences for a project."""
         return self.list({"project_id": project_id})
     
@@ -204,7 +205,7 @@ class SequenceRepository(BaseRepository[Sequence]):
         """Get sequences by type (dna, rna, protein)."""
         return self.list({"sequence_type": sequence_type})
     
-    def get_by_header(self, header: str, project_id: int | None = None) -> Sequence | None:
+    def get_by_header(self, header: str, project_id: ProjectId | None = None) -> Sequence | None:
         """Get sequence by header within a project."""
         try:
             base_query = "SELECT * FROM sequences WHERE header = ?"
@@ -238,7 +239,7 @@ class SequenceRepository(BaseRepository[Sequence]):
             self.logger.error(f"Failed to get sequence by header: {e}")
             raise RepositoryError(f"Failed to get sequence by header: {e}") from e
     
-    def search_sequences(self, search_term: str, project_id: int | None = None) -> builtins.list[Sequence]:
+    def search_sequences(self, search_term: str, project_id: ProjectId | None = None) -> builtins.list[Sequence]:
         """Search sequences by header or notes."""
         try:
             base_query = """
@@ -266,7 +267,7 @@ class SequenceRepository(BaseRepository[Sequence]):
             self.logger.error(f"Failed to search sequences: {e}")
             raise RepositoryError(f"Failed to search sequences: {e}") from e
     
-    def get_sequence_statistics(self, project_id: int | None = None) -> dict[str, Any]:
+    def get_sequence_statistics(self, project_id: ProjectId | None = None) -> dict[str, Any]:
         """Get sequence statistics."""
         try:
             base_query = """
@@ -311,7 +312,7 @@ class SequenceRepository(BaseRepository[Sequence]):
             self.logger.error(f"Failed to get sequence statistics: {e}")
             raise RepositoryError(f"Failed to get sequence statistics: {e}") from e
     
-    def get_sequences_by_tag(self, tag: str, project_id: int | None = None) -> builtins.list[Sequence]:
+    def get_sequences_by_tag(self, tag: str, project_id: ProjectId | None = None) -> builtins.list[Sequence]:
         """Get sequences by tag."""
         try:
             base_query = "SELECT * FROM sequences WHERE tags LIKE ?"

@@ -16,9 +16,10 @@ from genestudio.persistence.repositories.base_repository import (
     BaseRepository,
     RepositoryError,
 )
+from genestudio.types.brands import AccountId, make_account_id
 
 
-class AuthRepository(BaseRepository[Account]):
+class AuthRepository(BaseRepository[Account, AccountId]):
     """Row access for the ``accounts``, ``recovery_codes`` and
     ``auth_audit_log`` tables."""
 
@@ -60,7 +61,7 @@ class AuthRepository(BaseRepository[Account]):
             self.logger.error(f"Failed to create account: {e}")
             raise RepositoryError(f"Failed to create account: {e}") from e
 
-    def get_by_id(self, entity_id: int) -> Account | None:
+    def get_by_id(self, entity_id: AccountId) -> Account | None:
         rows = self._execute_query(
             "SELECT * FROM accounts WHERE id = ?", (entity_id,)
         )
@@ -99,7 +100,7 @@ class AuthRepository(BaseRepository[Account]):
             self.logger.error(f"Failed to update account {account.id}: {e}")
             raise RepositoryError(f"Failed to update account: {e}") from e
 
-    def delete(self, entity_id: int) -> bool:
+    def delete(self, entity_id: AccountId) -> bool:
         self._execute_query("DELETE FROM accounts WHERE id = ?", (entity_id,))
         return True
 
@@ -113,7 +114,7 @@ class AuthRepository(BaseRepository[Account]):
 
     # -- recovery codes -----------------------------------------------------
 
-    def add_recovery_codes(self, account_id: int, code_hashes: list[str]) -> None:
+    def add_recovery_codes(self, account_id: AccountId, code_hashes: list[str]) -> None:
         conn = self.db_manager.get_connection()
         for code_hash in code_hashes:
             next_id = conn.execute(
@@ -125,7 +126,7 @@ class AuthRepository(BaseRepository[Account]):
                 (next_id, account_id, code_hash),
             )
 
-    def get_unused_recovery_hashes(self, account_id: int) -> list[str]:
+    def get_unused_recovery_hashes(self, account_id: AccountId) -> list[str]:
         rows = self._execute_query(
             "SELECT code_hash FROM recovery_codes "
             "WHERE account_id = ? AND used = 0",
@@ -145,7 +146,7 @@ class AuthRepository(BaseRepository[Account]):
         )
         return True
 
-    def delete_recovery_codes(self, account_id: int) -> None:
+    def delete_recovery_codes(self, account_id: AccountId) -> None:
         self._execute_query(
             "DELETE FROM recovery_codes WHERE account_id = ?", (account_id,)
         )
@@ -154,7 +155,7 @@ class AuthRepository(BaseRepository[Account]):
 
     def log_auth_event(
         self,
-        account_id: int | None,
+        account_id: AccountId | None,
         action: str,
         detail: str,
         success: bool,
@@ -169,7 +170,7 @@ class AuthRepository(BaseRepository[Account]):
             (next_id, account_id, action, detail[:500], 1 if success else 0),
         )
 
-    def get_auth_events(self, account_id: int | None = None, limit: int = 100) -> list[dict]:
+    def get_auth_events(self, account_id: AccountId | None = None, limit: int = 100) -> list[dict]:
         if account_id is None:
             rows = self._execute_query(
                 "SELECT * FROM auth_audit_log ORDER BY timestamp DESC LIMIT ?",
@@ -185,7 +186,7 @@ class AuthRepository(BaseRepository[Account]):
 
     # -- legacy claim --------------------------------------------------------
 
-    def claim_unowned_rows(self, account_id: int) -> dict[str, int]:
+    def claim_unowned_rows(self, account_id: AccountId) -> dict[str, int]:
         """Assign all ``owner_account_id IS NULL`` rows to ``account_id``.
 
         Runs inside a transaction; returns per-table claimed counts.
@@ -223,7 +224,7 @@ class AuthRepository(BaseRepository[Account]):
     @staticmethod
     def _row_to_account(row: dict[str, Any]) -> Account:
         return Account(
-            id=row["id"],
+            id=make_account_id(row["id"]),
             username=row["username"],
             password_hash=row["password_hash"],
             display_name=row.get("display_name") or "",

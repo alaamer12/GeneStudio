@@ -7,9 +7,10 @@ from typing import Any
 
 from genestudio.domain.project_model import Project
 from genestudio.persistence.repositories.base_repository import BaseRepository, RepositoryError
+from genestudio.types.brands import ProjectId, make_project_id
 
 
-class ProjectRepository(BaseRepository[Project]):
+class ProjectRepository(BaseRepository[Project, ProjectId]):
     """Repository for project data access operations."""
     
     def create(self, project: Project) -> Project:
@@ -44,7 +45,7 @@ class ProjectRepository(BaseRepository[Project]):
             )
             
             conn.execute(query, params)
-            project.id = next_id
+            project.id = make_project_id(next_id)
             
             # Log activity
             self._log_activity("create", "project", project.id, f"Created project '{project.name}'")
@@ -55,7 +56,7 @@ class ProjectRepository(BaseRepository[Project]):
             self.logger.error(f"Failed to create project: {e}")
             raise RepositoryError(f"Failed to create project: {e}") from e
     
-    def get_by_id(self, project_id: int) -> Project | None:
+    def get_by_id(self, project_id: ProjectId) -> Project | None:
         """Get project by ID."""
         try:
             scope_sql, scope_params = self._scope_and()
@@ -104,7 +105,7 @@ class ProjectRepository(BaseRepository[Project]):
             self.logger.error(f"Failed to update project {project.id}: {e}")
             raise RepositoryError(f"Failed to update project: {e}") from e
     
-    def delete(self, project_id: int) -> bool:
+    def delete(self, project_id: ProjectId) -> bool:
         """Delete a project and all associated data."""
         try:
             # Get project name for logging (scoped: foreign ids are invisible)
@@ -256,7 +257,7 @@ class ProjectRepository(BaseRepository[Project]):
             self.logger.error(f"Failed to get project statistics: {e}")
             raise RepositoryError(f"Failed to get project statistics: {e}") from e
     
-    def update_sequence_count(self, project_id: int, delta: int) -> bool:
+    def update_sequence_count(self, project_id: ProjectId, delta: int) -> bool:
         """Update sequence count for a project."""
         try:
             scope_sql, scope_params = self._scope_and()
@@ -275,7 +276,7 @@ class ProjectRepository(BaseRepository[Project]):
             self.logger.error(f"Failed to update sequence count for project {project_id}: {e}")
             raise RepositoryError(f"Failed to update sequence count: {e}") from e
     
-    def update_analysis_count(self, project_id: int, delta: int) -> bool:
+    def update_analysis_count(self, project_id: ProjectId, delta: int) -> bool:
         """Update analysis count for a project."""
         try:
             scope_sql, scope_params = self._scope_and()

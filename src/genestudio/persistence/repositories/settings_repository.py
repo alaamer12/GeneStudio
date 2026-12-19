@@ -5,18 +5,20 @@ from typing import Any
 
 from genestudio.domain.settings_model import Setting
 from genestudio.persistence.repositories.base_repository import BaseRepository, RepositoryError
+from genestudio.types.brands import AccountId
 
 
-class SettingsRepository(BaseRepository[Setting]):
+class SettingsRepository(BaseRepository[Setting, int]):
     """Repository for settings data access operations.
 
     ``account_id`` is the settings scope key (``settings.account_id`` column):
     ``0`` = global/app-level, otherwise the owning account id (SRS FR-7.6).
     """
 
-    def __init__(self, account_id: int = 0):
+    def __init__(self, account_id: AccountId | None = None):
         super().__init__(account_id)
-        self._scope = account_id
+        # settings.account_id column: 0 = global scope, else the account id
+        self._scope = int(account_id) if account_id is not None else 0
 
     def create(self, setting: Setting) -> Setting:
         """Create a new setting."""

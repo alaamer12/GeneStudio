@@ -10,12 +10,14 @@ from __future__ import annotations
 import contextlib
 from typing import Protocol
 
+from genestudio.types.brands import AccountId
+
 
 class _AuditRepository(Protocol):
     """Minimal repo contract - keeps auth/ free of persistence imports."""
 
     def log_auth_event(
-        self, account_id: int | None, action: str, detail: str, success: bool
+        self, account_id: AccountId | None, action: str, detail: str, success: bool
     ) -> None: ...
 
 
@@ -47,7 +49,7 @@ class AuthAuditLog:
         self,
         action: str,
         *,
-        account_id: int | None = None,
+        account_id: AccountId | None = None,
         detail: str = "",
         success: bool = True,
     ) -> None:

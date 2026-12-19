@@ -18,6 +18,7 @@ from genestudio.persistence.repositories.sequence_repository import SequenceRepo
 from genestudio.platform.logger import get_logger
 from genestudio.platform.platform_dirs import get_app_data_dir
 from genestudio.services.session import get_session
+from genestudio.types.brands import AccountId, ProjectId, SequenceId
 
 EXPORT_FORMATS = ("fasta", "csv", "json", "xlsx", "genbank")
 EXPORT_KINDS = ("sequences", "analyses", "project")
@@ -26,12 +27,12 @@ EXPORT_KINDS = ("sequences", "analyses", "project")
 class ExportService:
     """Export domain data to user files."""
 
-    def __init__(self, account_id: int | None = None):
+    def __init__(self, account_id: AccountId | None = None):
         self._account_id = account_id
         self._logger = get_logger("ExportService")
 
     @property
-    def _scope_id(self) -> int | None:
+    def _scope_id(self) -> AccountId | None:
         return self._account_id if self._account_id is not None else get_session().account_id
 
     def _repos(self):
@@ -50,7 +51,7 @@ class ExportService:
 
     # -- data collection ----------------------------------------------------
 
-    def _collect(self, kind: str, source_id: int | None) -> tuple[list[dict], str]:
+    def _collect(self, kind: str, source_id: ProjectId | SequenceId | None) -> tuple[list[dict], str]:
         """Return (rows, suggested_basename)."""
         _exp, project_repo, seq_repo, analysis_repo = self._repos()
         if kind == "sequences":
@@ -163,7 +164,7 @@ class ExportService:
     # -- public API ---------------------------------------------------------
 
     def export(self, kind: str, fmt: str = "fasta",
-               source_id: int | None = None,
+               source_id: ProjectId | SequenceId | None = None,
                include_metadata: bool = True,
                output_dir: str | Path | None = None) -> dict:
         """Run an export; returns {path, kind, format, rows}."""

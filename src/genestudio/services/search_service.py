@@ -10,12 +10,13 @@ from genestudio.services.base_service import BaseService
 from genestudio.services.project_service import ProjectService
 from genestudio.services.search_engine import SearchEngine, SearchResult
 from genestudio.services.sequence_service import SequenceService
+from genestudio.types.brands import AccountId, AnalysisId, ProjectId, SequenceId
 
 
 class SearchService(BaseService):
     """Service for search operations with query processing and result ranking."""
     
-    def __init__(self, account_id: int | None = None):
+    def __init__(self, account_id: AccountId | None = None):
         """Initialize search service."""
         super().__init__(None)  # No repository needed
         self.search_engine = SearchEngine()
@@ -154,7 +155,7 @@ class SearchService(BaseService):
         except Exception as e:
             return self.handle_unexpected_error(e, "rebuild_indices")
     
-    def update_project_index(self, project_id: int) -> tuple[bool, bool]:
+    def update_project_index(self, project_id: ProjectId) -> tuple[bool, bool]:
         """Update project in search index."""
         try:
             success, project = self.project_service.get_project(project_id)
@@ -177,7 +178,7 @@ class SearchService(BaseService):
         except Exception as e:
             return self.handle_unexpected_error(e, "update_project_index")
     
-    def update_sequence_index(self, sequence_id: int) -> tuple[bool, bool]:
+    def update_sequence_index(self, sequence_id: SequenceId) -> tuple[bool, bool]:
         """Update sequence in search index."""
         try:
             success, sequence = self.sequence_service.get_sequence(sequence_id)
@@ -201,7 +202,7 @@ class SearchService(BaseService):
         except Exception as e:
             return self.handle_unexpected_error(e, "update_sequence_index")
     
-    def update_analysis_index(self, analysis_id: int) -> tuple[bool, bool]:
+    def update_analysis_index(self, analysis_id: AnalysisId) -> tuple[bool, bool]:
         """Update analysis in search index."""
         try:
             success, analysis = self.analysis_service.get_analysis(analysis_id)
@@ -226,7 +227,7 @@ class SearchService(BaseService):
         except Exception as e:
             return self.handle_unexpected_error(e, "update_analysis_index")
     
-    def remove_from_index(self, data_type: str, item_id: int) -> tuple[bool, bool]:
+    def remove_from_index(self, data_type: str, item_id: ProjectId | SequenceId | AnalysisId) -> tuple[bool, bool]:
         """Remove item from search index."""
         try:
             self.search_engine.remove_from_index(data_type, str(item_id))

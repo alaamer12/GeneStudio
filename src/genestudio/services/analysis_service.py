@@ -10,12 +10,13 @@ from genestudio.domain.sequence_model_enhanced import Sequence
 from genestudio.persistence.repositories.analysis_repository import AnalysisRepository
 from genestudio.persistence.repositories.sequence_repository import SequenceRepository
 from genestudio.services.base_service import BaseService, ServiceError, ValidationError
+from genestudio.types.brands import AccountId, AnalysisId, ProjectId, SequenceId
 
 
-class AnalysisService(BaseService[Analysis]):
+class AnalysisService(BaseService[Analysis, AnalysisId]):
     """Service for analysis management and execution."""
     
-    def __init__(self, account_id: int | None = None):
+    def __init__(self, account_id: AccountId | None = None):
         """Initialize analysis service."""
         super().__init__(AnalysisRepository(account_id))
         self.analysis_repository = self.repository
@@ -23,7 +24,7 @@ class AnalysisService(BaseService[Analysis]):
         self._running_analyses = {}  # Track running analyses
         self._analysis_lock = threading.Lock()
     
-    def create_analysis(self, project_id: int, sequence_id: int, analysis_type: str,
+    def create_analysis(self, project_id: ProjectId, sequence_id: SequenceId, analysis_type: str,
                        parameters: dict[str, Any] | None = None) -> tuple[bool, Analysis]:
         """Create a new analysis."""
         try:
@@ -50,7 +51,7 @@ class AnalysisService(BaseService[Analysis]):
         except Exception as e:
             return self.handle_unexpected_error(e, "create_analysis")
     
-    def execute_analysis(self, analysis_id: int, async_execution: bool = True) -> tuple[bool, Any]:
+    def execute_analysis(self, analysis_id: AnalysisId, async_execution: bool = True) -> tuple[bool, Any]:
         """Execute an analysis."""
         try:
             analysis = self.analysis_repository.get_by_id(analysis_id)
@@ -80,7 +81,7 @@ class AnalysisService(BaseService[Analysis]):
         except Exception as e:
             return self.handle_unexpected_error(e, "execute_analysis")
     
-    def get_analysis(self, analysis_id: int) -> tuple[bool, Analysis | None]:
+    def get_analysis(self, analysis_id: AnalysisId) -> tuple[bool, Analysis | None]:
         """Get an analysis by ID."""
         return self.get_entity(analysis_id)
     
@@ -88,7 +89,7 @@ class AnalysisService(BaseService[Analysis]):
         """Update an analysis."""
         return self.update_entity(analysis)
     
-    def delete_analysis(self, analysis_id: int) -> tuple[bool, bool]:
+    def delete_analysis(self, analysis_id: AnalysisId) -> tuple[bool, bool]:
         """Delete an analysis."""
         try:
             # Cancel if running
@@ -105,14 +106,14 @@ class AnalysisService(BaseService[Analysis]):
         
         return self.execute_with_logging(operation, "list_analyses")
     
-    def get_analyses_by_project(self, project_id: int) -> tuple[bool, list[Analysis]]:
+    def get_analyses_by_project(self, project_id: ProjectId) -> tuple[bool, list[Analysis]]:
         """Get all analyses for a project."""
         def operation():
             return self.analysis_repository.get_by_project(project_id)
         
         return self.execute_with_logging(operation, "get_analyses_by_project")
     
-    def get_analyses_by_sequence(self, sequence_id: int) -> tuple[bool, list[Analysis]]:
+    def get_analyses_by_sequence(self, sequence_id: SequenceId) -> tuple[bool, list[Analysis]]:
         """Get all analyses for a sequence."""
         def operation():
             return self.analysis_repository.get_by_sequence(sequence_id)
@@ -126,7 +127,7 @@ class AnalysisService(BaseService[Analysis]):
         
         return self.execute_with_logging(operation, "get_running_analyses")
     
-    def cancel_analysis(self, analysis_id: int) -> tuple[bool, bool]:
+    def cancel_analysis(self, analysis_id: AnalysisId) -> tuple[bool, bool]:
         """Cancel a running analysis."""
         try:
             with self._analysis_lock:
@@ -147,7 +148,7 @@ class AnalysisService(BaseService[Analysis]):
         except Exception as e:
             return self.handle_unexpected_error(e, "cancel_analysis")
     
-    def get_analysis_statistics(self, project_id: int | None = None) -> tuple[bool, dict[str, Any]]:
+    def get_analysis_statistics(self, project_id: ProjectId | None = None) -> tuple[bool, dict[str, Any]]:
         """Get analysis statistics."""
         def operation():
             return self.analysis_repository.get_analysis_statistics(project_id)
@@ -387,7 +388,7 @@ class AnalysisService(BaseService[Analysis]):
         ]
         return analysis_type in valid_types
     
-    def get_analysis_summary(self, analysis_id: int) -> tuple[bool, dict[str, Any]]:
+    def get_analysis_summary(self, analysis_id: AnalysisId) -> tuple[bool, dict[str, Any]]:
         """Get a summary of analysis information."""
         try:
             analysis = self.analysis_repository.get_by_id(analysis_id)

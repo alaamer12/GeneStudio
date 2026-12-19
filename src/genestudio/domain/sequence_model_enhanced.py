@@ -4,13 +4,22 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
+from genestudio.types.brands import (
+    AccountId,
+    ProjectId,
+    SequenceId,
+    make_account_id,
+    make_project_id,
+    make_sequence_id,
+)
+
 
 @dataclass
 class Sequence:
     """Enhanced sequence model with validation."""
-    
-    id: int | None = None
-    project_id: int = 0
+
+    id: SequenceId | None = None
+    project_id: ProjectId = field(kw_only=True)  # required: every sequence belongs to a project
     header: str = ""
     sequence: str = ""
     sequence_type: str = "dna"  # dna, rna, protein
@@ -20,7 +29,7 @@ class Sequence:
     tags: list[str] = field(default_factory=list)
     created_date: datetime = field(default_factory=datetime.now)
     file_path: str | None = None  # For large sequences stored as files
-    owner_account_id: int | None = None
+    owner_account_id: AccountId | None = None
     
     def __post_init__(self):
         """Validate and calculate sequence properties after initialization."""
@@ -169,7 +178,15 @@ class Sequence:
         # Handle tags conversion
         if isinstance(data.get('tags'), str):
             data['tags'] = [tag.strip() for tag in data['tags'].split(',') if tag.strip()]
-        
+
+        # Boundary creation points: raw DB ints become branded ids.
+        if data.get('id') is not None:
+            data['id'] = make_sequence_id(int(data['id']))
+        if data.get('project_id') is not None:
+            data['project_id'] = make_project_id(int(data['project_id']))
+        if data.get('owner_account_id') is not None:
+            data['owner_account_id'] = make_account_id(int(data['owner_account_id']))
+
         return cls(**data)
     
     def add_tag(self, tag: str):

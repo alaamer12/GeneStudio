@@ -12,6 +12,8 @@ import time
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
+from genestudio.types.brands import AccountId
+
 if TYPE_CHECKING:
     from genestudio.domain.account_model import Account
 
@@ -32,7 +34,7 @@ class SessionContext:
         return self._account
 
     @property
-    def account_id(self) -> int | None:
+    def account_id(self) -> AccountId | None:
         return self._account.id if self._account else None
 
     @property

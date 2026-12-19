@@ -25,6 +25,7 @@ from genestudio.domain.account_model import Account
 from genestudio.persistence.repositories.auth_repository import AuthRepository
 from genestudio.persistence.repositories.base_repository import RepositoryError
 from genestudio.services.session import SessionContext, get_session
+from genestudio.types.brands import AccountId
 
 MIN_PASSWORD_LENGTH = 8
 MAX_USERNAME_LENGTH = 64
@@ -187,7 +188,7 @@ class AccountService:
     # -- password change ------------------------------------------------------------
 
     def change_password(
-        self, account_id: int, current_password: str, new_password: str
+        self, account_id: AccountId, current_password: str, new_password: str
     ) -> tuple[bool, str]:
         account = self._repo.get_by_id(account_id)
         if account is None:
@@ -207,7 +208,7 @@ class AccountService:
 
     # -- recovery codes ---------------------------------------------------------------
 
-    def generate_recovery_codes(self, account_id: int) -> tuple[bool, list[str] | str]:
+    def generate_recovery_codes(self, account_id: AccountId) -> tuple[bool, list[str] | str]:
         """Replace the account's recovery codes; plaintext returned once."""
         account = self._repo.get_by_id(account_id)
         if account is None:

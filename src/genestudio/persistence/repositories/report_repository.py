@@ -10,7 +10,7 @@ from genestudio.persistence.repositories.base_repository import (
 )
 
 
-class ReportRepository(BaseRepository[dict]):
+class ReportRepository(BaseRepository[dict, int]):
     """Row access for ``reports``; rows scoped by ``account_id``."""
 
     def _account_scope(self, alias: str = "") -> tuple[str, tuple]:

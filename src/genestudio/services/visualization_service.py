@@ -13,12 +13,13 @@ from genestudio.persistence.repositories.analysis_repository import AnalysisRepo
 from genestudio.persistence.repositories.sequence_repository import SequenceRepository
 from genestudio.platform.logger import get_logger
 from genestudio.services.base_service import BaseService, ServiceError, ValidationError
+from genestudio.types.brands import AccountId, AnalysisId, ProjectId, SequenceId
 
 
 class VisualizationService(BaseService):
     """Service for visualization data binding and plot management."""
     
-    def __init__(self, account_id: int | None = None):
+    def __init__(self, account_id: AccountId | None = None):
         """Initialize visualization service."""
         # Use sequence repository as base for now
         super().__init__(SequenceRepository(account_id))
@@ -372,7 +373,7 @@ class VisualizationService(BaseService):
         else:
             raise ValidationError(f"Unknown source type: {source_type}")
     
-    def _fetch_sequence_data(self, sequence_id: int, config: dict[str, Any]) -> dict[str, Any]:
+    def _fetch_sequence_data(self, sequence_id: SequenceId, config: dict[str, Any]) -> dict[str, Any]:
         """Fetch data from a sequence."""
         sequence = self.sequence_repository.get_by_id(sequence_id)
         if not sequence:
@@ -432,7 +433,7 @@ class VisualizationService(BaseService):
         else:
             raise ValidationError(f"Unknown sequence data type: {data_type}")
     
-    def _fetch_analysis_data(self, analysis_id: int, config: dict[str, Any]) -> dict[str, Any]:
+    def _fetch_analysis_data(self, analysis_id: AnalysisId, config: dict[str, Any]) -> dict[str, Any]:
         """Fetch data from an analysis result."""
         analysis = self.analysis_repository.get_by_id(analysis_id)
         if not analysis:
@@ -471,7 +472,7 @@ class VisualizationService(BaseService):
                 'title': f'Analysis Results - {analysis.analysis_type}'
             }
     
-    def _fetch_project_data(self, project_id: int, config: dict[str, Any]) -> dict[str, Any]:
+    def _fetch_project_data(self, project_id: ProjectId, config: dict[str, Any]) -> dict[str, Any]:
         """Fetch aggregated data from a project."""
         # Get all sequences in project
         sequences = self.sequence_repository.get_by_project(project_id)

@@ -7,14 +7,15 @@ from typing import Any
 from genestudio.domain.settings_model import Setting
 from genestudio.persistence.repositories.settings_repository import SettingsRepository
 from genestudio.services.base_service import BaseService, ValidationError
+from genestudio.types.brands import AccountId
 
 
-class SettingsService(BaseService[Setting]):
+class SettingsService(BaseService[Setting, int]):
     """Service for settings management and configuration."""
     
-    def __init__(self, account_id: int | None = None):
+    def __init__(self, account_id: AccountId | None = None):
         """Initialize settings service."""
-        super().__init__(SettingsRepository(account_id or 0))
+        super().__init__(SettingsRepository(account_id))
         self.settings_repository = self.repository
         self._settings_cache = {}  # Cache for frequently accessed settings
         self._cache_dirty = True

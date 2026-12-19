@@ -19,13 +19,35 @@ Toolchain: `uv` for env/lock/build; `ruff` lint+format; `mypy` typecheck.
 
 ## Typing contract (see `/typing` tiers adoption)
 
-- Three tiers live in `types/`: primitives (raw-type owners), brands (one
-  creation point each), shapes (frozen records / tagged unions).
+- Three tiers live in `src/genestudio/types/`: primitives (raw-type owners),
+  brands (one creation point each), shapes (frozen records).
 - Boundary validation happens exactly once at: file parsers, dialogs, DB
-  row→model mapping, settings JSON, auth inputs.
+  row→model mapping (`*.from_dict` is the creation point for entity ids),
+  settings JSON, auth inputs.
 - `mypy` config: `disallow_untyped_defs`, `disallow_incomplete_defs`,
   `warn_return_any`, `strict_equality`, `no_implicit_optional`; per-module
   overrides only with a comment justifying legacy code.
+
+### Type catalog
+
+| Type | Tier | Built from | Creation point | Policy | Users |
+|------|------|-----------|----------------|--------|-------|
+| `SequenceContent` | 1 | `str` | n/a (alias) | any | sequence models, parsers |
+| `QualityScore` | 1 | `float` | n/a (alias) | any | analysis results |
+| `AccountName` | 1 | `str` | `parse_account_name` | normalize-then-reject | auth |
+| `JsonObject` | 1 | `dict[str, Any]` | n/a (alias) | any | parameters/results/metadata fields |
+| `AccountId` | 2 | `int` | `make_account_id` | reject non-positive | Account, session, repos, services, audit |
+| `ProjectId` | 2 | `int` | `make_project_id` | reject non-positive | Project, Sequence, Analysis, services |
+| `SequenceId` | 2 | `int` | `make_sequence_id` | reject non-positive | Sequence, Analysis, services |
+| `AnalysisId` | 2 | `int` | `make_analysis_id` | reject non-positive | Analysis, services |
+| `ValidatedSequence` | 2 | `str` | charset validators in `Sequence.validate` | reject invalid IUPAC | sequence pipeline |
+| `AccountShape`/`SequenceShape` | 3 | brands | row mappers | n/a | persistence boundary |
+
+Notes: `settings.account_id = 0` is a **scope sentinel** (global), not an
+entity reference — intentionally left `int`. Report/export/notification rows
+are `dict`-shaped and carry raw `int` ids (no domain model exists for them).
+`BaseRepository[T, I]` and `BaseService[T, I]` are generic over the id brand,
+so `get_by_id`/`delete`/`exists` are brand-checked per repository.
 
 ## Resource & concurrency rules
 

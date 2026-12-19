@@ -3,6 +3,18 @@
 All notable changes to GeneStudio Pro. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions are SemVer.
 
+## [Unreleased]
+
+### Changed
+
+- **Typing hardening (tiers adoption completed)** - domain ids are now nominal
+  brands (`AccountId`, `ProjectId`, `SequenceId`, `AnalysisId`) plumbed through
+  domain models, repositories, services, session, and auth audit. `from_dict`
+  row mappers and `make_*` functions are the single creation points;
+  `BaseRepository[T, I]` / `BaseService[T, I]` are generic over the id brand.
+  `JsonObject` names the previously anonymous `dict[str, Any]` bags.
+  Catalog: `docs/architecture/language-architecture.md`.
+
 ## [1.1.0] - 2026-XX-XX
 
 First feature-complete release after the WS-0..WS-9 engineering program

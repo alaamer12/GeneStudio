@@ -10,12 +10,13 @@ from genestudio.platform.cache_manager import cached, get_cache_manager
 from genestudio.platform.resource_manager import StreamingProcessor, get_memory_manager
 from genestudio.services.base_service import BaseService, ServiceError, ValidationError
 from genestudio.services.search_engine import get_search_engine
+from genestudio.types.brands import AccountId, ProjectId, SequenceId
 
 
-class SequenceService(BaseService[Sequence]):
+class SequenceService(BaseService[Sequence, SequenceId]):
     """Service for sequence management operations."""
     
-    def __init__(self, account_id: int | None = None):
+    def __init__(self, account_id: AccountId | None = None):
         """Initialize sequence service."""
         super().__init__(SequenceRepository(account_id))
         self.sequence_repository = self.repository
@@ -24,7 +25,7 @@ class SequenceService(BaseService[Sequence]):
         self.search_engine = get_search_engine()
         self.streaming_processor = StreamingProcessor(memory_manager=self.memory_manager)
     
-    def create_sequence(self, project_id: int, header: str, sequence: str, 
+    def create_sequence(self, project_id: ProjectId, header: str, sequence: str, 
                        sequence_type: str = "dna", notes: str = "", 
                        tags: list[str] | None = None) -> tuple[bool, Sequence]:
         """Create a new sequence with validation and metadata calculation."""
@@ -49,7 +50,7 @@ class SequenceService(BaseService[Sequence]):
         except Exception as e:
             return self.handle_unexpected_error(e, "create_sequence")
     
-    def get_sequence(self, sequence_id: int) -> tuple[bool, Sequence | None]:
+    def get_sequence(self, sequence_id: SequenceId) -> tuple[bool, Sequence | None]:
         """Get a sequence by ID."""
         return self.get_entity(sequence_id)
     
@@ -71,7 +72,7 @@ class SequenceService(BaseService[Sequence]):
         except Exception as e:
             return self.handle_unexpected_error(e, "update_sequence")
     
-    def delete_sequence(self, sequence_id: int) -> tuple[bool, bool]:
+    def delete_sequence(self, sequence_id: SequenceId) -> tuple[bool, bool]:
         """Delete a sequence and associated data."""
         return self.delete_entity(sequence_id)
     
@@ -82,14 +83,14 @@ class SequenceService(BaseService[Sequence]):
         
         return self.execute_with_logging(operation, "list_sequences")
     
-    def get_sequences_by_project(self, project_id: int) -> tuple[bool, list[Sequence]]:
+    def get_sequences_by_project(self, project_id: ProjectId) -> tuple[bool, list[Sequence]]:
         """Get all sequences for a project."""
         def operation():
             return self.sequence_repository.get_by_project(project_id)
         
         return self.execute_with_logging(operation, "get_sequences_by_project")
     
-    def import_sequences_from_files(self, file_paths: list[str], project_id: int, 
+    def import_sequences_from_files(self, file_paths: list[str], project_id: ProjectId, 
                                    import_options: dict[str, Any] | None = None) -> tuple[bool, list[Sequence]]:
         """Import sequences from multiple files with format validation."""
         def operation():
@@ -116,11 +117,11 @@ class SequenceService(BaseService[Sequence]):
         
         return self.execute_with_logging(operation, "import_sequences_from_files")
     
-    def import_fasta_file(self, filepath: str, project_id: int) -> tuple[bool, list[Sequence]]:
+    def import_fasta_file(self, filepath: str, project_id: ProjectId) -> tuple[bool, list[Sequence]]:
         """Import sequences from a single FASTA file."""
         return self._import_single_file(filepath, project_id, {})
     
-    def _import_single_file(self, filepath: str, project_id: int, 
+    def _import_single_file(self, filepath: str, project_id: ProjectId, 
                            import_options: dict[str, Any]) -> tuple[bool, list[Sequence]]:
         """Import sequences from a single file with format validation and streaming support."""
         try:
@@ -226,7 +227,7 @@ class SequenceService(BaseService[Sequence]):
             self.logger.error(f"Unexpected error importing {filepath}: {e}")
             return False, f"Import failed: {e}"
     
-    def _import_fasta_streaming(self, file_path: Path, project_id: int, 
+    def _import_fasta_streaming(self, file_path: Path, project_id: ProjectId, 
                                import_options: dict[str, Any]) -> tuple[bool, list[Sequence]]:
         """Import FASTA file using streaming for large files."""
         try:
@@ -536,7 +537,7 @@ class SequenceService(BaseService[Sequence]):
         
         return processed_seq
     
-    def export_sequences_to_fasta(self, sequence_ids: list[int], output_path: str) -> tuple[bool, str]:
+    def export_sequences_to_fasta(self, sequence_ids: list[SequenceId], output_path: str) -> tuple[bool, str]:
         """Export sequences to a FASTA file."""
         def operation():
             if not sequence_ids:
@@ -571,7 +572,7 @@ class SequenceService(BaseService[Sequence]):
         
         return self.execute_with_logging(operation, "export_sequences_to_fasta")
     
-    def search_sequences(self, search_term: str, project_id: int | None = None) -> tuple[bool, list[Sequence]]:
+    def search_sequences(self, search_term: str, project_id: ProjectId | None = None) -> tuple[bool, list[Sequence]]:
         """Search sequences by header or notes."""
         def operation():
             if not search_term or not search_term.strip():
@@ -581,7 +582,7 @@ class SequenceService(BaseService[Sequence]):
         
         return self.execute_with_logging(operation, "search_sequences")
     
-    def get_sequence_statistics(self, project_id: int | None = None) -> tuple[bool, dict[str, Any]]:
+    def get_sequence_statistics(self, project_id: ProjectId | None = None) -> tuple[bool, dict[str, Any]]:
         """Get sequence statistics."""
         def operation():
             return self.sequence_repository.get_sequence_statistics(project_id)
@@ -665,7 +666,7 @@ class SequenceService(BaseService[Sequence]):
         
         return self.execute_with_logging(operation, "calculate_sequence_properties")
     
-    def get_sequences_by_tag(self, tag: str, project_id: int | None = None) -> tuple[bool, list[Sequence]]:
+    def get_sequences_by_tag(self, tag: str, project_id: ProjectId | None = None) -> tuple[bool, list[Sequence]]:
         """Get sequences by tag."""
         def operation():
             if not tag or not tag.strip():
@@ -675,7 +676,7 @@ class SequenceService(BaseService[Sequence]):
         
         return self.execute_with_logging(operation, "get_sequences_by_tag")
     
-    def add_tag_to_sequence(self, sequence_id: int, tag: str) -> tuple[bool, bool]:
+    def add_tag_to_sequence(self, sequence_id: SequenceId, tag: str) -> tuple[bool, bool]:
         """Add a tag to a sequence."""
         try:
             sequence = self.sequence_repository.get_by_id(sequence_id)
@@ -692,7 +693,7 @@ class SequenceService(BaseService[Sequence]):
         except Exception as e:
             return self.handle_unexpected_error(e, "add_tag_to_sequence")
     
-    def remove_tag_from_sequence(self, sequence_id: int, tag: str) -> tuple[bool, bool]:
+    def remove_tag_from_sequence(self, sequence_id: SequenceId, tag: str) -> tuple[bool, bool]:
         """Remove a tag from a sequence."""
         try:
             sequence = self.sequence_repository.get_by_id(sequence_id)
@@ -776,7 +777,7 @@ class SequenceService(BaseService[Sequence]):
             # Default to DNA for ambiguous cases
             return "dna"
     
-    def get_sequence_summary(self, sequence_id: int) -> tuple[bool, dict[str, Any]]:
+    def get_sequence_summary(self, sequence_id: SequenceId) -> tuple[bool, dict[str, Any]]:
         """Get a summary of sequence information."""
         try:
             sequence = self.sequence_repository.get_by_id(sequence_id)
