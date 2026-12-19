@@ -115,7 +115,37 @@ class SearchIndex:
                   created_date_str, datetime.now().isoformat()))
             
             conn.commit()
-    
+
+    def add_documents_bulk(self, documents: list[tuple[str, str, str, dict[str, Any], datetime]]) -> None:
+        """Add or update many documents in one connection and one commit.
+
+        ``add_document`` opens a fresh sqlite connection per call; bulk
+        imports would pay that cost per sequence.
+        """
+        if not documents:
+            return
+        now_str = datetime.now().isoformat()
+        fts_rows = []
+        meta_rows = []
+        for doc_id, title, content, metadata, created_date in documents:
+            metadata_json = json.dumps(self._json_safe(metadata or {}))
+            created_str = created_date.isoformat()
+            fts_rows.append((doc_id, title, content, metadata_json, created_str))
+            meta_rows.append((doc_id, title, len(content), metadata_json,
+                              created_str, now_str))
+        with sqlite3.connect(self.db_path) as conn:
+            conn.executemany(f"""
+                INSERT OR REPLACE INTO {self.data_type}_fts
+                (id, title, content, metadata, created_date)
+                VALUES (?, ?, ?, ?, ?)
+            """, fts_rows)
+            conn.executemany(f"""
+                INSERT OR REPLACE INTO {self.data_type}_meta
+                (id, title, content_length, metadata, created_date, last_updated)
+                VALUES (?, ?, ?, ?, ?, ?)
+            """, meta_rows)
+            conn.commit()
+
     def remove_document(self, doc_id: str):
         """Remove a document from the index."""
         with sqlite3.connect(self.db_path) as conn:
@@ -341,25 +371,20 @@ class SearchEngine:
         index = self.get_index(data_type)
         
         self.logger.info(f"Building index for {data_type} with {len(items)} items")
-        
+
+        documents = []
         for item in items:
             try:
-                doc_id = str(item.get('id', ''))
-                title = item.get('title', item.get('header', item.get('name', '')))
-                content = item.get('content', item.get('sequence', item.get('description', '')))
-                metadata = {k: v for k, v in item.items() if k not in ['id', 'title', 'content']}
-                created_date = item.get('created_date')
-                
-                if isinstance(created_date, str):
-                    created_date = datetime.fromisoformat(created_date)
-                elif not isinstance(created_date, datetime):
-                    created_date = datetime.now()
-                
-                index.add_document(doc_id, title, content, metadata, created_date)
-                
+                documents.append(self._index_payload(
+                    str(item.get('id', '')), item))
             except Exception as e:
                 self.logger.warning(f"Failed to index item {item.get('id', 'unknown')}: {e}")
-        
+
+        try:
+            index.add_documents_bulk(documents)
+        except Exception as e:
+            self.logger.error(f"Bulk index build failed for {data_type}: {e}")
+
         self.logger.info(f"Index built for {data_type}")
     
     def search(self, query: str, data_types: list[str] | None = None, 
@@ -522,25 +547,41 @@ class SearchEngine:
         if len(self.search_history) > self.max_history:
             self.search_history = self.search_history[:self.max_history]
     
+    def _index_payload(self, item_id: str, item_data: dict[str, Any]
+                       ) -> tuple[str, str, str, dict[str, Any], datetime]:
+        """Build the (id, title, content, metadata, created_date) index row."""
+        title = item_data.get('title', item_data.get('header', item_data.get('name', '')))
+        content = item_data.get('content', item_data.get('sequence', item_data.get('description', '')))
+        metadata = {k: v for k, v in item_data.items() if k not in ['id', 'title', 'content']}
+        created_date = item_data.get('created_date')
+
+        if isinstance(created_date, str):
+            created_date = datetime.fromisoformat(created_date)
+        elif not isinstance(created_date, datetime):
+            created_date = datetime.now()
+
+        return item_id, title, content, metadata, created_date
+
     def update_index(self, data_type: str, item_id: str, item_data: dict[str, Any]):
         """Update index when data changes."""
         index = self.get_index(data_type)
-        
+
         try:
-            title = item_data.get('title', item_data.get('header', item_data.get('name', '')))
-            content = item_data.get('content', item_data.get('sequence', item_data.get('description', '')))
-            metadata = {k: v for k, v in item_data.items() if k not in ['id', 'title', 'content']}
-            created_date = item_data.get('created_date')
-            
-            if isinstance(created_date, str):
-                created_date = datetime.fromisoformat(created_date)
-            elif not isinstance(created_date, datetime):
-                created_date = datetime.now()
-            
-            index.add_document(item_id, title, content, metadata, created_date)
-            
+            index.add_document(*self._index_payload(item_id, item_data))
+
         except Exception as e:
             self.logger.error(f"Failed to update index for {data_type}:{item_id}: {e}")
+
+    def update_index_bulk(self, data_type: str, items: list[tuple[str, dict[str, Any]]]) -> None:
+        """Update the index for many items in one connection/commit."""
+        if not items:
+            return
+        index = self.get_index(data_type)
+        documents = [self._index_payload(item_id, item_data) for item_id, item_data in items]
+        try:
+            index.add_documents_bulk(documents)
+        except Exception as e:
+            self.logger.error(f"Failed to bulk-update index for {data_type}: {e}")
     
     def remove_from_index(self, data_type: str, item_id: str):
         """Remove item from index."""

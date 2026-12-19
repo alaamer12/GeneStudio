@@ -2,13 +2,13 @@
 
 import threading
 from datetime import datetime, timedelta
-from typing import Any
+from typing import Any, ClassVar
 
 from genestudio.platform.logger import get_logger
 from genestudio.services.analysis_service import AnalysisService
 from genestudio.services.base_service import BaseService
 from genestudio.services.project_service import ProjectService
-from genestudio.services.search_engine import SearchEngine, SearchResult
+from genestudio.services.search_engine import SearchResult, get_search_engine
 from genestudio.services.sequence_service import SequenceService
 from genestudio.types.brands import (
     AccountId,
@@ -27,7 +27,9 @@ class SearchService(BaseService[Any, Any]):
     def __init__(self, account_id: AccountId | None = None):
         """Initialize search service."""
         super().__init__(None)  # No repository needed
-        self.search_engine = SearchEngine()
+        # Share the global engine so writers (SequenceService et al.) and
+        # readers see the same in-session indices.
+        self.search_engine = get_search_engine()
         self.project_service = ProjectService(account_id)
         self.sequence_service = SequenceService(account_id)
         self.analysis_service = AnalysisService(account_id)
@@ -112,7 +114,8 @@ class SearchService(BaseService[Any, Any]):
                             'type': project.type,
                             'status': project.status,
                             'created_date': project.created_date,
-                            'sequence_count': project.sequence_count
+                            'sequence_count': project.sequence_count,
+                            'analysis_count': project.analysis_count
                         })
                     
                     self.search_engine.build_index('projects', project_items)
@@ -177,7 +180,8 @@ class SearchService(BaseService[Any, Any]):
                 'type': project.type,
                 'status': project.status,
                 'created_date': project.created_date,
-                'sequence_count': project.sequence_count
+                'sequence_count': project.sequence_count,
+                'analysis_count': project.analysis_count
             }
             
             self.search_engine.update_index('projects', str(project_id), project_data)
@@ -332,9 +336,23 @@ class SearchService(BaseService[Any, Any]):
         except Exception as e:
             self.logger.error(f"Failed to initialize search indices: {e}")
     
+    # Metadata keys the index is expected to carry per type; enhancement only
+    # hits the database when a key is absent (e.g. indices written by older
+    # versions), avoiding an N+1 lookup per result on the hot search path.
+    _ENRICH_REQUIRED_KEYS: ClassVar[dict[str, tuple[str, ...]]] = {
+        'projects': ('sequence_count', 'analysis_count', 'status', 'type'),
+        'sequences': ('length', 'sequence_type', 'project_id'),
+        'analyses': ('analysis_type', 'status', 'execution_time',
+                     'project_id', 'sequence_id'),
+    }
+
     def _enhance_search_result(self, result: SearchResult) -> SearchResult | None:
         """Enhance search result with additional metadata."""
         try:
+            required = self._ENRICH_REQUIRED_KEYS.get(result.type, ())
+            if required and all(k in result.metadata for k in required):
+                return result
+
             if result.type == 'projects':
                 # Add project-specific metadata
                 success, project = self.project_service.get_project(make_project_id(int(result.id)))

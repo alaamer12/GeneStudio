@@ -59,15 +59,87 @@ class SequenceRepository(BaseRepository[Sequence, SequenceId]):
                 self._execute_query(update_query, (str(file_path), sequence.id, *scope_params0))
             
             # Log activity
-            self._log_activity("create", "sequence", sequence.id, 
+            self._log_activity("create", "sequence", sequence.id,
                              f"Created sequence '{sequence.header}' in project {sequence.project_id}")
-            
+
             return sequence
-            
+
         except Exception as e:
             self.logger.error(f"Failed to create sequence: {e}")
             raise RepositoryError(f"Failed to create sequence: {e}") from e
-    
+
+    def create_many(self, sequences: builtins.list[Sequence]) -> builtins.list[Sequence]:
+        """Batch-create sequences with one id allocation and one transaction.
+
+        Used by bulk imports: per-row ``create`` costs three DB round-trips
+        per sequence (id lookup, insert, activity log), which dominates
+        large-file import time. Large sequences (>10KB) still get file
+        storage and a follow-up UPDATE, exactly as ``create`` does.
+        """
+        if not sequences:
+            return []
+        try:
+            conn = self.db_manager.get_connection()
+            result = conn.execute(
+                "SELECT COALESCE(MAX(id), 0) + 1 as next_id FROM sequences"
+            ).fetchall()
+            next_id = int(result[0][0])
+
+            insert_query = """
+                INSERT INTO sequences (id, project_id, header, sequence, sequence_type,
+                                     length, gc_percentage, notes, tags, file_path, created_date,
+                                     owner_account_id)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """
+            params_list = []
+            for offset, sequence in enumerate(sequences):
+                data = sequence.to_dict()
+                data.pop('id', None)
+                new_id = next_id + offset
+                sequence.id = make_sequence_id(new_id)
+                params_list.append((
+                    new_id, data['project_id'], data['header'], data['sequence'],
+                    data['sequence_type'], data['length'], data['gc_percentage'],
+                    data['notes'], data['tags'], data['file_path'], data['created_date'],
+                    self.account_id
+                ))
+
+            def _insert_all(c):
+                c.executemany(insert_query, params_list)
+
+            self.db_manager.execute_transaction([_insert_all])
+
+            for sequence in sequences:
+                if len(sequence.sequence) > 10000:
+                    file_path = self._store_sequence_file(sequence)
+                    sequence.file_path = str(file_path)
+                    scope_sql0, scope_params0 = self._scope_and()
+                    update_query = ("UPDATE sequences SET file_path = ?, sequence = '' WHERE id = ?"
+                                    + scope_sql0)
+                    self._execute_query(update_query,
+                                        (str(file_path), sequence.id, *scope_params0))
+
+            self._log_activity(
+                "create", "sequence", next_id,
+                f"Bulk created {len(sequences)} sequences"
+            )
+            return sequences
+
+        except Exception as e:
+            self.logger.error(f"Failed to batch-create sequences: {e}")
+            raise RepositoryError(f"Failed to batch-create sequences: {e}") from e
+
+    def get_headers_by_project(self, project_id: ProjectId) -> set[str]:
+        """Return existing sequence headers for a project (duplicate checks)."""
+        try:
+            scope_sql, scope_params = self._scope_and()
+            query = "SELECT header FROM sequences WHERE project_id = ?" + scope_sql
+            rows = self._execute_query(query, (project_id, *scope_params))
+            return {str(row["header"]) for row in rows}
+        except Exception as e:
+            self.logger.error(f"Failed to get sequence headers: {e}")
+            raise RepositoryError(f"Failed to get sequence headers: {e}") from e
+
     def get_by_id(self, sequence_id: SequenceId) -> Sequence | None:
         """Get sequence by ID."""
         try:

@@ -2,6 +2,7 @@
 
 from typing import Any
 
+
 def boyer_moore_bad_char(text: str, pattern: str) -> list[int]:
     """
     Boyer-Moore pattern matching using bad character rule.

@@ -1,5 +1,6 @@
 """Sequence service with FASTA import, validation, and metadata calculation."""
 
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -120,12 +121,16 @@ class SequenceService(BaseService[Sequence, SequenceId]):
         
         return self.execute_with_logging(operation, "import_sequences_from_files")
     
-    def import_fasta_file(self, filepath: str, project_id: ProjectId) -> tuple[bool, list[Sequence] | str]:
+    def import_fasta_file(self, filepath: str, project_id: ProjectId,
+                          progress_callback: Callable[[float], None] | None = None
+                          ) -> tuple[bool, list[Sequence] | str]:
         """Import sequences from a single FASTA file."""
-        return self._import_single_file(filepath, project_id, {})
-    
-    def _import_single_file(self, filepath: str, project_id: ProjectId, 
-                           import_options: dict[str, Any]) -> tuple[bool, list[Sequence] | str]:
+        return self._import_single_file(filepath, project_id, {}, progress_callback)
+
+    def _import_single_file(self, filepath: str, project_id: ProjectId,
+                           import_options: dict[str, Any],
+                           progress_callback: Callable[[float], None] | None = None
+                           ) -> tuple[bool, list[Sequence] | str]:
         """Import sequences from a single file with format validation and streaming support."""
         try:
             # Validate file path
@@ -151,7 +156,8 @@ class SequenceService(BaseService[Sequence, SequenceId]):
             # Parse file based on format
             if file_format in ['fasta', 'multi-fasta']:
                 if use_streaming:
-                    return self._import_fasta_streaming(file_path, project_id, import_options)
+                    return self._import_fasta_streaming(file_path, project_id, import_options,
+                                                        progress_callback)
                 else:
                     sequences_data = self._parse_fasta_file(file_path, import_options)
             elif file_format in ['genbank', 'csv']:
@@ -162,33 +168,48 @@ class SequenceService(BaseService[Sequence, SequenceId]):
             if not sequences_data:
                 return False, "No valid sequences found in file"
             
-            # Create and save sequence objects
+            # Create and save sequence objects in batches: per-row create +
+            # index update costs ~20ms/sequence, which dominates large imports.
             imported_sequences = []
-            len(sequences_data)
-            
+            pending: list[Sequence] = []
+            batch_size = 500
+            total_records = len(sequences_data)
+            existing_headers = (
+                self.sequence_repository.get_headers_by_project(project_id)
+                if import_options.get('skip_duplicates', False) else set()
+            )
+            seen_headers: set[str] = set()
+
+            def flush_pending() -> None:
+                nonlocal pending
+                if not pending:
+                    return
+                imported_sequences.extend(self._save_sequence_batch(pending))
+                pending = []
+
             for i, (header, seq) in enumerate(sequences_data):
                 try:
                     # Memory management for large imports
                     if i % 100 == 0:
                         self.memory_manager.auto_manage_memory()
-                    
+
                     # Apply import options
-                    if import_options.get('skip_duplicates', False):
-                        # Check for duplicate headers in project
-                        existing = self.sequence_repository.get_by_header(header, project_id)
-                        if existing:
-                            self.logger.info(f"Skipping duplicate sequence: {header}")
-                            continue
-                    
+                    if (import_options.get('skip_duplicates', False)
+                            and (header in existing_headers or header in seen_headers)):
+                        # Check for duplicate headers in project (preloaded set
+                        # plus headers accepted earlier in this same import)
+                        self.logger.info(f"Skipping duplicate sequence: {header}")
+                        continue
+
                     # Detect or override sequence type
                     if import_options.get('force_sequence_type'):
                         seq_type = import_options['force_sequence_type']
                     else:
                         seq_type = self._detect_sequence_type(seq)
-                    
+
                     # Apply sequence transformations
                     processed_seq = self._process_sequence(seq, import_options)
-                    
+
                     # Create sequence object
                     sequence = Sequence(
                         project_id=project_id,
@@ -198,7 +219,7 @@ class SequenceService(BaseService[Sequence, SequenceId]):
                         notes=import_options.get('default_notes', ''),
                         tags=import_options.get('default_tags', [])
                     )
-                    
+
                     # Validate sequence
                     is_valid, error_msg = self.validate_sequence_data(sequence)
                     if not is_valid:
@@ -206,19 +227,23 @@ class SequenceService(BaseService[Sequence, SequenceId]):
                         if not import_options.get('skip_invalid', True):
                             return False, f"Invalid sequence '{header}': {error_msg}"
                         continue
-                    
-                    # Save sequence
-                    created_seq = self.sequence_repository.create(sequence)
-                    imported_sequences.append(created_seq)
-                    
-                    # Update search index
-                    self._update_search_index(created_seq)
-                    
+
+                    seen_headers.add(header)
+                    pending.append(sequence)
+                    if len(pending) >= batch_size:
+                        flush_pending()
+                        if progress_callback is not None:
+                            progress_callback(min(1.0, (i + 1) / total_records))
+
                 except Exception as e:
                     self.logger.warning(f"Failed to import sequence '{header}': {e}")
                     if not import_options.get('continue_on_error', True):
                         return False, f"Failed to import sequence '{header}': {e}"
                     continue
+
+            flush_pending()
+            if progress_callback is not None:
+                progress_callback(1.0)
             
             if not imported_sequences:
                 return False, "No sequences could be imported from the file"
@@ -230,33 +255,54 @@ class SequenceService(BaseService[Sequence, SequenceId]):
             self.logger.error(f"Unexpected error importing {filepath}: {e}")
             return False, f"Import failed: {e}"
     
-    def _import_fasta_streaming(self, file_path: Path, project_id: ProjectId, 
-                               import_options: dict[str, Any]) -> tuple[bool, list[Sequence] | str]:
+    def _import_fasta_streaming(self, file_path: Path, project_id: ProjectId,
+                               import_options: dict[str, Any],
+                               progress_callback: Callable[[float], None] | None = None
+                               ) -> tuple[bool, list[Sequence] | str]:
         """Import FASTA file using streaming for large files."""
         try:
             imported_sequences: list[Sequence] = []
+            pending: list[Sequence] = []
+            batch_size = 500
             current_header = None
             current_sequence: list[str] = []
             sequence_count = 0
-            
+            file_size = file_path.stat().st_size
+            bytes_seen = 0
+            existing_headers = (
+                self.sequence_repository.get_headers_by_project(project_id)
+                if import_options.get('skip_duplicates', False) else set()
+            )
+            seen_headers: set[str] = set()
+
+            def flush_pending() -> None:
+                nonlocal pending
+                if not pending:
+                    return
+                imported_sequences.extend(self._save_sequence_batch(pending))
+                pending = []
+
+            def report_progress() -> None:
+                if progress_callback is not None and file_size:
+                    progress_callback(min(0.99, bytes_seen / file_size))
+
             def process_sequence(header: str, sequence: str) -> Sequence | None:
-                """Process a single sequence."""
+                """Prepare a single sequence for batch save (unsaved)."""
                 try:
                     # Apply import options
-                    if import_options.get('skip_duplicates', False):
-                        existing = self.sequence_repository.get_by_header(header, project_id)
-                        if existing:
-                            return None
-                    
+                    if (import_options.get('skip_duplicates', False)
+                            and (header in existing_headers or header in seen_headers)):
+                        return None
+
                     # Detect sequence type
                     if import_options.get('force_sequence_type'):
                         seq_type = import_options['force_sequence_type']
                     else:
                         seq_type = self._detect_sequence_type(sequence)
-                    
+
                     # Process sequence
                     processed_seq = self._process_sequence(sequence, import_options)
-                    
+
                     # Create sequence object
                     seq_obj = Sequence(
                         project_id=project_id,
@@ -266,64 +312,115 @@ class SequenceService(BaseService[Sequence, SequenceId]):
                         notes=import_options.get('default_notes', ''),
                         tags=import_options.get('default_tags', [])
                     )
-                    
+
                     # Validate
                     is_valid, error_msg = self.validate_sequence_data(seq_obj)
                     if not is_valid:
                         self.logger.warning(f"Invalid sequence '{header}': {error_msg}")
                         return None
-                    
-                    # Save
-                    created_seq = self.sequence_repository.create(seq_obj)
-                    self._update_search_index(created_seq)
-                    
-                    return created_seq
-                    
+
+                    seen_headers.add(header)
+                    pending.append(seq_obj)
+                    if len(pending) >= batch_size:
+                        flush_pending()
+                        report_progress()
+                    return seq_obj
+
                 except Exception as e:
                     self.logger.warning(f"Failed to process sequence '{header}': {e}")
                     return None
-            
+
             # Stream process the file
             with open(file_path, encoding='utf-8') as f:
                 for _line_num, line in enumerate(f, 1):
+                    bytes_seen += len(line)
                     line = line.strip()
-                    
+
                     if line.startswith('>'):
                         # Process previous sequence if exists
                         if current_header and current_sequence:
                             seq_data = ''.join(current_sequence)
                             result = process_sequence(current_header, seq_data)
                             if result:
-                                imported_sequences.append(result)
                                 sequence_count += 1
-                        
+
                         # Start new sequence
                         current_header = line[1:]  # Remove '>'
                         current_sequence = []
-                        
+
                         # Memory management
                         if sequence_count % 50 == 0:
                             self.memory_manager.auto_manage_memory()
-                    
+
                     elif line and current_header:
                         current_sequence.append(line)
-                
+
                 # Process last sequence
                 if current_header and current_sequence:
                     seq_data = ''.join(current_sequence)
                     result = process_sequence(current_header, seq_data)
                     if result:
-                        imported_sequences.append(result)
-            
+                        sequence_count += 1
+
+            flush_pending()
+            if progress_callback is not None:
+                progress_callback(1.0)
+
             if not imported_sequences:
                 return False, "No sequences could be imported from the file"
-            
+
             self.logger.info(f"Successfully streamed import of {len(imported_sequences)} sequences from {file_path}")
             return True, imported_sequences
-            
+
         except Exception as e:
             self.logger.error(f"Streaming import failed for {file_path}: {e}")
             return False, f"Streaming import failed: {e}"
+
+    def _save_sequence_batch(self, batch: list[Sequence]) -> list[Sequence]:
+        """Persist a batch of prepared sequences and update the search index.
+
+        Falls back to per-sequence creates if the batch insert fails, so
+        partial-failure semantics match the old per-row path.
+        """
+        try:
+            created = self.sequence_repository.create_many(batch)
+        except Exception as e:
+            self.logger.warning(f"Batch insert failed ({e}); falling back to per-sequence create")
+            created = []
+            for seq in batch:
+                try:
+                    created.append(self.sequence_repository.create(seq))
+                except Exception as inner:
+                    self.logger.warning(f"Failed to save sequence '{seq.header}': {inner}")
+            for seq in created:
+                self._update_search_index(seq)
+            return created
+
+        self._update_search_index_bulk(created)
+        return created
+
+    def _update_search_index_bulk(self, sequences: list[Sequence]) -> None:
+        """Bulk-update the search index; falls back to per-sequence updates."""
+        if not sequences:
+            return
+        try:
+            items = [
+                (str(s.id), {
+                    'id': s.id,
+                    'title': s.header,
+                    'content': f"{s.header} {s.notes} {' '.join(s.tags)}",
+                    'sequence_type': s.sequence_type,
+                    'length': s.length,
+                    'project_id': s.project_id,
+                    'created_date': s.created_date
+                })
+                for s in sequences
+            ]
+            self.search_engine.update_index_bulk('sequences', items)
+        except Exception as e:
+            self.logger.warning(f"Bulk index update failed ({e}); falling back per-sequence")
+            for s in sequences:
+                self._update_search_index(s)
     
     def _update_search_index(self, sequence: Sequence):
         """Update search index with new sequence."""
@@ -334,10 +431,11 @@ class SequenceService(BaseService[Sequence, SequenceId]):
                 'content': f"{sequence.header} {sequence.notes} {' '.join(sequence.tags)}",
                 'sequence_type': sequence.sequence_type,
                 'length': sequence.length,
+                'project_id': sequence.project_id,
                 'created_date': sequence.created_date
             }
             
-            self.search_engine.update_index('sequence', str(sequence.id), search_data)
+            self.search_engine.update_index('sequences', str(sequence.id), search_data)
             
         except Exception as e:
             self.logger.warning(f"Failed to update search index for sequence {sequence.id}: {e}")

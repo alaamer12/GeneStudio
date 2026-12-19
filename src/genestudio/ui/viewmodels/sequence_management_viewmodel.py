@@ -273,12 +273,20 @@ class SequenceManagementViewModel(BaseViewModel):
             
             for i, file_path in enumerate(file_paths):
                 try:
-                    # Update progress
+                    # Update progress (intra-file fraction scaled into the
+                    # overall multi-file progress)
                     file_progress = i / total_files
                     progress_callback(file_progress)
-                    
-                    # Import file
-                    success, result = self.sequence_service.import_fasta_file(file_path, make_project_id(project_id))
+
+                    # Import file (intra-file fraction scaled into the
+                    # overall multi-file progress)
+                    def on_file_progress(p: float, i: int = i, n: int = total_files) -> None:
+                        progress_callback((i + p) / n)
+
+                    success, result = self.sequence_service.import_fasta_file(
+                        file_path, make_project_id(project_id),
+                        progress_callback=on_file_progress
+                    )
                     if success and isinstance(result, list):
                         imported_sequences.extend(result)
                         self.logger.info(f"Imported {len(result)} sequences from {file_path}")
