@@ -167,9 +167,17 @@ def main() -> None:
     def snap(name: str) -> None:
         """Capture the window client area in physical screen pixels."""
         win.update()  # full event + repaint cycle (CTk canvas draws here)
+        # ImageGrab reads the screen, not the widget - any overlapping window
+        # (terminal, browser, dialog) would be captured instead of the app.
+        # Topmost + lift immediately before the grab guarantees app pixels.
+        win.attributes("-topmost", True)
+        win.lift()
+        win.focus_force()
+        win.update()
         bbox = _client_rect_px(win)
         w, h = bbox[2] - bbox[0], bbox[3] - bbox[1]
         img = ImageGrab.grab(bbox=bbox).convert("RGB")
+        win.attributes("-topmost", False)
         stem = _next_stem(name)
         img.save(OUT_DIR / f"{stem}.png")
         try:
@@ -179,7 +187,7 @@ def main() -> None:
                 img.crop((0, top, w, bottom)).save(OUT_DIR / f"{stem}-content.png")
         except Exception:
             pass
-        print(f"SHOT {stem}", flush=True)
+        print(f"SHOT {stem} {diag_data()}", flush=True)
 
     def visit(i: int) -> None:
         if i >= len(PAGES):
@@ -187,7 +195,26 @@ def main() -> None:
             return
         page = PAGES[i]
         win._on_navigate(page)
-        win.after(1600, lambda: (snap(page), win.after(300, lambda: visit(i + 1))))
+        if page == "workspace" and project_id and seq_ids:
+            demo_files = DATA_DIR / "demo_fasta"
+            demo_files.mkdir(exist_ok=True)
+            (demo_files / "gfp_cds_fragment.fasta").write_text(
+                ">gfp_cds_fragment\n" + _GFP_FRAGMENT + "\n")
+            (demo_files / "puc19_mcs_region.fasta").write_text(
+                ">puc19_mcs_region\n" + _PUC19_MCS + "\n")
+
+            def _load_ws() -> None:
+                ws = win.page_manager.pages.get("workspace")
+                vm = getattr(ws, "viewmodel", None)
+                if vm is not None:
+                    try:
+                        vm.set_current_project(project_id)
+                        vm.load_sequence(seq_ids[0])
+                        vm.browse_files(str(demo_files))
+                    except Exception as e:
+                        print(f"WS-LOAD-FAIL: {e}", flush=True)
+            win.after(1200, _load_ws)
+        win.after(3000, lambda: (snap(page), win.after(300, lambda: visit(i + 1))))
 
     def extra_states() -> None:
         win._on_navigate("dashboard")
@@ -209,7 +236,7 @@ def main() -> None:
         win._on_navigate("pattern_matching")
         win.after(1200, lambda: (
             _drive_pattern_search(win, project_id, seq_ids),
-            win.after(4500, lambda: (
+            win.after(8000, lambda: (
                 snap("pattern_results"),
                 win.after(400, feature_states),
             )),
@@ -521,9 +548,49 @@ def _close_top_dialogs(nxt) -> None:
     _close_dialogs_then(win_holder[0], nxt)
 
 
+def diag_data() -> str:
+    """Evidence that the current page actually rendered data at capture time.
+
+    Counts Treeview rows and ViewModel list-state lengths so every SHOT line
+    proves (or disproves) that seeded data reached the pixels.
+    """
+    import tkinter.ttk as ttk
+
+    win = win_holder[0]
+    page = win.page_manager.pages.get(win.page_manager.current_page)
+    if page is None:
+        return "data=?"
+    rows = 0
+
+    def walk(w):
+        nonlocal rows
+        if isinstance(w, ttk.Treeview):
+            rows += len(w.get_children())
+        for c in w.winfo_children():
+            walk(c)
+
+    walk(page)
+    lists = []
+    vm = getattr(page, "viewmodel", None)
+    if vm is not None:
+        state = getattr(vm, "_state", None) or getattr(vm, "state", {})
+        if isinstance(state, dict):
+            for k, v in state.items():
+                if isinstance(v, (list, dict)) and v:
+                    lists.append(f"{k}={len(v)}")
+    return f"rows={rows} lists=[{','.join(lists[:6])}]"
+
+
 def snap_union(name: str) -> None:
     """Capture covering the main window plus any open dialog toplevels."""
     win = win_holder[0]
+    win.update()
+    win.attributes("-topmost", True)
+    for d in list(open_dialogs):
+        with contextlib.suppress(Exception):
+            d.lift()
+    win.lift()
+    win.focus_force()
     win.update()
     rects = [_client_rect_px(win)]
     for d in list(open_dialogs):
@@ -534,9 +601,10 @@ def snap_union(name: str) -> None:
     x2 = max(r[2] for r in rects)
     y2 = max(r[3] for r in rects)
     img = ImageGrab.grab(bbox=(x1, y1, x2, y2)).convert("RGB")
+    win.attributes("-topmost", False)
     stem = _next_stem(name)
     img.save(OUT_DIR / f"{stem}.png")
-    print(f"SHOT {stem}", flush=True)
+    print(f"SHOT {stem} {diag_data()}", flush=True)
 
 
 def _drive_pattern_search(win, project_id: int, seq_ids: list[int]) -> None:
@@ -547,8 +615,19 @@ def _drive_pattern_search(win, project_id: int, seq_ids: list[int]) -> None:
             return
         vm.set_current_project(project_id)
         vm.set_search_pattern("ATG")
-        vm.select_sequences(seq_ids[:3])
-        vm.execute_pattern_search()
+        vm.select_algorithm("boyer_moore_bad_char")
+
+        def _run() -> None:
+            # available_sequences loads async via set_current_project; select
+            # only once it has arrived or selected_sequences stays empty.
+            avail = vm.get_state("available_sequences", [])
+            if not avail:
+                win.after(1000, _run)
+                return
+            vm.select_sequences(seq_ids[:3])
+            vm.execute_pattern_search()
+
+        win.after(2000, _run)
     except Exception as e:  # screenshot harness must never crash the tour
         print(f"DRIVE-FAIL pattern: {e}", flush=True)
 
